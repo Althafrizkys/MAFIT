@@ -1,7 +1,7 @@
 # MAFIT — Product Requirements Document
 
-**Version:** 1.1  
-**Status:** APPROVED (2026-11-18)  
+**Version:** 1.2  
+**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 updates 2026-11-18)  
 **Platform:** Web — Progressive Web App (PWA), mobile-first  
 **Primary Device:** iPhone (installed to Home Screen via Safari)  
 **Product Type:** Personal Fitness Management Application  
@@ -9,7 +9,7 @@
 **Architecture Direction:** Offline-first, Local-first, no backend server  
 **Repository:** https://github.com/Althafrizkys/MAFIT
 
-> Perubahan dari v1.0 dicatat di bagian 22 (Changelog).
+> Perubahan dari v1.0 dicatat di bagian 22 (Changelog). Hasil technical spike ada di bagian 13.6.
 
 ---
 
@@ -373,7 +373,8 @@ Timer tidak boleh menghalangi pengguna melanjutkan workout.
 Batasan platform web:
 
 - Timer dihitung berdasarkan timestamp, sehingga sisa waktu tetap akurat ketika aplikasi dibuka kembali.
-- Saat layar iPhone terkunci atau aplikasi di background, **bunyi/getar saat timer selesai tidak dijamin**. Perilaku aktual divalidasi melalui technical spike.
+- Saat layar iPhone terkunci atau aplikasi di background, **tidak ada bunyi maupun peringatan saat timer selesai** (terverifikasi di spike, lihat 13.6). Aplikasi baru menyadari timer selesai ketika dibuka kembali.
+- Keputusan penanganan batasan ini (mis. Screen Wake Lock) masih terbuka — lihat Open Questions.
 
 ## 6.7 Progressive Overload
 
@@ -754,13 +755,15 @@ Storage: IndexedDB di browser. Data terikat pada alamat (origin) website; peruba
 | vite-plugin-pwa | Offline support & installable PWA |
 | Tailwind CSS + CSS variables | Styling & dark/light theme tokens |
 | Vitest | Unit testing (business logic & calculations) |
-| Static hosting (Cloudflare Pages / Vercel / Netlify) | HTTPS hosting, auto-deploy dari GitHub |
+| Oxlint | Linter (menggantikan ESLint; default template Vite) |
+| Cloudflare Workers (static assets) | HTTPS hosting gratis, auto-deploy dari GitHub. Alamat: https://mafit.althafrizkys.workers.dev |
 
 Belum dipilih (diputuskan saat dibutuhkan, dengan approval):
 
 - Chart library (Phase 4).
 - i18n approach/library (Phase 0).
-- Hosting provider final.
+
+Versi terpasang saat Phase 0: Vite 8.3, React 19.3, TypeScript 7.0, vite-plugin-pwa 2.0.0 (beserta workbox-build dan workbox-window sebagai peer dependency).
 
 Versi package harus divalidasi kompatibilitasnya sebelum instalasi.
 
@@ -807,6 +810,24 @@ Pengujian harus memperhatikan:
 
 - Repository: https://github.com/Althafrizkys/MAFIT (private).
 - Branch utama: `main`.
+
+## 13.6 Technical Spike Results (2026-11-18)
+
+Diuji di iPhone (iOS 27.0.1), aplikasi dipasang ke Home Screen, versi produksi di Cloudflare.
+
+| Item | Hasil |
+|---|---|
+| Mode standalone (Home Screen) | Berfungsi |
+| Service worker aktif | Berfungsi |
+| `navigator.storage.persist()` | Dikabulkan (`true`) |
+| IndexedDB bertahan setelah aplikasi ditutup total | Berfungsi (diuji beberapa kali) |
+| Berjalan offline (Airplane Mode, aplikasi dibuka dari nol) | Berfungsi, data utuh |
+| Timer berbasis timestamp setelah layar terkunci | Sisa waktu akurat saat aplikasi dibuka kembali |
+| Bunyi/peringatan saat timer selesai dan layar terkunci | **Tidak ada** |
+
+Belum teruji: ketahanan data dalam hitungan hari/minggu. Mitigasi: export/import (MVP) dan penggunaan nyata.
+
+Temuan desain: status timer (waktu selesai dan penanda "sudah selesai") harus dipulihkan dalam satu langkah agar tidak terdeteksi selesai dua kali setelah reload.
 
 ---
 
@@ -992,6 +1013,8 @@ Each phase requires testing and review.
 
 Resolved di v1.1: platform, MVP scope, bahasa, mode jadwal routine, sumber berat badan, BMI, usia vs tanggal lahir, kebijakan soft delete, stack teknis.
 
+Resolved di v1.2: onboarding flow (form singkat saat pertama dibuka: profil dan berat awal, target kalori dihitung otomatis), field Sex wajib diisi (Male/Female), hosting (Cloudflare Workers static assets).
+
 Masih terbuka (dijawab sebelum modul terkait dimulai):
 
 1. Food database source and licensing (Phase 1).
@@ -1007,8 +1030,8 @@ Masih terbuka (dijawab sebelum modul terkait dimulai):
 11. Serving units: satu makanan bisa punya beberapa satuan atau tidak (Phase 1).
 12. Logging & editing data untuk tanggal lampau (Phase 1).
 13. Batas hari (midnight) & awal minggu untuk rata-rata mingguan (Phase 1).
-14. Onboarding flow saat aplikasi pertama dibuka (Phase 0).
-15. Perilaku jika Sex tidak diisi (rumus BMR) (Phase 0).
+14. ~~Onboarding flow~~ — resolved v1.2.
+15. ~~Perilaku jika Sex tidak diisi~~ — resolved v1.2 (wajib diisi).
 16. Relasi FitnessGoal (profile), nutrition goal, dan target weight (Phase 0/1).
 17. Perbedaan NutritionTarget vs DailyTargetHistory; BodyFatLog vs BodyMeasurement (technical design).
 18. MealTemplate: fitur ditambahkan atau entitas dihapus.
@@ -1019,7 +1042,8 @@ Masih terbuka (dijawab sebelum modul terkait dimulai):
 23. Presisi penyimpanan & pembulatan konversi kg/lb.
 24. Minimum iOS/Safari version.
 25. Exact page layouts and components.
-26. Hosting provider final.
+26. ~~Hosting provider final~~ — resolved v1.2.
+27. Penanganan rest timer saat layar terkunci: terima tanpa alarm, atau gunakan Screen Wake Lock (dukungan di iOS dan dampak baterai belum diverifikasi) (Phase 2).
 
 ---
 
@@ -1076,6 +1100,14 @@ Product statement:
 
 # 22. CHANGELOG
 
+## v1.2 — 2026-11-18
+
+- Hasil technical spike di iPhone dicatat (13.6).
+- Rest timer: terverifikasi tidak ada bunyi/peringatan saat layar terkunci (6.6).
+- Keputusan terselesaikan: onboarding flow, Sex wajib diisi, hosting Cloudflare Workers (static assets).
+- Stack: tambah Oxlint (menggantikan ESLint), versi terpasang dicatat.
+- Open question baru #27 (penanganan rest timer).
+
 ## v1.1 — 2026-11-18
 
 - Platform: native iOS & Android (React Native/Expo) → web PWA, mobile-first, target utama iPhone.
@@ -1098,4 +1130,4 @@ Product statement:
 
 - Draft awal.
 
-**Document Status: APPROVED — v1.1.**
+**Document Status: APPROVED — v1.2.**
