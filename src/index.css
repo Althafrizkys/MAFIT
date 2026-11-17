@@ -1,57 +1,69 @@
+@import 'tailwindcss';
+
+/*
+  MAFIT design tokens (PRD v1.2, section 2.2).
+  Dark is the default. Light applies when data-theme="light", or when no
+  data-theme is set (System) and the OS prefers light.
+*/
 :root {
-  --base: #111315;
-  --text: #f2f3ef;
+  --bg: #111315;
+  --surface: #1b1f20;
+  --fg: #f2f3ef;
+  --secondary: #949b95;
   --muted: #777e78;
   --accent: #c5f36a;
-
-  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
-  color: var(--text);
-  background: var(--base);
+  --accent-ink: #c5f36a;
+  --accent-fg: #111315;
+  --border: rgb(242 243 239 / 0.1);
+  color-scheme: dark;
 }
 
-* {
-  box-sizing: border-box;
+[data-theme='light'] {
+  --bg: #f4f5f0;
+  --surface: #ffffff;
+  --fg: #111315;
+  --secondary: #454b47;
+  --muted: #5c635d;
+  --accent: #c5f36a;
+  --accent-ink: #4a7a00;
+  --accent-fg: #111315;
+  --border: rgb(17 19 21 / 0.12);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    --bg: #f4f5f0;
+    --surface: #ffffff;
+    --fg: #111315;
+    --secondary: #454b47;
+    --muted: #5c635d;
+    --accent: #c5f36a;
+    --accent-ink: #4a7a00;
+    --accent-fg: #111315;
+    --border: rgb(17 19 21 / 0.12);
+    color-scheme: light;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-fg: var(--fg);
+  --color-secondary: var(--secondary);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-fg: var(--accent-fg);
+  --color-border: var(--border);
+  --radius-card: 1.25rem;
+  --radius-control: 0.875rem;
 }
 
 body {
   margin: 0;
   min-height: 100dvh;
-}
-
-.app-placeholder {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 100dvh;
-  padding: 1.5rem;
-  text-align: center;
-}
-
-.app-placeholder h1 {
-  margin: 0;
-  color: var(--accent);
-  letter-spacing: 0.12em;
-}
-
-.app-placeholder p {
-  margin: 0;
-  color: var(--muted);
-}
-
-.app-placeholder a {
-  margin-top: 1.5rem;
-  color: var(--muted);
-  font-size: 0.8rem;
-}
-
-button {
-  margin: 0.25rem 0.5rem 0.5rem 0;
-  padding: 0.6rem 1rem;
-  border: 0;
-  border-radius: 0.75rem;
-  background: var(--accent);
-  color: var(--base);
-  font-weight: 600;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
 }
