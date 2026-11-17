@@ -5,7 +5,7 @@ import { ThemeSwitcher } from './components/ui/ThemeSwitcher.tsx'
 // TEMPORARY design-system preview. Replaced by the tab navigation in Step 0.5.
 function App() {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-5 pt-[calc(env(safe-area-inset-top)+1.25rem)] pb-[calc(env(safe-area-inset-bottom)+1.25rem)]">
       <header>
         <h1 className="text-3xl font-bold tracking-widest text-accent-ink">MAFIT</h1>
         <p className="text-secondary">Track your nutrition. Train with purpose. Measure your progress.</p>
