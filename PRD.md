@@ -1,0 +1,1101 @@
+# MAFIT — Product Requirements Document
+
+**Version:** 1.1  
+**Status:** APPROVED (2026-11-18)  
+**Platform:** Web — Progressive Web App (PWA), mobile-first  
+**Primary Device:** iPhone (installed to Home Screen via Safari)  
+**Product Type:** Personal Fitness Management Application  
+**Development:** Solo Developer  
+**Architecture Direction:** Offline-first, Local-first, no backend server  
+**Repository:** https://github.com/Althafrizkys/MAFIT
+
+> Perubahan dari v1.0 dicatat di bagian 22 (Changelog).
+
+---
+
+# 1. PRODUCT OVERVIEW
+
+## 1.1 Product Description
+
+MAFIT adalah aplikasi fitness personal yang mengintegrasikan empat kebutuhan utama dalam satu aplikasi:
+
+1. Nutrition Tracking
+2. Workout Tracking
+3. Exercise Library
+4. Body Progress Tracking
+
+MAFIT membantu pengguna mengelola asupan nutrisi, menyusun program latihan, mencatat performa gym, dan memantau perkembangan fisik.
+
+MAFIT dirancang sebagai aplikasi fitness premium dengan pengalaman penggunaan sederhana, visualisasi data informatif, serta sistem pencatatan yang mendalam.
+
+## 1.2 Product Vision
+
+Menjadi aplikasi fitness personal yang membantu pengguna memahami, mengelola, dan meningkatkan perkembangan fitness melalui data yang terintegrasi.
+
+## 1.3 Product Goals
+
+- Memudahkan pencatatan kalori dan makronutrien.
+- Menyediakan sistem workout management.
+- Mendukung progressive overload.
+- Menyediakan database latihan.
+- Melacak perkembangan berat dan komposisi tubuh.
+- Menampilkan analisis perkembangan fitness.
+- Mendukung penggunaan offline.
+
+## 1.4 Target Users
+
+Versi awal: **penggunaan pribadi** (pemilik project).
+
+Di masa depan aplikasi dapat dibagikan melalui link ke teman-teman (pengguna Indonesia).
+
+Profil pengguna yang dilayani:
+
+- Pengguna gym yang rutin melakukan resistance training.
+- Pengguna cutting, bulking, atau maintenance.
+- Pengguna yang ingin mengelola nutrisi.
+- Pengguna yang ingin memantau perkembangan kekuatan dan fisik.
+
+## 1.5 Language
+
+- Versi awal: **English only**.
+- Seluruh teks UI disimpan dalam file terjemahan (i18n-ready) sejak Phase 0, agar Bahasa Indonesia dapat ditambahkan tanpa mengubah komponen.
+- Nama exercise menggunakan bahasa Inggris.
+
+---
+
+# 2. PRODUCT IDENTITY
+
+## 2.1 Brand
+
+Nama: MAFIT
+
+Design direction: Premium Fitness & Performance.
+
+Logo direction: Performance — simbol aktivitas dan perkembangan.
+
+## 2.2 Color Palette
+
+Brand palette: Obsidian Lime.
+
+| Element | Hex |
+|---|---|
+| Base | #111315 |
+| Surface | #1B1F20 |
+| Accent | #C5F36A |
+| Primary Text | #F2F3EF |
+| Muted Text | #777E78 |
+
+Light theme harus memiliki warna tersendiri dengan kontras yang baik. Nilai warna light theme ditentukan pada tahap design system (Phase 0) dan memerlukan approval.
+
+## 2.3 Design Principles
+
+- Premium minimalist.
+- Modern typography.
+- Balanced information density.
+- Hybrid data-and-visual dashboard.
+- Subtle animations.
+- Consistent rounded components.
+- Clear information hierarchy.
+- Accessible contrast.
+- Mobile-first layout (dioptimalkan untuk layar iPhone).
+
+## 2.4 Theme
+
+- Dark Mode.
+- Light Mode.
+- System Default.
+
+---
+
+# 3. NAVIGATION STRUCTURE
+
+MAFIT menggunakan lima navigasi utama (bottom tab bar).
+
+| Page | Responsibility |
+|---|---|
+| Home | Dashboard dan ringkasan |
+| Nutrition | Food tracking dan nutrisi |
+| Training | Workout dan exercise library |
+| Progress | Perkembangan tubuh |
+| Profile | Profil dan pengaturan |
+
+Food Database terintegrasi dengan Nutrition.
+
+Exercise Library terintegrasi dengan Training.
+
+Tidak ada tab Library terpisah.
+
+---
+
+# 4. HOME DASHBOARD
+
+## 4.1 Objective
+
+Menampilkan gambaran perkembangan fitness pengguna dalam satu halaman.
+
+## 4.2 Components
+
+| Component | Release |
+|---|---|
+| Daily calorie summary | MVP |
+| Calorie progress ring | MVP |
+| Protein progress | MVP |
+| Carbohydrate progress | MVP |
+| Fat progress | MVP |
+| Today's workout | MVP |
+| Workout schedule | MVP |
+| Last workout summary | MVP |
+| Latest body weight | MVP |
+| Quick Actions | MVP |
+| Progress overview | Post-MVP (isi belum didefinisikan) |
+
+## 4.3 Quick Actions
+
+- Add Food.
+- Start Workout.
+- Log Body Weight.
+
+## 4.4 Behavior
+
+Dashboard menggunakan pendekatan hybrid antara visualisasi dan data numerik.
+
+Jika belum ada data, tampilkan empty state yang informatif.
+
+---
+
+# 5. NUTRITION MODULE
+
+## 5.1 Objective
+
+Mengelola konsumsi kalori dan makronutrien harian.
+
+## 5.2 Food Database
+
+Pengguna dapat:
+
+- Melihat daftar makanan.
+- Mencari makanan.
+- Melihat detail nutrisi.
+- Menentukan serving size.
+- Menambahkan makanan ke catatan harian.
+
+Informasi makanan:
+
+- Food name.
+- Calories.
+- Protein.
+- Carbohydrates.
+- Fat.
+- Serving size.
+- Serving unit.
+
+Database makanan bawaan diprioritaskan untuk **makanan yang umum dikonsumsi di Indonesia**.
+
+Sumber database makanan dan lisensinya masih perlu divalidasi.
+
+## 5.3 Custom Food
+
+Pengguna dapat membuat makanan sendiri.
+
+Field:
+
+- Name.
+- Calories.
+- Protein.
+- Carbohydrates.
+- Fat.
+- Serving size.
+- Serving unit.
+
+Custom Food dapat digunakan kembali, diedit, dan dihapus.
+
+## 5.4 Flexible Meal Categories
+
+Pengguna dapat membuat kategori makan sendiri.
+
+Contoh:
+
+- Breakfast.
+- Lunch.
+- Dinner.
+- Snack.
+- Pre Workout.
+- Post Workout.
+
+Requirements:
+
+- Create category.
+- Rename category.
+- Delete category.
+- Optional consumption time.
+
+Penghapusan kategori tidak boleh menghilangkan histori konsumsi.
+
+## 5.5 Daily Nutrition Tracking
+
+Menampilkan:
+
+- Total calories.
+- Calorie target.
+- Remaining calories.
+- Total protein.
+- Total carbohydrates.
+- Total fat.
+- Target masing-masing makro.
+- Food entries berdasarkan kategori.
+
+## 5.6 Nutrition Visualization
+
+- Calorie progress ring.
+- Protein progress bar.
+- Carbohydrate progress bar.
+- Fat progress bar.
+- Daily nutrition chart.
+
+Visualisasi harus selalu disertai nilai numerik.
+
+## 5.7 Nutrition Target Management
+
+Sistem menggunakan Hybrid Target Management.
+
+MAFIT menghitung rekomendasi berdasarkan profil pengguna.
+
+Pengguna dapat mengubah target secara manual.
+
+Goals:
+
+- Cutting.
+- Maintenance.
+- Bulking.
+- Custom.
+
+Perubahan target tidak mengubah catatan masa lalu.
+
+Target harus memiliki histori berdasarkan tanggal berlaku.
+
+---
+
+# 6. WORKOUT MODULE
+
+## 6.1 Objective
+
+Menyediakan sistem workout tracking yang fleksibel dan mendukung progressive overload.
+
+## 6.2 Workout Routine Builder
+
+Pengguna dapat:
+
+- Membuat beberapa routine.
+- Mengatur nama program.
+- Memilih mode jadwal (lihat 6.2.1).
+- Menambahkan exercise.
+- Menghapus exercise.
+- Mengurutkan exercise.
+- Menentukan target sets.
+- Menentukan target reps.
+- Menentukan target weight.
+- Menentukan rest duration.
+- Mengatur rest day.
+- Memilih active routine.
+
+Contoh routine:
+
+- PPL.
+- Upper/Lower.
+- Full Body.
+- Custom Split.
+
+### 6.2.1 Schedule Modes
+
+Setiap routine memiliki salah satu dari dua mode jadwal, dipilih oleh pengguna:
+
+| Mode | Behavior |
+|---|---|
+| Weekly | Setiap hari Senin–Minggu dipetakan ke satu workout day atau rest day. "Today's workout" ditentukan dari hari kalender. |
+| Rotation | Routine berupa urutan day (termasuk rest day). "Today's workout" adalah day berikutnya setelah sesi terakhir yang diselesaikan, tidak terikat hari kalender. |
+
+## 6.3 Manual Workout
+
+Pengguna dapat memulai sesi latihan tanpa routine.
+
+Fitur:
+
+- Add exercise.
+- Remove exercise.
+- Reorder exercise.
+- Log sets.
+- Log reps.
+- Finish workout.
+
+## 6.4 Workout Session
+
+Data sesi:
+
+- Date.
+- Start time.
+- End time.
+- Duration.
+- Exercises.
+- Total sets.
+- Total reps.
+- Total training volume.
+
+Workout yang sedang berjalan harus dapat dipulihkan setelah aplikasi atau browser ditutup. Setiap perubahan set disimpan langsung ke database lokal.
+
+## 6.5 Advanced Set Tracking
+
+| Field | Description |
+|---|---|
+| Set Number | Urutan set |
+| Weight | Beban |
+| Reps | Repetisi |
+| Completion | Status selesai |
+| RIR | Reps in Reserve |
+| RPE | Rate of Perceived Exertion |
+| Notes | Catatan |
+
+RIR, RPE, dan Notes bersifat opsional.
+
+## 6.6 Rest Timer
+
+Hybrid Rest Timer:
+
+- Automatic timer setelah set selesai.
+- Manual timer.
+- Pause.
+- Resume.
+- Skip.
+- Reset.
+- Configurable duration.
+
+Timer tidak boleh menghalangi pengguna melanjutkan workout.
+
+Batasan platform web:
+
+- Timer dihitung berdasarkan timestamp, sehingga sisa waktu tetap akurat ketika aplikasi dibuka kembali.
+- Saat layar iPhone terkunci atau aplikasi di background, **bunyi/getar saat timer selesai tidak dijamin**. Perilaku aktual divalidasi melalui technical spike.
+
+## 6.7 Progressive Overload
+
+Membandingkan:
+
+- Previous weight.
+- Current weight.
+- Previous reps.
+- Current reps.
+- Training volume.
+- Performance trend.
+
+## 6.8 Personal Record
+
+Mencatat:
+
+- Highest weight.
+- Best reps.
+- Estimated 1RM.
+- PR history.
+
+## 6.9 Performance Analytics
+
+- Strength progression chart.
+- Exercise history.
+- Training volume.
+- PR history.
+- Session comparison.
+
+---
+
+# 7. EXERCISE LIBRARY
+
+## 7.1 Built-in Library
+
+MAFIT menyediakan database exercise bawaan.
+
+Informasi exercise:
+
+- Exercise name.
+- Primary muscle.
+- Secondary muscle.
+- Equipment.
+- Instructions.
+- Technique tips.
+
+## 7.2 Custom Exercise
+
+Pengguna dapat:
+
+- Create custom exercise.
+- Edit custom exercise.
+- Delete custom exercise.
+- Assign muscle groups.
+- Assign equipment.
+
+## 7.3 Complete Exercise Guide
+
+Detail exercise dapat memiliki:
+
+- Exercise illustration.
+- Movement animation.
+- Target muscle visualization.
+- Common mistakes.
+- Alternative exercises.
+
+Ilustrasi dan animasi dikembangkan bertahap sesuai ketersediaan aset dan lisensi.
+
+## 7.4 Filtering
+
+- Muscle group.
+- Equipment.
+- Exercise name.
+
+Exercise dapat ditambahkan langsung ke routine atau workout session.
+
+---
+
+# 8. PROGRESS MODULE
+
+## 8.1 Body Weight Tracking
+
+Pengguna dapat:
+
+- Log weight.
+- Edit weight.
+- Delete weight.
+- View weight history.
+
+Body weight log adalah **satu-satunya sumber data berat badan**. Berat terbaru dari log digunakan untuk perhitungan BMR dan ditampilkan di Profile.
+
+## 8.2 Body Composition
+
+Data opsional:
+
+- Body fat percentage.
+- Waist.
+- Chest.
+- Arm.
+- Thigh.
+
+BMI **dihitung otomatis** dari berat terbaru dan tinggi badan, bukan diinput manual.
+
+Data yang tidak tersedia harus ditampilkan sebagai belum diisi, bukan nol.
+
+## 8.3 Progress Photos
+
+- Add photo.
+- Save photo date.
+- View by date.
+- Compare photos.
+- Delete photo.
+
+Foto progres merupakan data privat dan disimpan di penyimpanan lokal aplikasi, bukan galeri.
+
+## 8.4 Progress Analytics
+
+Charts:
+
+- Weight.
+- Body fat percentage.
+- Body measurements.
+
+Time filters:
+
+- 7 days.
+- 30 days.
+- 90 days.
+- 1 year.
+
+## 8.5 Weight Trend
+
+Menampilkan rata-rata berat mingguan agar fluktuasi harian tidak menyesatkan.
+
+## 8.6 Fitness Goal Progress
+
+- Starting weight.
+- Current weight.
+- Target weight.
+- Weight change.
+- Goal progress.
+
+Target yang diperbarui tidak boleh menghapus histori.
+
+## 8.7 Tracking Frequency
+
+| Data | Recommended Frequency |
+|---|---|
+| Body Weight | Daily |
+| Body Fat | Weekly / Monthly |
+| Measurements | Monthly |
+| Progress Photos | Monthly |
+
+Frekuensi merupakan rekomendasi, bukan kewajiban.
+
+---
+
+# 9. PROFILE & SETTINGS
+
+## 9.1 User Profile
+
+- Name.
+- Date of birth (usia dihitung otomatis).
+- Sex.
+- Height.
+- Current weight (read-only, diambil dari body weight log terbaru).
+- Activity level.
+- Fitness goal.
+
+## 9.2 Account System
+
+Guest Mode. Tidak ada login dan tidak ada server.
+
+Seluruh data disimpan di perangkat (browser).
+
+Cloud account dan cross-device sync masuk pengembangan lanjutan.
+
+## 9.3 Settings
+
+- Theme.
+- Unit preferences.
+- Language (v1: English only).
+- Notification settings (post-MVP).
+- Profile management.
+- Data export.
+- Data import.
+- Privacy settings.
+
+## 9.4 Units
+
+- Kilogram / Pounds.
+- Centimeter / Feet & Inches.
+
+Perubahan satuan hanya mengubah representasi nilai, bukan merusak nilai dasar data.
+
+## 9.5 Data Export & Import (MVP)
+
+Karena data hanya tersimpan di browser, export/import adalah mekanisme backup utama dan **termasuk MVP**.
+
+- Export seluruh data ke satu file backup.
+- Import file backup dengan validasi sebelum restore.
+- Format file ditentukan pada technical design.
+
+---
+
+# 10. NOTIFICATION SYSTEM
+
+**Status: Post-MVP.**
+
+Pada platform web, notifikasi di iPhone hanya tersedia untuk web app yang dipasang di Home Screen dan menggunakan mekanisme web push yang membutuhkan server. Pendekatan teknis dievaluasi ulang sebelum fase ini dimulai.
+
+Jenis yang direncanakan:
+
+| Notification | Function |
+|---|---|
+| Meal Reminder | Food tracking reminder |
+| Workout Reminder | Workout schedule reminder |
+| Weight Reminder | Body weight reminder |
+| Daily Summary | Daily overview (kelayakan teknis perlu divalidasi) |
+
+Requirements:
+
+- Enable/disable each reminder.
+- Configurable schedule.
+- Respect OS permissions.
+- Avoid excessive notifications.
+
+---
+
+# 11. BUSINESS LOGIC
+
+## 11.1 BMR
+
+Menggunakan Mifflin-St Jeor.
+
+Male:
+
+BMR = (10 × weight) + (6.25 × height) - (5 × age) + 5
+
+Female:
+
+BMR = (10 × weight) + (6.25 × height) - (5 × age) - 161
+
+Weight dalam kg (dari body weight log terbaru), height dalam cm, age dihitung dari date of birth.
+
+## 11.2 TDEE
+
+TDEE = BMR × Activity Factor
+
+| Activity | Factor |
+|---|---:|
+| Sedentary | 1.20 |
+| Lightly Active | 1.375 |
+| Moderately Active | 1.55 |
+| Very Active | 1.725 |
+| Extra Active | 1.90 |
+
+TDEE merupakan estimasi, bukan angka pasti.
+
+## 11.3 Calorie Target
+
+Berdasarkan:
+
+- Estimated TDEE.
+- Fitness goal.
+- Manual adjustment.
+
+Besaran defisit dan surplus harus divalidasi sebelum implementasi.
+
+Sistem harus memiliki validasi dan peringatan untuk target yang tidak aman.
+
+## 11.4 Macronutrients
+
+Energy values:
+
+- Protein = 4 kcal/g.
+- Carbohydrates = 4 kcal/g.
+- Fat = 9 kcal/g.
+
+Carbs:
+
+carbGrams = (calorieTarget - proteinCalories - fatCalories) / 4
+
+Sistem harus memvalidasi agar total energi makro tidak melebihi target secara tidak sengaja.
+
+## 11.5 Nutrition History
+
+Food entries menyimpan snapshot nutrisi saat pencatatan.
+
+Perubahan database makanan tidak boleh mengubah histori.
+
+## 11.6 Training Volume
+
+Training Volume = Weight × Reps
+
+Total volume adalah jumlah volume dari set valid.
+
+Bodyweight exercise membutuhkan aturan khusus yang belum dikunci.
+
+## 11.7 Estimated 1RM
+
+Contoh formula Epley:
+
+Estimated 1RM = Weight × (1 + Reps / 30)
+
+Hasil merupakan estimasi, bukan pengukuran aktual.
+
+---
+
+# 12. DATA ARCHITECTURE
+
+Entitas konseptual:
+
+### User & Configuration
+
+- UserProfile
+- FitnessGoal
+- NutritionTarget
+- DailyTargetHistory
+- AppSettings
+- NotificationSettings
+
+### Nutrition
+
+- Food
+- FoodEntry
+- MealCategory
+- MealTemplate (fitur belum didefinisikan — lihat Open Questions)
+
+### Workout
+
+- Exercise
+- WorkoutRoutine
+- RoutineDay
+- RoutineExercise
+- WorkoutSession
+- WorkoutExercise
+- WorkoutSet
+- PersonalRecord
+
+### Progress
+
+- BodyWeightLog
+- BodyMeasurement
+- BodyFatLog
+- ProgressPhoto
+
+### Data Management
+
+- BackupMetadata
+
+Final database schema harus ditentukan setelah technical design.
+
+Data integrity:
+
+1. Stable identifiers.
+2. Historical snapshots.
+3. Safe deletion — **soft delete** untuk data yang sudah direferensikan oleh histori (food, exercise, meal category, routine).
+4. Valid references antar entitas.
+5. Database migrations (schema versioning).
+6. Backup validation.
+
+Storage: IndexedDB di browser. Data terikat pada alamat (origin) website; perubahan domain/hosting tidak memindahkan data secara otomatis.
+
+---
+
+# 13. TECHNICAL ARCHITECTURE
+
+## 13.1 Approved Stack
+
+| Technology | Purpose |
+|---|---|
+| Vite | Build tool & dev server |
+| React | UI framework |
+| TypeScript | Programming language |
+| React Router | Navigation |
+| Dexie.js (IndexedDB) | Local database |
+| vite-plugin-pwa | Offline support & installable PWA |
+| Tailwind CSS + CSS variables | Styling & dark/light theme tokens |
+| Vitest | Unit testing (business logic & calculations) |
+| Static hosting (Cloudflare Pages / Vercel / Netlify) | HTTPS hosting, auto-deploy dari GitHub |
+
+Belum dipilih (diputuskan saat dibutuhkan, dengan approval):
+
+- Chart library (Phase 4).
+- i18n approach/library (Phase 0).
+- Hosting provider final.
+
+Versi package harus divalidasi kompatibilitasnya sebelum instalasi.
+
+## 13.2 Principles
+
+- Offline-first.
+- Local-first.
+- Modular architecture.
+- Reusable components.
+- Separation of UI and business logic.
+- Type safety.
+- Maintainability.
+- Incremental implementation.
+
+## 13.3 Storage
+
+Phase awal:
+
+- Local database di browser (IndexedDB).
+- Offline functionality.
+- Export/import (MVP).
+
+Future:
+
+- Cloud backup.
+- Account system.
+- Cross-device sync.
+
+## 13.4 Platform
+
+Target utama: iPhone, Safari, dipasang ke Home Screen (standalone mode).
+
+Development: browser desktop di Windows.
+
+Pengujian harus memperhatikan:
+
+- Penyimpanan Safari (persistensi dan eviction data).
+- Service worker & offline behavior.
+- Standalone (Home Screen) mode.
+- App lifecycle (aplikasi dibekukan saat di background / layar terkunci).
+- Image storage (post-MVP).
+
+## 13.5 Version Control
+
+- Repository: https://github.com/Althafrizkys/MAFIT (private).
+- Branch utama: `main`.
+
+---
+
+# 14. NON-FUNCTIONAL REQUIREMENTS
+
+## Performance
+
+- Responsive navigation.
+- Efficient database queries.
+- Smooth charts.
+- Fast workout logging.
+- No unnecessary full-page reloads.
+
+## Reliability
+
+- Recover active workout sessions.
+- Preserve historical records.
+- Consistent database operations.
+- Validate backups before restore.
+
+## Privacy
+
+- Protect fitness data.
+- Protect progress photos.
+- No unexpected external data transmission (tidak ada server; data tidak meninggalkan perangkat kecuali diexport pengguna).
+- Support data export and deletion.
+- Validate backup protection.
+
+## Accessibility
+
+- Adequate color contrast.
+- Readable typography.
+- Appropriate touch targets.
+- Do not communicate status using color alone.
+
+---
+
+# 15. DEVELOPMENT ROADMAP
+
+## MVP = Phase 0 + Phase 1 + Phase 2 + Phase 3
+
+## Phase 0 — Foundation
+
+- Project initialization (Vite + React + TypeScript).
+- Technical spike (IndexedDB persistence di Safari, PWA install, rest timer di background).
+- Git & GitHub setup.
+- Design system (termasuk palet light theme).
+- Navigation (5 tab).
+- Theme (dark/light/system).
+- i18n setup (English).
+- Database foundation (Dexie + migrations).
+- Basic profile.
+- Deployment ke static hosting (HTTPS).
+
+## Phase 1 — Nutrition Core
+
+- Food database.
+- Custom food.
+- Meal categories.
+- Food logging.
+- Calorie calculation.
+- Macro calculation.
+- Nutrition dashboard.
+
+## Phase 2 — Workout Core
+
+- Exercise database.
+- Custom exercise.
+- Routine builder (Weekly & Rotation mode).
+- Workout session.
+- Set tracking.
+- Rest timer.
+- Workout history.
+
+## Phase 3 — MVP Completion
+
+- Basic body weight log.
+- Home dashboard (komponen MVP pada 4.2).
+- Data export/import.
+
+## Phase 4 — Performance & Progress
+
+- Personal records.
+- Estimated 1RM.
+- Progressive overload.
+- Training volume analytics.
+- Body measurements & body fat.
+- Weight trend.
+- Analytics & charts.
+
+## Phase 5 — Complete Experience
+
+- Exercise illustrations.
+- Progress photos.
+- Notifications (evaluasi web push).
+- Advanced dashboard (termasuk Progress overview).
+- Bahasa Indonesia.
+- UX refinement.
+
+## Phase 6 — Future
+
+- Account system.
+- Cloud backup.
+- Cross-device synchronization.
+- Barcode scanning.
+- External food database.
+- Advanced analytics.
+
+Each phase requires testing and review.
+
+---
+
+# 16. ACCEPTANCE CRITERIA
+
+## Nutrition
+
+- Add food works.
+- Custom food works.
+- Edit/delete works.
+- Calorie and macro totals are correct.
+- Manual targets work.
+- Historical data remains consistent.
+
+## Workout
+
+- Create routine works (Weekly & Rotation).
+- Manual workout works.
+- Set/reps logging works.
+- Rest timer works.
+- Workout history works.
+- Active workout is restored after closing the app.
+
+## Exercise Library
+
+- Search works.
+- Filters work.
+- Custom exercise works.
+- Exercise details work.
+
+## Progress (MVP)
+
+- Weight logging works.
+- Latest weight is used in BMR calculation.
+- History remains intact.
+
+## Profile
+
+- Profile can be edited.
+- Theme switching works.
+- Unit switching works.
+- Export/import works.
+
+## General
+
+- Installable to iPhone Home Screen and runs in standalone mode.
+- Main features work offline.
+- Data persists after closing the app and restarting the phone.
+- No broken main navigation.
+- No accidental historical data loss.
+
+---
+
+# 17. RISKS
+
+| Risk | Mitigation |
+|---|---|
+| Scope creep | Phased development, MVP terdefinisi |
+| Limited laptop resources | Lightweight tooling (Vite, tanpa emulator) |
+| Incomplete food database | Curated dataset + custom food |
+| Historical data changes | Nutrition snapshots, soft delete |
+| Safari storage eviction / data loss | Export/import di MVP, PWA dipasang ke Home Screen, validasi di spike |
+| Data terikat domain (origin) | Tetapkan alamat hosting sejak awal; export sebelum migrasi |
+| Rest timer saat layar terkunci | Timer berbasis timestamp; batasan didokumentasikan |
+| Keterbatasan notifikasi web di iOS | Notifikasi ditunda ke post-MVP |
+| Photo storage growth | Compression and management |
+| Cloud sync complexity | Defer to future phase |
+| Calculation errors | Unit tests (Vitest) |
+| UI inconsistency | Design system |
+
+---
+
+# 18. OPEN QUESTIONS
+
+Resolved di v1.1: platform, MVP scope, bahasa, mode jadwal routine, sumber berat badan, BMI, usia vs tanggal lahir, kebijakan soft delete, stack teknis.
+
+Masih terbuka (dijawab sebelum modul terkait dimulai):
+
+1. Food database source and licensing (Phase 1).
+2. Exercise database & illustration source and licensing (Phase 2 / Phase 5).
+3. Backup file format, encryption, and recovery (Phase 3).
+4. Calorie minimum and nutrition safety warnings; besaran defisit/surplus (Phase 1).
+5. Estimated 1RM validation (Phase 4).
+6. Bodyweight exercise volume definition (Phase 2).
+7. Exercise types: bodyweight, assisted, timed, cardio (Phase 2).
+8. Set types: warm-up, drop set, superset; pengaruh ke volume & PR (Phase 2).
+9. Apakah Manual Workout juga mencatat weight/RIR/RPE seperti 6.5 (Phase 2).
+10. Snapshot workout: apakah edit routine mempengaruhi histori sesi (Phase 2).
+11. Serving units: satu makanan bisa punya beberapa satuan atau tidak (Phase 1).
+12. Logging & editing data untuk tanggal lampau (Phase 1).
+13. Batas hari (midnight) & awal minggu untuk rata-rata mingguan (Phase 1).
+14. Onboarding flow saat aplikasi pertama dibuka (Phase 0).
+15. Perilaku jika Sex tidak diisi (rumus BMR) (Phase 0).
+16. Relasi FitnessGoal (profile), nutrition goal, dan target weight (Phase 0/1).
+17. Perbedaan NutritionTarget vs DailyTargetHistory; BodyFatLog vs BodyMeasurement (technical design).
+18. MealTemplate: fitur ditambahkan atau entitas dihapus.
+19. Definisi PR "Best reps" (Phase 4).
+20. Progressive overload: hanya perbandingan atau juga saran beban (Phase 4).
+21. Isi "Progress overview" dan "Daily nutrition chart".
+22. Fitur "hapus semua data" di Settings.
+23. Presisi penyimpanan & pembulatan konversi kg/lb.
+24. Minimum iOS/Safari version.
+25. Exact page layouts and components.
+26. Hosting provider final.
+
+---
+
+# 19. PROJECT GOVERNANCE
+
+Development rules:
+
+1. No coding before PRD approval.
+2. No unauthorized features.
+3. No architecture changes without approval.
+4. Inspect the project before editing.
+5. Work one module at a time.
+6. Explain before/after code changes.
+7. No unrelated refactoring.
+8. No dependency installation without justification and approval.
+9. Never claim tests passed without running them.
+10. Explain in Indonesian.
+11. Ask when a requirement is ambiguous.
+12. Every phase requires review.
+
+---
+
+# 20. DEFINITION OF DONE
+
+MAFIT MVP is ready when:
+
+- Phase 0–3 requirements are implemented.
+- Acceptance criteria pass.
+- Nutrition calculations are validated with unit tests.
+- Workout logging is stable.
+- Data persists correctly.
+- Backup export and restore are tested.
+- Tested on iPhone as an installed PWA.
+- No critical bugs remain.
+- Design system is consistent.
+- Core functionality works offline.
+
+---
+
+# 21. PRODUCT PRINCIPLE
+
+MAFIT has four core pillars:
+
+1. Nutrition Management.
+2. Workout Management.
+3. Exercise Knowledge.
+4. Body Progress Analytics.
+
+Product statement:
+
+**Track your nutrition. Train with purpose. Measure your progress.**
+
+---
+
+# 22. CHANGELOG
+
+## v1.1 — 2026-11-18
+
+- Platform: native iOS & Android (React Native/Expo) → web PWA, mobile-first, target utama iPhone.
+- Target user: penggunaan pribadi dulu.
+- Bahasa: English only, i18n-ready.
+- Stack: Vite + React + TypeScript, React Router, Dexie.js, vite-plugin-pwa, Tailwind CSS, Vitest, static hosting.
+- MVP didefinisikan: Phase 0–3 (termasuk body weight log dasar, Home MVP, export/import).
+- Roadmap disusun ulang (Phase 0–6).
+- Routine: mode jadwal Weekly atau Rotation.
+- Rest timer: batasan platform web didokumentasikan.
+- Notifikasi: ditunda ke post-MVP.
+- Body weight log menjadi satu-satunya sumber berat badan.
+- BMI dihitung otomatis.
+- Profile menyimpan date of birth, bukan age.
+- Soft delete untuk data yang direferensikan histori.
+- Typo formula karbohidrat diperbaiki (`calorieTarget`).
+- Open questions diperbarui dengan hasil audit.
+
+## v1.0
+
+- Draft awal.
+
+**Document Status: APPROVED — v1.1.**
