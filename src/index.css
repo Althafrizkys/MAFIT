@@ -67,3 +67,14 @@ body {
   color: var(--fg);
   font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
 }
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}

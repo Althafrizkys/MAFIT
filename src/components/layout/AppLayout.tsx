@@ -3,11 +3,11 @@ import { TabBar } from './TabBar.tsx'
 
 export function AppLayout() {
   return (
-    <>
-      <div className="min-h-dvh pb-[calc(env(safe-area-inset-bottom)+5rem)]">
+    <div className="fixed inset-0 flex flex-col">
+      <div className="flex-1 overflow-y-auto overscroll-contain pb-6">
         <Outlet />
       </div>
       <TabBar />
-    </>
+    </div>
   )
 }
