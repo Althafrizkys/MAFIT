@@ -42,20 +42,27 @@ db.version(2).stores({
 // Deleting is soft, so the table is never empty again and they are not re-created.
 export const DEFAULT_CATEGORY_NAMES = ['Breakfast', 'Lunch', 'Dinner', 'Snack'] as const
 
-db.on('ready', async () => {
-  await db.transaction('rw', db.mealCategories, async () => {
-    if ((await db.mealCategories.count()) > 0) return
-    const now = Date.now()
-    await db.mealCategories.bulkAdd(
-      DEFAULT_CATEGORY_NAMES.map((name, order) => ({
-        id: crypto.randomUUID(),
-        name,
-        order,
-        time: null,
-        createdAt: now,
-        updatedAt: now,
-        deletedAt: null,
-      })),
-    )
-  })
-})
+// Sticky (third argument): runs on EVERY open, not only the first one.
+// Uses the connection Dexie passes in, which is usable while the open is still running.
+db.on(
+  'ready',
+  async (readyDb) => {
+    const categories = readyDb.table<MealCategory, string>('mealCategories')
+    await readyDb.transaction('rw', categories, async () => {
+      if ((await categories.count()) > 0) return
+      const now = Date.now()
+      await categories.bulkAdd(
+        DEFAULT_CATEGORY_NAMES.map((name, order) => ({
+          id: crypto.randomUUID(),
+          name,
+          order,
+          time: null,
+          createdAt: now,
+          updatedAt: now,
+          deletedAt: null,
+        })),
+      )
+    })
+  },
+  true,
+)
