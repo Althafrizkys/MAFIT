@@ -1,6 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Page } from '../../components/layout/Page.tsx'
-import { DebugViewport } from '../../components/DebugViewport.tsx'
 import { Card } from '../../components/ui/Card.tsx'
 import { ThemeSwitcher } from '../../components/ui/ThemeSwitcher.tsx'
 import { db } from '../../db/db.ts'
@@ -42,6 +41,10 @@ export function ProfilePage() {
     }
   })
 
+  // Wait for the first database read: rendering an empty page first and then the
+  // card makes the title and content jump (visible flicker when switching tabs).
+  if (data === undefined) return null
+
   const profile = data?.profile
   const weight = data?.weight
   const summary = data?.summary
@@ -70,7 +73,6 @@ export function ProfilePage() {
         <h2 className="mb-2 text-sm font-semibold text-secondary">{t('theme.label')}</h2>
         <ThemeSwitcher />
       </section>
-      <DebugViewport />
     </Page>
   )
 }

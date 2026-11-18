@@ -78,3 +78,9 @@ body {
   overflow: hidden;
   overscroll-behavior: none;
 }
+
+/* Strip below the tab bar (iOS standalone viewport bug) takes the tab bar colour. */
+html.has-tabbar,
+html.has-tabbar body {
+  background-color: var(--surface);
+}
