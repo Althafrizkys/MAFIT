@@ -1,6 +1,6 @@
 # Usulan Skema Database v1
 
-**Status:** DRAFT — menunggu persetujuan (CLAUDE.md bagian 8).
+**Status:** DISETUJUI (2026-11-18) — keenam keputusan di bagian 6 sesuai saran. Tercatat di PRD v1.3, bagian 13.7.
 **Teknologi:** Dexie.js di atas IndexedDB (PRD v1.2, bagian 13.1).
 **Cakupan:** hanya kebutuhan Phase 0 (profil, log berat badan, pengaturan). Tabel untuk
 Nutrition, Workout, dan lainnya ditambahkan per phase lewat migrasi, supaya tidak

@@ -1,7 +1,7 @@
 # MAFIT — Product Requirements Document
 
-**Version:** 1.2  
-**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 updates 2026-11-18)  
+**Version:** 1.3  
+**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18)  
 **Platform:** Web — Progressive Web App (PWA), mobile-first  
 **Primary Device:** iPhone (installed to Home Screen via Safari)  
 **Product Type:** Personal Fitness Management Application  
@@ -761,9 +761,14 @@ Storage: IndexedDB di browser. Data terikat pada alamat (origin) website; peruba
 Belum dipilih (diputuskan saat dibutuhkan, dengan approval):
 
 - Chart library (Phase 4).
-- i18n approach/library (Phase 0).
 
-Versi terpasang saat Phase 0: Vite 8.3, React 19.3, TypeScript 7.0, vite-plugin-pwa 2.0.0 (beserta workbox-build dan workbox-window sebagai peer dependency).
+Diputuskan di v1.3:
+
+- i18n: tanpa library. Satu kamus bertipe per bahasa (`src/i18n/en.ts`) dan fungsi `t(key)`. Kunci yang salah ketik gagal saat build. Menambah Bahasa Indonesia = satu file kamus baru bertipe `Messages` plus pemilih bahasa.
+- Database: Dexie + dexie-react-hooks (UI ikut berubah saat data berubah). Lihat 13.7.
+- Pengujian database memakai fake-indexeddb (dev dependency).
+
+Versi terpasang: Vite 8.3, React 19.3, TypeScript 7.0, vite-plugin-pwa 2.0.0 (beserta workbox-build dan workbox-window sebagai peer dependency), Dexie 4.4, dexie-react-hooks 4.4, Vitest 5.1.
 
 Versi package harus divalidasi kompatibilitasnya sebelum instalasi.
 
@@ -828,6 +833,21 @@ Diuji di iPhone (iOS 27.0.1), aplikasi dipasang ke Home Screen, versi produksi d
 Belum teruji: ketahanan data dalam hitungan hari/minggu. Mitigasi: export/import (MVP) dan penggunaan nyata.
 
 Temuan desain: status timer (waktu selesai dan penanda "sudah selesai") harus dipulihkan dalam satu langkah agar tidak terdeteksi selesai dua kali setelah reload.
+
+
+## 13.7 Database Schema v1 (diputuskan di v1.3)
+
+Detail lengkap ada di `docs/db-schema-v1-proposal.md`. Keputusan:
+
+- Tabel v1: `profile` (satu baris, `id = 'me'`), `bodyWeightLogs`, `settings` (key/value).
+- ID record memakai `crypto.randomUUID()`.
+- Satu log berat badan per tanggal kalender lokal (indeks unik pada `date`). Mencatat lagi di hari yang sama mengganti log yang ada.
+- Log berat badan dihapus dengan hard delete. Soft delete dipakai untuk data yang dirujuk histori (food, exercise, meal category, routine).
+- Berat disimpan hanya dalam kg dan tinggi dalam cm, tanpa pembulatan. Konversi satuan dilakukan saat input dan tampilan.
+- Pilihan tema disimpan di `localStorage` (bukan Dexie) agar terbaca sebelum layar tampil.
+- Onboarding (Phase 0) menampilkan estimasi TDEE (maintenance) saja. Target kalori per goal menunggu open question #4.
+- Menambah tabel = versi skema baru tanpa fungsi upgrade. Mengubah atau menghapus kolom/tabel butuh fungsi upgrade dan persetujuan terpisah.
+- Nama database (`mafit`) dan alamat situs tidak boleh berubah: data terikat pada keduanya.
 
 ---
 
@@ -1100,6 +1120,13 @@ Product statement:
 
 # 22. CHANGELOG
 
+## v1.3 — 2026-11-18
+
+- Pendekatan i18n diputuskan: kamus bertipe tanpa library (13.1).
+- Keputusan skema database v1 dicatat (13.7).
+- Stack: tambah dexie-react-hooks dan fake-indexeddb (dev); versi terpasang diperbarui.
+- Phase 0 selesai sejauh ini: i18n, rumus domain (BMR, TDEE, BMI, karbohidrat, konversi satuan), database v1, onboarding, ringkasan profil.
+
 ## v1.2 — 2026-11-18
 
 - Hasil technical spike di iPhone dicatat (13.6).
@@ -1130,4 +1157,4 @@ Product statement:
 
 - Draft awal.
 
-**Document Status: APPROVED — v1.2.**
+**Document Status: APPROVED — v1.3.**
