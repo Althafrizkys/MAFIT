@@ -1,10 +1,70 @@
+import { useLiveQuery } from 'dexie-react-hooks'
 import { Page } from '../../components/layout/Page.tsx'
+import { Card } from '../../components/ui/Card.tsx'
 import { ThemeSwitcher } from '../../components/ui/ThemeSwitcher.tsx'
+import { db } from '../../db/db.ts'
+import { calculateAgeYears, calculateBmi } from '../../domain/body.ts'
+import { calculateBmr, calculateTdee } from '../../domain/nutrition.ts'
 import { t } from '../../i18n/index.ts'
 
-export function ProfilePage() {
+function Row({ label, value }: { label: string; value: string }) {
   return (
-    <Page title={t('profile.title')}>
+    <div className="flex items-baseline justify-between gap-4 py-1.5">
+      <dt className="text-secondary">{label}</dt>
+      <dd className="font-semibold">{value}</dd>
+    </div>
+  )
+}
+
+export function ProfilePage() {
+  // Everything that depends on "now" is computed inside the query, not during render.
+  const data = useLiveQuery(async () => {
+    const profile = await db.profile.get('me')
+    const weight = await db.bodyWeightLogs.orderBy('date').last()
+    if (!profile || !weight) return { profile, weight, summary: null }
+
+    const age = calculateAgeYears(profile.dateOfBirth, new Date())
+    const bmr = calculateBmr({
+      sex: profile.sex,
+      weightKg: weight.weightKg,
+      heightCm: profile.heightCm,
+      ageYears: age,
+    })
+    return {
+      profile,
+      weight,
+      summary: {
+        age,
+        bmi: calculateBmi(weight.weightKg, profile.heightCm),
+        tdee: calculateTdee(bmr, profile.activityLevel),
+      },
+    }
+  })
+
+  const profile = data?.profile
+  const weight = data?.weight
+  const summary = data?.summary
+
+  return (
+    <Page title={profile?.name ? `${t('profile.title')}: ${profile.name}` : t('profile.title')}>
+      {profile && weight && summary && (
+        <section>
+          <h2 className="mb-2 text-sm font-semibold text-secondary">{t('profile.summary')}</h2>
+          <Card>
+            <dl className="divide-y divide-border">
+              <Row label={t('profile.age')} value={`${summary.age} ${t('profile.years')}`} />
+              <Row label={t('profile.height')} value={`${profile.heightCm} cm`} />
+              <Row label={t('profile.weight')} value={`${weight.weightKg} kg`} />
+              <Row label={t('profile.bmi')} value={summary.bmi.toFixed(1)} />
+              <Row
+                label={t('profile.tdee')}
+                value={`${Math.round(summary.tdee)} ${t('profile.kcalPerDay')}`}
+              />
+            </dl>
+            <p className="mt-3 text-sm text-secondary">{t('profile.tdeeNote')}</p>
+          </Card>
+        </section>
+      )}
       <section>
         <h2 className="mb-2 text-sm font-semibold text-secondary">{t('theme.label')}</h2>
         <ThemeSwitcher />

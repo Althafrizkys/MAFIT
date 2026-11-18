@@ -1,12 +1,21 @@
+import { useLiveQuery } from 'dexie-react-hooks'
 import { HashRouter, Navigate, Route, Routes } from 'react-router'
 import { AppLayout } from '../components/layout/AppLayout.tsx'
+import { db } from '../db/db.ts'
 import { HomePage } from '../features/home/HomePage.tsx'
 import { NutritionPage } from '../features/nutrition/NutritionPage.tsx'
+import { OnboardingPage } from '../features/onboarding/OnboardingPage.tsx'
 import { ProfilePage } from '../features/profile/ProfilePage.tsx'
 import { ProgressPage } from '../features/progress/ProgressPage.tsx'
 import { TrainingPage } from '../features/training/TrainingPage.tsx'
 
 function App() {
+  // undefined = still reading the database; 0 = first launch (no profile yet).
+  const profileCount = useLiveQuery(() => db.profile.count())
+
+  if (profileCount === undefined) return null
+  if (profileCount === 0) return <OnboardingPage />
+
   return (
     <HashRouter>
       <Routes>
