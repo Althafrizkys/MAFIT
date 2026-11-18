@@ -1,23 +1,25 @@
 import type { ReactNode } from 'react'
 import { NavLink } from 'react-router'
+import { t } from '../../i18n/index.ts'
+import type { MessageKey } from '../../i18n/index.ts'
 import { HomeIcon, NutritionIcon, ProfileIcon, ProgressIcon, TrainingIcon } from './icons.tsx'
 
-const TABS: { to: string; label: string; icon: ReactNode }[] = [
-  { to: '/', label: 'Home', icon: <HomeIcon /> },
-  { to: '/nutrition', label: 'Nutrition', icon: <NutritionIcon /> },
-  { to: '/training', label: 'Training', icon: <TrainingIcon /> },
-  { to: '/progress', label: 'Progress', icon: <ProgressIcon /> },
-  { to: '/profile', label: 'Profile', icon: <ProfileIcon /> },
+const TABS: { to: string; labelKey: MessageKey; icon: ReactNode }[] = [
+  { to: '/', labelKey: 'nav.home', icon: <HomeIcon /> },
+  { to: '/nutrition', labelKey: 'nav.nutrition', icon: <NutritionIcon /> },
+  { to: '/training', labelKey: 'nav.training', icon: <TrainingIcon /> },
+  { to: '/progress', labelKey: 'nav.progress', icon: <ProgressIcon /> },
+  { to: '/profile', labelKey: 'nav.profile', icon: <ProfileIcon /> },
 ]
 
 export function TabBar() {
   return (
     <nav
-      aria-label="Main"
+      aria-label={t('nav.main')}
       className="shrink-0 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)]"
     >
       <ul className="mx-auto flex max-w-md">
-        {TABS.map(({ to, label, icon }) => (
+        {TABS.map(({ to, labelKey, icon }) => (
           <li key={to} className="flex-1">
             <NavLink
               to={to}
@@ -34,7 +36,7 @@ export function TabBar() {
                     {icon}
                   </span>
                   <span className={isActive ? 'font-semibold text-fg' : 'text-secondary'}>
-                    {label}
+                    {t(labelKey)}
                   </span>
                 </>
               )}

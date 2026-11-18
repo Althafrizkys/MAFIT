@@ -1,12 +1,13 @@
 import { Page } from '../../components/layout/Page.tsx'
 import { EmptyState } from '../../components/ui/EmptyState.tsx'
+import { t } from '../../i18n/index.ts'
 
 export function NutritionPage() {
   return (
-    <Page title="Nutrition">
+    <Page title={t('nutrition.title')}>
       <EmptyState
-        title="Nothing logged yet"
-        description="Food tracking and the food database arrive in Phase 1."
+        title={t('nutrition.emptyTitle')}
+        description={t('nutrition.emptyDescription')}
       />
     </Page>
   )

@@ -1,12 +1,13 @@
 import { Page } from '../../components/layout/Page.tsx'
 import { EmptyState } from '../../components/ui/EmptyState.tsx'
+import { t } from '../../i18n/index.ts'
 
 export function HomePage() {
   return (
-    <Page title="Home">
+    <Page title={t('home.title')}>
       <EmptyState
-        title="Your dashboard will appear here"
-        description="Calories, today's workout and your latest weight arrive in Phase 3."
+        title={t('home.emptyTitle')}
+        description={t('home.emptyDescription')}
       />
     </Page>
   )

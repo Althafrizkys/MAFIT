@@ -1,11 +1,13 @@
 import { useState } from 'react'
+import { t } from '../../i18n/index.ts'
+import type { MessageKey } from '../../i18n/index.ts'
 import { getThemePreference, setThemePreference } from '../../theme/theme.ts'
 import type { ThemePreference } from '../../theme/theme.ts'
 
-const OPTIONS: { value: ThemePreference; label: string }[] = [
-  { value: 'dark', label: 'Dark' },
-  { value: 'light', label: 'Light' },
-  { value: 'system', label: 'System' },
+const OPTIONS: { value: ThemePreference; labelKey: MessageKey }[] = [
+  { value: 'dark', labelKey: 'theme.dark' },
+  { value: 'light', labelKey: 'theme.light' },
+  { value: 'system', labelKey: 'theme.system' },
 ]
 
 export function ThemeSwitcher() {
@@ -14,10 +16,10 @@ export function ThemeSwitcher() {
   return (
     <div
       role="radiogroup"
-      aria-label="Theme"
+      aria-label={t('theme.label')}
       className="inline-flex gap-1 rounded-control border border-border bg-surface p-1"
     >
-      {OPTIONS.map(({ value, label }) => {
+      {OPTIONS.map(({ value, labelKey }) => {
         const selected = preference === value
         return (
           <button
@@ -34,7 +36,7 @@ export function ThemeSwitcher() {
             }`}
           >
             {selected ? '✓ ' : ''}
-            {label}
+            {t(labelKey)}
           </button>
         )
       })}
