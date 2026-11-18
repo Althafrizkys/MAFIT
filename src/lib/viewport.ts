@@ -1,38 +1,35 @@
-// iOS Home Screen apps can start with a viewport that is shorter than the screen
-// (about one status-bar height missing at the bottom) until the first resize or
-// scroll. CSS units (100%, 100vh, inset-0) inherit that error, so the app height
-// is measured here and published as the CSS variable --app-height.
-// In standalone mode the height is never smaller than the physical screen.
+// EXPERIMENT for the iOS Home Screen viewport bug: on launch iOS can report a layout
+// viewport one top-safe-area shorter than the screen (873 instead of 932 on an
+// iPhone 14 Pro Max) and only corrects it after a scroll or rotation.
+// This rewrites the viewport meta tag shortly after launch to make iOS recompute it,
+// and logs the measured heights so the result can be read in the debug panel.
 
-type StandaloneNavigator = Navigator & { standalone?: boolean }
-
-function isStandalone(): boolean {
-  return (
-    (navigator as StandaloneNavigator).standalone === true ||
-    window.matchMedia('(display-mode: standalone)').matches
-  )
+declare global {
+  interface Window {
+    __vhLog?: string[]
+  }
 }
 
-function measureHeight(): number {
-  const inner = window.innerHeight
-  if (!isStandalone()) return inner
-  const portrait = window.innerHeight >= window.innerWidth
-  const screenLong = Math.max(window.screen.width, window.screen.height)
-  const screenShort = Math.min(window.screen.width, window.screen.height)
-  return Math.max(inner, portrait ? screenLong : screenShort)
+function log(label: string): void {
+  const entries = (window.__vhLog ??= [])
+  entries.push(`${label}: ${window.innerHeight}`)
 }
 
-function syncHeight(): void {
-  document.documentElement.style.setProperty('--app-height', `${measureHeight()}px`)
+function nudge(): void {
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="viewport"]')
+  const original = meta?.getAttribute('content')
+  if (!meta || !original) return
+  meta.setAttribute('content', `${original}, minimum-scale=1`)
+  requestAnimationFrame(() => meta.setAttribute('content', original))
 }
 
-export function initViewportHeight(): void {
-  syncHeight()
-  window.addEventListener('resize', syncHeight)
-  window.addEventListener('orientationchange', syncHeight)
-  window.addEventListener('pageshow', syncHeight)
-  document.addEventListener('visibilitychange', syncHeight)
-  // The stale value can persist briefly after launch: measure again shortly after.
-  window.setTimeout(syncHeight, 100)
-  window.setTimeout(syncHeight, 500)
+export function initViewportNudge(): void {
+  log('start')
+  for (const delay of [50, 300, 800]) {
+    window.setTimeout(() => {
+      nudge()
+      window.setTimeout(() => log(`+${delay}ms`), 50)
+    }, delay)
+  }
+  window.setTimeout(() => log('+2000ms'), 2000)
 }
