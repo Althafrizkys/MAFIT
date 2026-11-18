@@ -2,6 +2,9 @@
 // To add a language, create a file exporting an object typed as `Messages`
 // (e.g. `export const id: Messages = { ... }`) so missing keys fail the build.
 export const en = {
+  common: {
+    back: 'Back',
+  },
   nav: {
     home: 'Home',
     nutrition: 'Nutrition',
@@ -24,7 +27,39 @@ export const en = {
   nutrition: {
     title: 'Nutrition',
     emptyTitle: 'Nothing logged yet',
-    emptyDescription: 'Food tracking and the food database arrive in Phase 1.',
+    emptyDescription: 'Daily food logging arrives in the next steps of Phase 1.',
+    myFoods: 'My foods',
+    myFoodsDescription: 'Foods you create and reuse',
+  },
+  foods: {
+    title: 'My foods',
+    new: 'New',
+    newTitle: 'New food',
+    editTitle: 'Edit food',
+    search: 'Search foods',
+    noMatch: 'No foods match your search.',
+    emptyTitle: 'No foods yet',
+    emptyDescription: 'Add foods from their nutrition labels so you can log them quickly.',
+    name: 'Name',
+    servingSize: 'Serving size',
+    servingUnit: 'Unit',
+    perServingNote: 'Enter the values for one serving, as on the label.',
+    calories: 'Calories (kcal)',
+    protein: 'Protein (g)',
+    carbs: 'Carbs (g)',
+    fat: 'Fat (g)',
+    macroKcal: 'From macros',
+    save: 'Save',
+    saveFailed: 'Could not save. Please try again.',
+    delete: 'Delete food',
+    confirmDelete: 'Tap again to delete',
+    deleteNote: 'Past logs that use this food stay unchanged.',
+    error: {
+      name: 'Enter a name.',
+      servingUnit: 'Enter a unit, e.g. g or piece.',
+      positive: 'Enter a number above 0.',
+      notNegative: 'Enter 0 or more.',
+    },
   },
   training: {
     title: 'Training',

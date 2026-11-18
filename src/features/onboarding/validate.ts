@@ -4,6 +4,7 @@ import { ACTIVITY_FACTORS } from '../../domain/nutrition.ts'
 import type { ActivityLevel, Sex } from '../../domain/nutrition.ts'
 import type { MessageKey } from '../../i18n/index.ts'
 import { isValidDateString } from '../../lib/date.ts'
+import { parseDecimal } from '../../lib/number.ts'
 
 // Plausible-range limits: assumptions of the developer, not PRD rules. Change freely.
 export const LIMITS = {
@@ -38,12 +39,7 @@ export type ValidationResult =
   | { ok: true; value: ValidOnboarding }
   | { ok: false; errors: Partial<Record<FieldName, MessageKey>> }
 
-/** Accepts '70.5' and '70,5' (decimal comma). Returns NaN when it is not a number. */
-export function parseDecimal(input: string): number {
-  const text = input.trim().replace(',', '.')
-  if (text === '') return NaN
-  return Number(text)
-}
+export { parseDecimal }
 
 const GOALS: FitnessGoal[] = ['cutting', 'maintenance', 'bulking', 'custom']
 

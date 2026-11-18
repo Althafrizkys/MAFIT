@@ -1,7 +1,7 @@
 import { useId, useState } from 'react'
 import type { FormEvent } from 'react'
-import type { ReactNode } from 'react'
 import { Button } from '../../components/ui/Button.tsx'
+import { Field, inputClass } from '../../components/ui/Field.tsx'
 import { Segmented } from '../../components/ui/Segmented.tsx'
 import { saveOnboarding } from '../../db/onboarding.ts'
 import type { FitnessGoal } from '../../db/types.ts'
@@ -22,9 +22,6 @@ const EMPTY: OnboardingForm = {
   fitnessGoal: '',
 }
 
-const inputClass =
-  'min-h-11 w-full rounded-control border border-border bg-surface px-3 text-fg placeholder:text-muted'
-
 const SEX_OPTIONS: { value: Sex; label: string }[] = [
   { value: 'male', label: t('onboarding.male') },
   { value: 'female', label: t('onboarding.female') },
@@ -38,32 +35,6 @@ const GOAL_OPTIONS: { value: FitnessGoal; label: string }[] = [
 ]
 
 const ACTIVITY_LEVELS = Object.keys(ACTIVITY_FACTORS) as ActivityLevel[]
-
-function Field({
-  label,
-  htmlFor,
-  error,
-  children,
-}: {
-  label: string
-  htmlFor?: string
-  error?: MessageKey
-  children: ReactNode
-}) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={htmlFor} className="text-sm font-semibold text-secondary">
-        {label}
-      </label>
-      {children}
-      {error && (
-        <p role="alert" className="text-sm text-fg">
-          ⚠ {t(error)}
-        </p>
-      )}
-    </div>
-  )
-}
 
 export function OnboardingPage() {
   const [form, setForm] = useState<OnboardingForm>(EMPTY)
