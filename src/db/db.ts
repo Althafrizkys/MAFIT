@@ -37,3 +37,25 @@ db.version(2).stores({
   foodEntries: 'id, date, foodId, categoryId',
   nutritionTargets: 'id, &effectiveDate',
 })
+
+// Default meal categories, created once on a fresh or upgraded database.
+// Deleting is soft, so the table is never empty again and they are not re-created.
+export const DEFAULT_CATEGORY_NAMES = ['Breakfast', 'Lunch', 'Dinner', 'Snack'] as const
+
+db.on('ready', async () => {
+  await db.transaction('rw', db.mealCategories, async () => {
+    if ((await db.mealCategories.count()) > 0) return
+    const now = Date.now()
+    await db.mealCategories.bulkAdd(
+      DEFAULT_CATEGORY_NAMES.map((name, order) => ({
+        id: crypto.randomUUID(),
+        name,
+        order,
+        time: null,
+        createdAt: now,
+        updatedAt: now,
+        deletedAt: null,
+      })),
+    )
+  })
+})

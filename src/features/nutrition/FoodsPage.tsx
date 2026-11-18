@@ -46,7 +46,7 @@ export function FoodsPage() {
           {visible.length === 0 ? (
             <p className="text-center text-secondary">{t('foods.noMatch')}</p>
           ) : (
-            <Card className="p-0">
+            <Card className="p-0!">
               <ul className="divide-y divide-border">
                 {visible.map((food) => (
                   <li key={food.id}>

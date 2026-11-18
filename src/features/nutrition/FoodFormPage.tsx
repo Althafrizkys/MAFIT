@@ -98,6 +98,7 @@ function FoodFormView({ food }: { food: Food | null }) {
             <input
               id={`${id}-size`}
               inputMode="decimal"
+              placeholder="100"
               className={inputClass}
               value={form.servingSize}
               onChange={(e) => update('servingSize', e.target.value)}
@@ -107,7 +108,7 @@ function FoodFormView({ food }: { food: Food | null }) {
             <input
               id={`${id}-unit`}
               className={inputClass}
-              placeholder="g"
+              placeholder={t('foods.unitPlaceholder')}
               value={form.servingUnit}
               onChange={(e) => update('servingUnit', e.target.value)}
             />
