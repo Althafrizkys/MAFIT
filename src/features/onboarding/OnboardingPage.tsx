@@ -97,10 +97,7 @@ export function OnboardingPage() {
   }
 
   return (
-    <div
-      className="fixed inset-x-0 top-0 overflow-y-auto overscroll-contain"
-      style={{ height: 'var(--app-height, 100%)' }}
-    >
+    <div className="fixed inset-0 overflow-y-auto overscroll-contain">
       <main className="mx-auto max-w-md px-5 pt-[calc(env(safe-area-inset-top)+1.25rem)] pb-[calc(env(safe-area-inset-bottom)+2rem)]">
         <h1 className="mb-2 text-2xl font-bold">{t('onboarding.title')}</h1>
         <p className="mb-6 text-secondary">{t('onboarding.intro')}</p>
