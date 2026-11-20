@@ -1,7 +1,8 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { db } from './db.ts'
-import { getTargetForDate, saveTarget } from './nutritionTargets.ts'
+import { applyTarget, getTargetForDate, saveTarget } from './nutritionTargets.ts'
+import { saveOnboarding } from './onboarding.ts'
 
 const cutting = { goal: 'cutting' as const, calorieTarget: 2123, proteinGrams: 144, fatGrams: 58 }
 
@@ -26,6 +27,26 @@ describe('nutrition targets', () => {
 
     expect(await db.nutritionTargets.count()).toBe(1)
     expect((await getTargetForDate('2026-11-18'))?.calorieTarget).toBe(2000)
+  })
+})
+
+describe('applyTarget', () => {
+  it('saves the target from today and updates the profile goal', async () => {
+    await saveOnboarding({
+      name: 'Mars',
+      sex: 'male',
+      dateOfBirth: '2006-01-01',
+      heightCm: 174,
+      weightKg: 72,
+      activityLevel: 'moderatelyActive',
+      fitnessGoal: 'maintenance',
+    })
+    await saveTarget({ ...cutting, goal: 'maintenance', calorieTarget: 2654 }, '2026-11-01')
+    await applyTarget(cutting, '2026-11-20')
+
+    expect((await getTargetForDate('2026-11-19'))?.calorieTarget).toBe(2654)
+    expect((await getTargetForDate('2026-11-20'))?.calorieTarget).toBe(2123)
+    expect((await db.profile.get('me'))?.fitnessGoal).toBe('cutting')
   })
 })
 

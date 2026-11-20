@@ -13,6 +13,7 @@ import { NutritionPage } from '../features/nutrition/NutritionPage.tsx'
 import { OnboardingPage } from '../features/onboarding/OnboardingPage.tsx'
 import { ProfilePage } from '../features/profile/ProfilePage.tsx'
 import { ProgressPage } from '../features/progress/ProgressPage.tsx'
+import { TargetsPage } from '../features/nutrition/TargetsPage.tsx'
 import { TrainingPage } from '../features/training/TrainingPage.tsx'
 
 function App() {
@@ -28,6 +29,7 @@ function App() {
         <Route element={<AppLayout />}>
           <Route index element={<HomePage />} />
           <Route path="nutrition" element={<NutritionPage />} />
+          <Route path="nutrition/targets" element={<TargetsPage />} />
           <Route path="nutrition/add" element={<AddEntryPage />} />
           <Route path="nutrition/entries/:entryId" element={<EditEntryPage />} />
           <Route path="nutrition/foods" element={<FoodsPage />} />

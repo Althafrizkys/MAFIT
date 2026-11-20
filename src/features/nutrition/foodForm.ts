@@ -47,6 +47,8 @@ export function validateFood(form: FoodForm): FoodValidation {
   const servingUnit = form.servingUnit.trim()
   if (name === '') errors.name = 'foods.error.name'
   if (servingUnit === '') errors.servingUnit = 'foods.error.servingUnit'
+  // A unit is a word (g, ml, piece). Only digits means the amount went into the wrong field.
+  else if (!/\p{L}/u.test(servingUnit)) errors.servingUnit = 'foods.error.unitWord'
 
   const servingSize = parseDecimal(form.servingSize)
   if (!(servingSize > 0)) errors.servingSize = 'foods.error.positive'

@@ -33,7 +33,7 @@ export async function getTargetForDate(date: string): Promise<NutritionTarget | 
 /** Current recommendation from the profile and the latest weight, or null if either is missing. */
 export async function getRecommendation(
   today: Date = new Date(),
-): Promise<(MacroTarget & { goal: TargetGoal; bmr: number; tdee: number }) | null> {
+): Promise<(MacroTarget & { goal: TargetGoal; bmr: number; tdee: number; weightKg: number }) | null> {
   const profile = await db.profile.get('me')
   const weight = await db.bodyWeightLogs.orderBy('date').last()
   if (!profile || !weight) return null
@@ -45,7 +45,13 @@ export async function getRecommendation(
   })
   const tdee = calculateTdee(bmr, profile.activityLevel)
   const goal = profile.fitnessGoal
-  return { ...recommendTarget({ tdee, weightKg: weight.weightKg, goal }), goal, bmr, tdee }
+  return {
+    ...recommendTarget({ tdee, weightKg: weight.weightKg, goal }),
+    goal,
+    bmr,
+    tdee,
+    weightKg: weight.weightKg,
+  }
 }
 
 /**
@@ -58,4 +64,19 @@ export async function ensureInitialTarget(todayDate: string, now: Date = new Dat
   if (!recommendation) return
   const { goal, calorieTarget, proteinGrams, fatGrams } = recommendation
   await saveTarget({ goal, calorieTarget, proteinGrams, fatGrams }, todayDate, now)
+}
+
+/**
+ * Saves a target from the Targets screen, effective from `todayDate`, and keeps the
+ * profile goal in step (the profile goal IS the nutrition goal, phase-1-plan decision B).
+ */
+export async function applyTarget(
+  target: MacroTarget & { goal: TargetGoal },
+  todayDate: string,
+  now: Date = new Date(),
+): Promise<void> {
+  await db.transaction('rw', db.nutritionTargets, db.profile, async () => {
+    await saveTarget(target, todayDate, now)
+    await db.profile.update('me', { fitnessGoal: target.goal, updatedAt: now.getTime() })
+  })
 }

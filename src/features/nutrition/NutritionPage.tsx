@@ -18,6 +18,7 @@ import { addDays, parseLocalDate, resolveDateParam } from '../../lib/dateNav.ts'
 import { formatAmount } from '../../lib/number.ts'
 
 const LINKS: { to: string; title: MessageKey; description: MessageKey }[] = [
+  { to: '/nutrition/targets', title: 'nutrition.targets', description: 'nutrition.targetsDescription' },
   { to: '/nutrition/foods', title: 'nutrition.myFoods', description: 'nutrition.myFoodsDescription' },
   {
     to: '/nutrition/categories',

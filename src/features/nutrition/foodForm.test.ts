@@ -46,4 +46,18 @@ describe('validateFood', () => {
     expect(result.ok).toBe(false)
     if (!result.ok) expect(Object.keys(result.errors)).toHaveLength(7)
   })
+
+  it('rejects a unit that is only a number', () => {
+    const result = validateFood({
+      name: 'Egg',
+      servingSize: '1',
+      servingUnit: '1',
+      calories: '50',
+      protein: '7',
+      carbs: '0',
+      fat: '5',
+    })
+    expect(result.ok).toBe(false)
+    if (!result.ok) expect(result.errors.servingUnit).toBe('foods.error.unitWord')
+  })
 })
