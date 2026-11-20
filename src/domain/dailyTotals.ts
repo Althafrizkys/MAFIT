@@ -1,0 +1,33 @@
+// Daily nutrition totals (PRD 5.5). Pure functions.
+
+export type NutritionTotals = { calories: number; protein: number; carbs: number; fat: number }
+
+export const ZERO_TOTALS: NutritionTotals = { calories: 0, protein: 0, carbs: 0, fat: 0 }
+
+type LoggedEntry = {
+  servings: number
+  snapshot: { calories: number; protein: number; carbs: number; fat: number }
+}
+
+/** Nutrition of one entry = per-serving snapshot × number of servings. */
+export function entryTotals(entry: LoggedEntry): NutritionTotals {
+  const { servings, snapshot } = entry
+  return {
+    calories: snapshot.calories * servings,
+    protein: snapshot.protein * servings,
+    carbs: snapshot.carbs * servings,
+    fat: snapshot.fat * servings,
+  }
+}
+
+export function sumTotals(entries: readonly LoggedEntry[]): NutritionTotals {
+  return entries.reduce<NutritionTotals>((sum, entry) => {
+    const t = entryTotals(entry)
+    return {
+      calories: sum.calories + t.calories,
+      protein: sum.protein + t.protein,
+      carbs: sum.carbs + t.carbs,
+      fat: sum.fat + t.fat,
+    }
+  }, ZERO_TOTALS)
+}

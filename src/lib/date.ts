@@ -14,3 +14,8 @@ export function isValidDateString(value: string): boolean {
   const date = new Date(y, m - 1, d)
   return date.getFullYear() === y && date.getMonth() === m - 1 && date.getDate() === d
 }
+
+/** Today's local date 'YYYY-MM-DD'. Read on each render so a day change is picked up. */
+export function todayString(): string {
+  return toLocalDateString(new Date())
+}

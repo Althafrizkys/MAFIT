@@ -1,5 +1,7 @@
+import { calculateAgeYears } from '../domain/body.ts'
+import { calculateBmr, calculateTdee } from '../domain/nutrition.ts'
 import type { MacroTarget, TargetGoal } from '../domain/targets.ts'
-import { targetForDate } from '../domain/targets.ts'
+import { recommendTarget, targetForDate } from '../domain/targets.ts'
 import { db } from './db.ts'
 import type { NutritionTarget } from './types.ts'
 
@@ -26,4 +28,34 @@ export async function saveTarget(
 export async function getTargetForDate(date: string): Promise<NutritionTarget | undefined> {
   const candidates = await db.nutritionTargets.where('effectiveDate').belowOrEqual(date).toArray()
   return targetForDate(candidates, date)
+}
+
+/** Current recommendation from the profile and the latest weight, or null if either is missing. */
+export async function getRecommendation(
+  today: Date = new Date(),
+): Promise<(MacroTarget & { goal: TargetGoal; bmr: number; tdee: number }) | null> {
+  const profile = await db.profile.get('me')
+  const weight = await db.bodyWeightLogs.orderBy('date').last()
+  if (!profile || !weight) return null
+  const bmr = calculateBmr({
+    sex: profile.sex,
+    weightKg: weight.weightKg,
+    heightCm: profile.heightCm,
+    ageYears: calculateAgeYears(profile.dateOfBirth, today),
+  })
+  const tdee = calculateTdee(bmr, profile.activityLevel)
+  const goal = profile.fitnessGoal
+  return { ...recommendTarget({ tdee, weightKg: weight.weightKg, goal }), goal, bmr, tdee }
+}
+
+/**
+ * First visit to Nutrition: if no target exists yet, save the recommendation,
+ * effective from `todayDate` (docs/phase-1-plan.md, decision C). Never overwrites.
+ */
+export async function ensureInitialTarget(todayDate: string, now: Date = new Date()): Promise<void> {
+  if ((await db.nutritionTargets.count()) > 0) return
+  const recommendation = await getRecommendation(now)
+  if (!recommendation) return
+  const { goal, calorieTarget, proteinGrams, fatGrams } = recommendation
+  await saveTarget({ goal, calorieTarget, proteinGrams, fatGrams }, todayDate, now)
 }

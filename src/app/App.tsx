@@ -3,8 +3,10 @@ import { HashRouter, Navigate, Route, Routes } from 'react-router'
 import { AppLayout } from '../components/layout/AppLayout.tsx'
 import { db } from '../db/db.ts'
 import { HomePage } from '../features/home/HomePage.tsx'
+import { AddEntryPage } from '../features/nutrition/AddEntryPage.tsx'
 import { CategoriesPage } from '../features/nutrition/CategoriesPage.tsx'
 import { CategoryFormPage } from '../features/nutrition/CategoryFormPage.tsx'
+import { EditEntryPage } from '../features/nutrition/EditEntryPage.tsx'
 import { FoodFormPage } from '../features/nutrition/FoodFormPage.tsx'
 import { FoodsPage } from '../features/nutrition/FoodsPage.tsx'
 import { NutritionPage } from '../features/nutrition/NutritionPage.tsx'
@@ -26,6 +28,8 @@ function App() {
         <Route element={<AppLayout />}>
           <Route index element={<HomePage />} />
           <Route path="nutrition" element={<NutritionPage />} />
+          <Route path="nutrition/add" element={<AddEntryPage />} />
+          <Route path="nutrition/entries/:entryId" element={<EditEntryPage />} />
           <Route path="nutrition/foods" element={<FoodsPage />} />
           <Route path="nutrition/foods/new" element={<FoodFormPage />} />
           <Route path="nutrition/foods/:foodId" element={<FoodFormPage />} />
