@@ -6,6 +6,7 @@ import { db } from '../../db/db.ts'
 import { calculateAgeYears, calculateBmi } from '../../domain/body.ts'
 import { calculateBmr, calculateTdee } from '../../domain/nutrition.ts'
 import { t } from '../../i18n/index.ts'
+import { DataSection } from './DataSection.tsx'
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
@@ -73,6 +74,7 @@ export function ProfilePage() {
         <h2 className="mb-2 text-sm font-semibold text-secondary">{t('theme.label')}</h2>
         <ThemeSwitcher />
       </section>
+      <DataSection />
     </Page>
   )
 }

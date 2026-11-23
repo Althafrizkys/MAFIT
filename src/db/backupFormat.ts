@@ -1,0 +1,362 @@
+// Backup file format and validation (PRD 9.5; docs/phase-3-plan.md, decisions L and N).
+// Pure functions: nothing here touches the database, so a file is fully checked before
+// any data is replaced.
+import { EQUIPMENT, EXERCISE_TYPES, MUSCLE_GROUPS } from '../domain/exercises.ts'
+import { ACTIVITY_FACTORS } from '../domain/nutrition.ts'
+import { GOAL_CALORIE_ADJUSTMENT } from '../domain/targets.ts'
+import { isValidDateString, toLocalDateString } from '../lib/date.ts'
+import type {
+  BodyWeightLog,
+  Exercise,
+  Food,
+  FoodEntry,
+  MealCategory,
+  NutritionTarget,
+  Profile,
+  Routine,
+  Setting,
+  WorkoutSession,
+} from './types.ts'
+
+export const BACKUP_APP = 'mafit'
+/** Layout of the file itself. Bump when the file structure changes. */
+export const FORMAT_VERSION = 1
+/** Must equal the highest db.version() in db.ts (checked by a test). */
+export const SCHEMA_VERSION = 3
+
+/** Every database table and the schema version that added it. */
+export const TABLE_SINCE_VERSION = {
+  profile: 1,
+  bodyWeightLogs: 1,
+  settings: 1,
+  foods: 2,
+  mealCategories: 2,
+  foodEntries: 2,
+  nutritionTargets: 2,
+  exercises: 3,
+  routines: 3,
+  workoutSessions: 3,
+} as const
+
+export type TableName = keyof typeof TABLE_SINCE_VERSION
+export const TABLE_NAMES = Object.keys(TABLE_SINCE_VERSION) as TableName[]
+
+export type BackupData = {
+  profile: Profile[]
+  bodyWeightLogs: BodyWeightLog[]
+  settings: Setting[]
+  foods: Food[]
+  mealCategories: MealCategory[]
+  foodEntries: FoodEntry[]
+  nutritionTargets: NutritionTarget[]
+  exercises: Exercise[]
+  routines: Routine[]
+  workoutSessions: WorkoutSession[]
+}
+
+export type Backup = {
+  app: typeof BACKUP_APP
+  formatVersion: number
+  schemaVersion: number
+  /** ISO 8601 timestamp. */
+  exportedAt: string
+  data: BackupData
+}
+
+export type BackupProblem =
+  | { kind: 'notJson' }
+  | { kind: 'notBackup' }
+  | { kind: 'newerVersion' }
+  /** `detail` names where the file is wrong, e.g. "foods[3].calories". */
+  | { kind: 'invalid'; detail: string }
+
+export type ParseResult = { ok: true; backup: Backup } | { ok: false; problem: BackupProblem }
+
+// ---- Record shapes ----
+
+type Spec =
+  | 'string'
+  | 'number'
+  | 'boolean'
+  /** 'YYYY-MM-DD' */
+  | 'date'
+  | { oneOf: readonly string[] }
+  | { nullable: Spec }
+  | { anyOf: Spec[] }
+  | { arrayOf: Spec }
+  | { fields: Record<string, Spec> }
+
+const nullable = (spec: Spec): Spec => ({ nullable: spec })
+const timestamps = { createdAt: 'number', updatedAt: 'number' } as const
+
+const SERVING: Record<string, Spec> = {
+  servingSize: 'number',
+  servingUnit: 'string',
+  calories: 'number',
+  protein: 'number',
+  carbs: 'number',
+  fat: 'number',
+}
+
+const RECORD_SPECS: Record<TableName, Record<string, Spec>> = {
+  profile: {
+    id: { oneOf: ['me'] },
+    name: 'string',
+    sex: { oneOf: ['male', 'female'] },
+    dateOfBirth: 'date',
+    heightCm: 'number',
+    activityLevel: { oneOf: Object.keys(ACTIVITY_FACTORS) },
+    fitnessGoal: { oneOf: Object.keys(GOAL_CALORIE_ADJUSTMENT) },
+    ...timestamps,
+  },
+  bodyWeightLogs: { id: 'string', date: 'date', weightKg: 'number', ...timestamps },
+  settings: { key: 'string', value: 'string' },
+  foods: { id: 'string', name: 'string', ...SERVING, ...timestamps, deletedAt: nullable('number') },
+  mealCategories: {
+    id: 'string',
+    name: 'string',
+    order: 'number',
+    time: nullable('string'),
+    ...timestamps,
+    deletedAt: nullable('number'),
+  },
+  foodEntries: {
+    id: 'string',
+    date: 'date',
+    categoryId: 'string',
+    foodId: 'string',
+    servings: 'number',
+    snapshot: { fields: { ...SERVING, foodName: 'string' } },
+    ...timestamps,
+  },
+  nutritionTargets: {
+    id: 'string',
+    effectiveDate: 'date',
+    goal: { oneOf: Object.keys(GOAL_CALORIE_ADJUSTMENT) },
+    calorieTarget: 'number',
+    proteinGrams: 'number',
+    fatGrams: 'number',
+    createdAt: 'number',
+  },
+  exercises: {
+    id: 'string',
+    name: 'string',
+    muscleGroup: { oneOf: MUSCLE_GROUPS },
+    equipment: { oneOf: EQUIPMENT },
+    type: { oneOf: EXERCISE_TYPES },
+    builtInKey: nullable('string'),
+    ...timestamps,
+    deletedAt: nullable('number'),
+  },
+  routines: {
+    id: 'string',
+    name: 'string',
+    scheduleMode: { oneOf: ['weekly', 'rotation'] },
+    isActive: 'boolean',
+    days: {
+      arrayOf: {
+        fields: {
+          id: 'string',
+          name: 'string',
+          isRest: 'boolean',
+          exercises: {
+            arrayOf: {
+              fields: {
+                id: 'string',
+                exerciseId: 'string',
+                targetSets: 'number',
+                targetReps: 'number',
+                targetWeightKg: nullable('number'),
+                restSeconds: 'number',
+              },
+            },
+          },
+        },
+      },
+    },
+    weekdays: { arrayOf: nullable('string') },
+    nextDayIndex: 'number',
+    ...timestamps,
+    deletedAt: nullable('number'),
+  },
+  workoutSessions: {
+    id: 'string',
+    routineId: nullable('string'),
+    dayId: nullable('string'),
+    title: 'string',
+    routineName: nullable('string'),
+    date: 'date',
+    startedAt: 'number',
+    endedAt: nullable('number'),
+    status: { oneOf: ['active', 'finished'] },
+    exerciseIds: { arrayOf: 'string' },
+    exercises: {
+      arrayOf: {
+        fields: {
+          id: 'string',
+          exerciseId: 'string',
+          name: 'string',
+          type: { oneOf: EXERCISE_TYPES },
+          restSeconds: 'number',
+          targetSets: nullable('number'),
+          targetReps: nullable('number'),
+          targetWeightKg: nullable('number'),
+          sets: {
+            arrayOf: {
+              fields: {
+                id: 'string',
+                weightKg: nullable('number'),
+                reps: nullable('number'),
+                done: 'boolean',
+                isWarmup: 'boolean',
+                rir: nullable('number'),
+                rpe: nullable('number'),
+                notes: 'string',
+              },
+            },
+          },
+        },
+      },
+    },
+    restTimer: nullable({
+      anyOf: [
+        { fields: { status: { oneOf: ['running'] }, endsAt: 'number', durationMs: 'number' } },
+        { fields: { status: { oneOf: ['paused'] }, remainingMs: 'number', durationMs: 'number' } },
+      ],
+    }),
+    ...timestamps,
+  },
+}
+
+/** Primary key of each table: `settings` uses `key`, all others `id`. */
+const primaryKey = (table: TableName) => (table === 'settings' ? 'key' : 'id')
+
+/** Unique indexes from db.ts. Records without a value (null) are not indexed. */
+const UNIQUE_FIELDS: Partial<Record<TableName, string[]>> = {
+  bodyWeightLogs: ['date'],
+  nutritionTargets: ['effectiveDate'],
+  exercises: ['builtInKey'],
+}
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+/** Returns the path of the first wrong value, or null when `value` matches `spec`. */
+function check(value: unknown, spec: Spec, path: string): string | null {
+  if (typeof spec === 'string') {
+    switch (spec) {
+      case 'string':
+        return typeof value === 'string' ? null : path
+      case 'number':
+        return typeof value === 'number' && Number.isFinite(value) ? null : path
+      case 'boolean':
+        return typeof value === 'boolean' ? null : path
+      case 'date':
+        return typeof value === 'string' && isValidDateString(value) ? null : path
+    }
+  }
+  if ('nullable' in spec) return value === null ? null : check(value, spec.nullable, path)
+  if ('anyOf' in spec) return spec.anyOf.some((option) => check(value, option, path) === null) ? null : path
+  if ('oneOf' in spec) return typeof value === 'string' && spec.oneOf.includes(value) ? null : path
+  if ('arrayOf' in spec) {
+    if (!Array.isArray(value)) return path
+    for (let i = 0; i < value.length; i++) {
+      const problem = check(value[i], spec.arrayOf, `${path}[${i}]`)
+      if (problem) return problem
+    }
+    return null
+  }
+  if (!isObject(value)) return path
+  for (const [key, fieldSpec] of Object.entries(spec.fields)) {
+    const problem = check(value[key], fieldSpec, `${path}.${key}`)
+    if (problem) return problem
+  }
+  return null
+}
+
+/** Duplicate primary keys and unique-index values, or null when there are none. */
+function findDuplicate(table: TableName, records: Record<string, unknown>[]): string | null {
+  for (const field of [primaryKey(table), ...(UNIQUE_FIELDS[table] ?? [])]) {
+    const seen = new Set<unknown>()
+    for (const record of records) {
+      const value = record[field]
+      if (value === null || value === undefined) continue
+      if (seen.has(value)) return `${table}: duplicate ${field} "${String(value)}"`
+      seen.add(value)
+    }
+  }
+  return null
+}
+
+const invalid = (detail: string): ParseResult => ({ ok: false, problem: { kind: 'invalid', detail } })
+
+const isWholeNumber = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isInteger(value) && value >= 1
+
+/** Reads and fully checks a backup file's text. Never touches the database. */
+export function parseBackup(text: string): ParseResult {
+  let json: unknown
+  try {
+    json = JSON.parse(text)
+  } catch {
+    return { ok: false, problem: { kind: 'notJson' } }
+  }
+  if (!isObject(json) || json.app !== BACKUP_APP) return { ok: false, problem: { kind: 'notBackup' } }
+
+  const { formatVersion, schemaVersion, exportedAt, data } = json
+  if (!isWholeNumber(formatVersion)) return invalid('formatVersion')
+  if (!isWholeNumber(schemaVersion)) return invalid('schemaVersion')
+  if (formatVersion > FORMAT_VERSION || schemaVersion > SCHEMA_VERSION) {
+    return { ok: false, problem: { kind: 'newerVersion' } }
+  }
+  if (typeof exportedAt !== 'string' || Number.isNaN(Date.parse(exportedAt))) return invalid('exportedAt')
+  if (!isObject(data)) return invalid('data')
+
+  const tables = {} as Record<TableName, Record<string, unknown>[]>
+  for (const table of TABLE_NAMES) {
+    const records = data[table]
+    // A table added after the backup's schema version is simply empty.
+    if (records === undefined && TABLE_SINCE_VERSION[table] > schemaVersion) {
+      tables[table] = []
+      continue
+    }
+    const problem = check(records, { arrayOf: { fields: RECORD_SPECS[table] } }, table)
+    if (problem) return invalid(problem)
+    tables[table] = records as Record<string, unknown>[]
+    const duplicate = findDuplicate(table, tables[table])
+    if (duplicate) return invalid(duplicate)
+  }
+
+  if (tables.profile.length !== 1) return invalid('profile')
+  if (tables.workoutSessions.filter((s) => s.status === 'active').length > 1) {
+    return invalid('workoutSessions: more than one active workout')
+  }
+
+  return {
+    ok: true,
+    backup: { app: BACKUP_APP, formatVersion, schemaVersion, exportedAt, data: tables as unknown as BackupData },
+  }
+}
+
+export type BackupSummary = {
+  exportedAt: number
+  workouts: number
+  foodEntries: number
+  weightLogs: number
+}
+
+/** What the import screen shows before the user confirms (decision N). */
+export function summarizeBackup(backup: Backup): BackupSummary {
+  return {
+    exportedAt: Date.parse(backup.exportedAt),
+    workouts: backup.data.workoutSessions.filter((s) => s.status === 'finished').length,
+    foodEntries: backup.data.foodEntries.length,
+    weightLogs: backup.data.bodyWeightLogs.length,
+  }
+}
+
+/** "mafit-backup-2026-11-23.json" (local date). */
+export function backupFileName(now: Date): string {
+  return `mafit-backup-${toLocalDateString(now)}.json`
+}

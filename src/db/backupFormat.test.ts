@@ -1,0 +1,279 @@
+import { describe, expect, it } from 'vitest'
+import { backupFileName, parseBackup, SCHEMA_VERSION, summarizeBackup } from './backupFormat.ts'
+import type { BackupProblem } from './backupFormat.ts'
+
+const T = 1_763_900_000_000
+
+function session(id: string, status: 'active' | 'finished') {
+  return {
+    id,
+    routineId: null,
+    dayId: null,
+    title: 'Workout',
+    routineName: null,
+    date: '2026-11-22',
+    startedAt: T,
+    endedAt: status === 'finished' ? T + 3_600_000 : null,
+    status,
+    exerciseIds: ['x1'],
+    exercises: [
+      {
+        id: 'se1',
+        exerciseId: 'x1',
+        name: 'Bench Press',
+        type: 'weighted',
+        restSeconds: 90,
+        targetSets: null,
+        targetReps: null,
+        targetWeightKg: null,
+        sets: [
+          { id: 's1', weightKg: 60, reps: 8, done: true, isWarmup: false, rir: null, rpe: null, notes: '' },
+        ],
+      },
+    ],
+    restTimer: status === 'active' ? { status: 'paused', remainingMs: 30_000, durationMs: 90_000 } : null,
+    createdAt: T,
+    updatedAt: T,
+  }
+}
+
+/** A small but complete schema v3 backup. */
+function validBackup() {
+  return {
+    app: 'mafit',
+    formatVersion: 1,
+    schemaVersion: 3,
+    exportedAt: '2026-11-23T10:00:00.000Z',
+    data: {
+      profile: [
+        {
+          id: 'me',
+          name: 'Mars',
+          sex: 'male',
+          dateOfBirth: '2000-01-01',
+          heightCm: 175,
+          activityLevel: 'moderatelyActive',
+          fitnessGoal: 'cutting',
+          createdAt: T,
+          updatedAt: T,
+        },
+      ],
+      bodyWeightLogs: [
+        { id: 'w1', date: '2026-11-20', weightKg: 72.4, createdAt: T, updatedAt: T },
+        { id: 'w2', date: '2026-11-21', weightKg: 72.1, createdAt: T, updatedAt: T },
+      ],
+      settings: [{ key: 'weightUnit', value: 'kg' }],
+      foods: [
+        {
+          id: 'f1',
+          name: 'Telur rebus',
+          servingSize: 1,
+          servingUnit: 'butir',
+          calories: 77,
+          protein: 6.3,
+          carbs: 0.6,
+          fat: 5.3,
+          createdAt: T,
+          updatedAt: T,
+          deletedAt: null,
+        },
+      ],
+      mealCategories: [
+        { id: 'c1', name: 'Breakfast', order: 0, time: '07:00', createdAt: T, updatedAt: T, deletedAt: null },
+      ],
+      foodEntries: [
+        {
+          id: 'e1',
+          date: '2026-11-21',
+          categoryId: 'c1',
+          foodId: 'f1',
+          servings: 2,
+          snapshot: {
+            foodName: 'Telur rebus',
+            servingSize: 1,
+            servingUnit: 'butir',
+            calories: 77,
+            protein: 6.3,
+            carbs: 0.6,
+            fat: 5.3,
+          },
+          createdAt: T,
+          updatedAt: T,
+        },
+      ],
+      nutritionTargets: [
+        {
+          id: 't1',
+          effectiveDate: '2026-11-20',
+          goal: 'cutting',
+          calorieTarget: 2100,
+          proteinGrams: 145,
+          fatGrams: 58,
+          createdAt: T,
+        },
+      ],
+      exercises: [
+        {
+          id: 'x1',
+          name: 'Bench Press',
+          muscleGroup: 'chest',
+          equipment: 'barbell',
+          type: 'weighted',
+          builtInKey: 'bench-press' as string | null,
+          createdAt: T,
+          updatedAt: T,
+          deletedAt: null,
+        },
+      ],
+      routines: [
+        {
+          id: 'r1',
+          name: 'PPL',
+          scheduleMode: 'weekly',
+          isActive: true,
+          days: [
+            {
+              id: 'd1',
+              name: 'Push',
+              isRest: false,
+              exercises: [
+                { id: 're1', exerciseId: 'x1', targetSets: 3, targetReps: 8, targetWeightKg: 60, restSeconds: 120 },
+              ],
+            },
+          ],
+          weekdays: ['d1', null, null, null, null, null, null],
+          nextDayIndex: 0,
+          createdAt: T,
+          updatedAt: T,
+          deletedAt: null,
+        },
+      ],
+      workoutSessions: [session('ws1', 'finished'), session('ws2', 'active')],
+    },
+  }
+}
+
+type Fixture = ReturnType<typeof validBackup>
+
+function problemOf(value: unknown): BackupProblem | null {
+  const result = parseBackup(typeof value === 'string' ? value : JSON.stringify(value))
+  return result.ok ? null : result.problem
+}
+
+function withData(change: (data: Fixture['data']) => void): Fixture {
+  const backup = validBackup()
+  change(backup.data)
+  return backup
+}
+
+describe('parseBackup', () => {
+  it('accepts a complete backup', () => {
+    const result = parseBackup(JSON.stringify(validBackup()))
+    expect(result.ok).toBe(true)
+    if (result.ok) expect(result.backup.data.foods[0]!.name).toBe('Telur rebus')
+  })
+
+  it('rejects text that is not JSON', () => {
+    expect(problemOf('not json {')).toEqual({ kind: 'notJson' })
+  })
+
+  it('rejects JSON that is not a MAFIT backup', () => {
+    expect(problemOf({ hello: 'world' })).toEqual({ kind: 'notBackup' })
+    expect(problemOf([1, 2, 3])).toEqual({ kind: 'notBackup' })
+  })
+
+  it('rejects a backup from a newer app version', () => {
+    expect(problemOf({ ...validBackup(), schemaVersion: SCHEMA_VERSION + 1 })).toEqual({ kind: 'newerVersion' })
+    expect(problemOf({ ...validBackup(), formatVersion: 2 })).toEqual({ kind: 'newerVersion' })
+  })
+
+  it('treats tables added after an older backup was made as empty', () => {
+    const { profile, bodyWeightLogs, settings } = validBackup().data
+    const v1 = { ...validBackup(), schemaVersion: 1, data: { profile, bodyWeightLogs, settings } }
+    const result = parseBackup(JSON.stringify(v1))
+    expect(result.ok).toBe(true)
+    if (result.ok) {
+      expect(result.backup.data.foods).toEqual([])
+      expect(result.backup.data.workoutSessions).toEqual([])
+      expect(result.backup.data.bodyWeightLogs).toHaveLength(2)
+    }
+  })
+
+  it('rejects a backup missing a table its version should have', () => {
+    expect(problemOf(withData((d) => delete (d as Partial<Fixture['data']>).routines))).toEqual({
+      kind: 'invalid',
+      detail: 'routines',
+    })
+  })
+
+  it('names the wrong field, also inside nested lists', () => {
+    expect(problemOf(withData((d) => ((d.foods[0] as Record<string, unknown>).calories = '77')))).toEqual({
+      kind: 'invalid',
+      detail: 'foods[0].calories',
+    })
+    expect(
+      problemOf(withData((d) => ((d.workoutSessions[0]!.exercises[0]!.sets[0] as Record<string, unknown>).reps = 'eight'))),
+    ).toEqual({ kind: 'invalid', detail: 'workoutSessions[0].exercises[0].sets[0].reps' })
+    expect(problemOf(withData((d) => (d.bodyWeightLogs[0]!.date = '2026-02-30')))).toEqual({
+      kind: 'invalid',
+      detail: 'bodyWeightLogs[0].date',
+    })
+  })
+
+  it('rejects numbers that were lost in the file (NaN is written as null)', () => {
+    const text = JSON.stringify(withData((d) => (d.bodyWeightLogs[0]!.weightKg = Number.NaN)))
+    expect(problemOf(text)).toEqual({ kind: 'invalid', detail: 'bodyWeightLogs[0].weightKg' })
+  })
+
+  it('rejects duplicate ids and duplicate unique values', () => {
+    expect(problemOf(withData((d) => (d.foods = [d.foods[0]!, { ...d.foods[0]! }])))).toEqual({
+      kind: 'invalid',
+      detail: 'foods: duplicate id "f1"',
+    })
+    expect(problemOf(withData((d) => (d.bodyWeightLogs[1]!.date = '2026-11-20')))).toEqual({
+      kind: 'invalid',
+      detail: 'bodyWeightLogs: duplicate date "2026-11-20"',
+    })
+  })
+
+  it('allows many custom exercises without a built-in key', () => {
+    const backup = withData((d) => {
+      const custom = { ...d.exercises[0]!, builtInKey: null }
+      d.exercises = [{ ...custom, id: 'c1' }, { ...custom, id: 'c2' }]
+    })
+    expect(problemOf(backup)).toBeNull()
+  })
+
+  it('needs exactly one profile and at most one active workout', () => {
+    expect(problemOf(withData((d) => (d.profile = [])))).toEqual({ kind: 'invalid', detail: 'profile' })
+    expect(
+      problemOf(withData((d) => d.workoutSessions.push(session('ws3', 'active')))),
+    ).toEqual({ kind: 'invalid', detail: 'workoutSessions: more than one active workout' })
+  })
+
+  it('checks the rest timer shape', () => {
+    const backup = withData((d) => {
+      d.workoutSessions[1]!.restTimer = { status: 'running', remainingMs: 1, durationMs: 90_000 }
+    })
+    expect(problemOf(backup)).toEqual({ kind: 'invalid', detail: 'workoutSessions[1].restTimer' })
+  })
+})
+
+describe('summarizeBackup', () => {
+  it('counts finished workouts, food entries and weight logs', () => {
+    const result = parseBackup(JSON.stringify(validBackup()))
+    if (!result.ok) throw new Error('fixture should be valid')
+    expect(summarizeBackup(result.backup)).toEqual({
+      exportedAt: Date.parse('2026-11-23T10:00:00.000Z'),
+      workouts: 1,
+      foodEntries: 1,
+      weightLogs: 2,
+    })
+  })
+})
+
+describe('backupFileName', () => {
+  it('uses the local date', () => {
+    expect(backupFileName(new Date(2026, 10, 23, 23, 30))).toBe('mafit-backup-2026-11-23.json')
+  })
+})

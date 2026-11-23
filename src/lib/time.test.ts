@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatCountdown, formatDuration, formatElapsed } from './time.ts'
+import { formatCountdown, formatDateTime, formatDuration, formatElapsed, formatLongDate } from './time.ts'
 
 describe('time formats', () => {
   it('countdown rounds up and never goes negative', () => {
@@ -12,6 +12,10 @@ describe('time formats', () => {
   it('elapsed rounds down and adds hours from one hour', () => {
     expect(formatElapsed(65_999)).toBe('1:05')
     expect(formatElapsed(3_725_000)).toBe('1:02:05')
+  })
+  it('date and time of a timestamp, in local time', () => {
+    // The date part's exact punctuation comes from the browser's locale data.
+    expect(formatDateTime(new Date(2026, 10, 23, 18, 5).getTime())).toBe(`${formatLongDate('2026-11-23')}, 18:05`)
   })
   it('duration in minutes', () => {
     expect(formatDuration(52 * 60_000)).toBe('52 min')

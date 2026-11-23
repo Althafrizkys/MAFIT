@@ -1,5 +1,6 @@
 // Clock and duration helpers. Components read the clock through these (in handlers,
 // effects or a useState initializer), never with Date.now() inline in render.
+import { toLocalDateString } from './date.ts'
 import { parseLocalDate } from './dateNav.ts'
 
 export function currentTime(): number {
@@ -33,6 +34,11 @@ export function formatDuration(ms: number): string {
 /** 24-hour clock time of a timestamp: "18:05". */
 export function formatClockTime(ms: number): string {
   return new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+}
+
+/** formatLongDate plus the clock time, for a timestamp in local time: "…2026, 18:05". */
+export function formatDateTime(ms: number): string {
+  return `${formatLongDate(toLocalDateString(new Date(ms)))}, ${formatClockTime(ms)}`
 }
 
 /** "Mon 23 Nov 2026" for a local 'YYYY-MM-DD' date. */
