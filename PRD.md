@@ -1,7 +1,7 @@
 # MAFIT — Product Requirements Document
 
-**Version:** 1.5  
-**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23)  
+**Version:** 1.6  
+**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 update 2026-11-24)  
 **Platform:** Web — Progressive Web App (PWA), mobile-first  
 **Primary Device:** iPhone (installed to Home Screen via Safari)  
 **Product Type:** Personal Fitness Management Application  
@@ -160,6 +160,8 @@ Menampilkan gambaran perkembangan fitness pengguna dalam satu halaman.
 Dashboard menggunakan pendekatan hybrid antara visualisasi dan data numerik.
 
 Jika belum ada data, tampilkan empty state yang informatif.
+
+Diputuskan di v1.6: "Workout schedule" = strip Senin–Minggu minggu ini (Weekly) atau urutan satu putaran mulai dari day berikutnya (Rotation). Home hanya menampilkan dan mengarahkan; aksi workout (Start, Rest done) tetap di Training. Detail di 13.10.
 
 ---
 
@@ -570,6 +572,8 @@ Cloud account dan cross-device sync masuk pengembangan lanjutan.
 
 Perubahan satuan hanya mengubah representasi nilai, bukan merusak nilai dasar data.
 
+Diputuskan di v1.6: nilai tetap disimpan dalam kg dan cm tanpa pembulatan. Tampilan lb maksimal 1 desimal, tinggi ft/in dibulatkan ke inci utuh. Input dalam lb atau ft/in dikonversi ke kg/cm tanpa pembulatan. Onboarding memakai kg/cm; pilihan satuan ada di Profile.
+
 ## 9.5 Data Export & Import (MVP)
 
 Karena data hanya tersimpan di browser, export/import adalah mekanisme backup utama dan **termasuk MVP**.
@@ -577,6 +581,8 @@ Karena data hanya tersimpan di browser, export/import adalah mekanisme backup ut
 - Export seluruh data ke satu file backup.
 - Import file backup dengan validasi sebelum restore.
 - Format file ditentukan pada technical design.
+
+Diputuskan di v1.6: satu file JSON tanpa enkripsi (berisi versi format dan versi skema). Import mengganti seluruh data setelah validasi penuh dan konfirmasi, dalam satu transaksi. Tersedia juga "Delete all data". Detail di 13.10.
 
 ---
 
@@ -887,6 +893,22 @@ Detail lengkap ada di `docs/phase-2-plan.md`.
 - Menghapus routine aktif menjadikan routine tertua yang tersisa sebagai routine aktif.
 - Skema v3 menambah tabel `exercises`, `routines`, `workoutSessions`. Routine menyimpan day dan latihannya di dalam satu record; sesi menyimpan latihan dan set-nya di dalam satu record.
 
+
+## 13.10 Phase 3 Decisions (v1.6)
+
+Detail lengkap ada di `docs/phase-3-plan.md`.
+
+- Cakupan Phase 3 ditambah edit profil dan pengaturan satuan, karena keduanya ada di acceptance criteria MVP (16) tetapi belum masuk phase mana pun.
+- Body weight log di tab Progress: berat terbaru dan riwayat (terbaru di atas). Tanggal hari ini atau lampau; tanggal yang sudah punya log diganti. Edit hanya mengubah berat. Hard delete, dua kali ketuk; log terakhir yang tersisa tidak bisa dihapus. Rentang 20–400 kg. Grafik dan rata-rata mingguan tetap di Phase 4.
+- Home: workout hari ini (atau sesi berjalan), nutrisi hari ini (ring dan bar makro), quick actions, jadwal workout, workout terakhir, berat terbaru. Tiap kartu membuka halaman detailnya. Start Workout melanjutkan sesi aktif atau membuka Training. Home juga membuat target nutrisi awal bila belum ada.
+- Backup: file JSON `mafit-backup-YYYY-MM-DD.json` berisi seluruh tabel, `formatVersion` dan `schemaVersion`; tanpa enkripsi (layar export memberi peringatan). Pilihan tema tidak ikut. Di iPhone disimpan lewat share sheet ("Save to Files"). File diperiksa dengan validasi yang sama sebelum disimpan.
+- Import: validasi penuh tanpa menyentuh data (penanda app, versi, tipe tiap field, ID dan indeks unik, satu profil, maksimal satu sesi aktif); backup dari versi app yang lebih baru ditolak; tabel yang belum ada di backup lama dianggap kosong. Restore mengganti seluruh data dalam satu transaksi setelah konfirmasi dua kali ketuk.
+- "Delete all data" mengosongkan seluruh database setelah dua kali ketuk, lalu app kembali ke onboarding.
+- Waktu export terakhir disimpan di settings (`lastExportAt`) dan tampil di Profile. Setelah import, nilainya = waktu backup tersebut.
+- Edit profil: nama, jenis kelamin, tanggal lahir, tinggi, activity level. Goal tetap diubah lewat Nutrition › Targets, berat lewat log. Perubahan profil tidak mengubah target otomatis.
+- Satuan: lihat 9.4. Menyimpan form berat/tinggi tanpa perubahan tidak mengubah nilai kg/cm tersimpan.
+- Skema database tidak berubah (tetap v3).
+
 ---
 
 # 14. NON-FUNCTIONAL REQUIREMENTS
@@ -965,6 +987,7 @@ Detail lengkap ada di `docs/phase-2-plan.md`.
 - Basic body weight log.
 - Home dashboard (komponen MVP pada 4.2).
 - Data export/import.
+- Edit profile dan pengaturan satuan (ditambah di v1.6, karena acceptance criteria MVP).
 
 ## Phase 4 — Performance & Progress
 
@@ -1077,7 +1100,7 @@ Masih terbuka (dijawab sebelum modul terkait dimulai):
 
 1. Food database source and licensing — ditunda (v1.4): Phase 1 memakai custom food.
 2. Exercise illustration & guide source and licensing (Phase 5). Daftar nama latihan bawaan sudah ada (v1.5).
-3. Backup file format, encryption, and recovery (Phase 3).
+3. ~~Backup file format, encryption, and recovery~~ — resolved v1.6 (JSON tanpa enkripsi, import mengganti seluruh data).
 4. ~~Calorie minimum, peringatan, besaran defisit/surplus~~ — resolved v1.4.
 5. Estimated 1RM validation (Phase 4).
 6. ~~Bodyweight exercise volume~~ — resolved v1.5 (beban tambahan × reps).
@@ -1096,12 +1119,13 @@ Masih terbuka (dijawab sebelum modul terkait dimulai):
 19. Definisi PR "Best reps" (Phase 4).
 20. Progressive overload: hanya perbandingan atau juga saran beban (Phase 4).
 21. Isi "Progress overview" dan "Daily nutrition chart" (chart ditunda ke Phase 4, v1.4).
-22. Fitur "hapus semua data" di Settings.
-23. Presisi penyimpanan & pembulatan konversi kg/lb.
+22. ~~Fitur "hapus semua data" di Settings~~ — resolved v1.6 (ada, dua kali ketuk).
+23. ~~Presisi penyimpanan & pembulatan konversi kg/lb~~ — resolved v1.6 (simpan kg/cm tanpa pembulatan; lb 1 desimal, ft/in inci utuh).
 24. Minimum iOS/Safari version.
 25. Exact page layouts and components.
 26. ~~Hosting provider final~~ — resolved v1.2.
 27. ~~Penanganan rest timer saat layar terkunci~~ — resolved v1.5 (Screen Wake Lock selama sesi, bisa dimatikan).
+28. Isi "Privacy settings" (9.3) belum didefinisikan. Di MVP tidak dibuat; export dan "Delete all data" menjadi kontrol data (v1.6).
 
 ---
 
@@ -1158,6 +1182,13 @@ Product statement:
 
 # 22. CHANGELOG
 
+## v1.6 — 2026-11-24
+
+- Phase 3 (MVP Completion) dibangun: export/import dan delete all data, body weight log, Home dashboard, edit profile, pengaturan satuan kg/lb dan cm/ft-in.
+- Cakupan Phase 3 ditambah edit profile dan pengaturan satuan (acceptance criteria MVP).
+- Keputusan Phase 3 dicatat (4.4, 9.4, 9.5, 13.10). Open questions #3, #22, #23 resolved; #28 baru (Privacy settings).
+- Skema database tidak berubah (v3).
+
 ## v1.5 — 2026-11-23
 
 - Phase 2 (Workout Core) dibangun: exercise library, custom exercise, routine builder (Weekly & Rotation), workout session, set tracking, rest timer, workout history.
@@ -1207,4 +1238,4 @@ Product statement:
 
 - Draft awal.
 
-**Document Status: APPROVED — v1.5.**
+**Document Status: APPROVED — v1.6.**

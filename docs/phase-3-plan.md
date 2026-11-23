@@ -1,6 +1,6 @@
 # Rencana Phase 3 — MVP Completion
 
-**Status:** DISETUJUI (2026-11-23) — semua saran Q1–Q6 dan usulan A–S.
+**Status:** DISETUJUI (2026-11-23) — semua saran Q1–Q6 dan usulan A–S. Tercatat di PRD v1.6, bagian 13.10.
 
 ## 0. Cakupan dan temuan
 
