@@ -1,14 +1,275 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useEffect } from 'react'
+import type { ReactNode } from 'react'
+import { Link } from 'react-router'
 import { Page } from '../../components/layout/Page.tsx'
-import { EmptyState } from '../../components/ui/EmptyState.tsx'
+import { db } from '../../db/db.ts'
+import { listEntriesForDate } from '../../db/foodEntries.ts'
+import { ensureInitialTarget, getTargetForDate } from '../../db/nutritionTargets.ts'
+import { getActiveRoutine } from '../../db/routines.ts'
+import { getActiveSession, getLastFinishedSession } from '../../db/sessions.ts'
+import type { BodyWeightLog, Routine, WorkoutSession } from '../../db/types.ts'
+import { sumTotals } from '../../domain/dailyTotals.ts'
+import { plannedDay, rotationSlots, weekSlots } from '../../domain/schedule.ts'
+import { workoutTotals } from '../../domain/workout.ts'
 import { t } from '../../i18n/index.ts'
+import { todayString } from '../../lib/date.ts'
+import { formatAmount, formatInteger } from '../../lib/number.ts'
+import { formatClockTime, formatDuration, formatLongDate } from '../../lib/time.ts'
+import { NutritionSummary } from '../nutrition/NutritionSummary.tsx'
+import { WEEKDAY_KEYS } from '../training/routines/weekdays.ts'
 
+// Home dashboard (PRD 4.2; docs/phase-3-plan.md, decisions F–K). It only shows and
+// links: actions such as Start or Rest done stay on the Training tab.
 export function HomePage() {
+  const today = todayString()
+
+  // Home is the first screen, so it creates the first nutrition target too (decision J).
+  useEffect(() => {
+    void ensureInitialTarget(today)
+  }, [today])
+
+  const data = useLiveQuery(async () => {
+    const [session, routine, entries, target, lastWorkout, latestWeight] = await Promise.all([
+      getActiveSession(),
+      getActiveRoutine(),
+      listEntriesForDate(today),
+      getTargetForDate(today),
+      getLastFinishedSession(),
+      db.bodyWeightLogs.orderBy('date').last(),
+    ])
+    return {
+      session: session ?? null,
+      routine: routine ?? null,
+      totals: sumTotals(entries),
+      target,
+      lastWorkout: lastWorkout ?? null,
+      latestWeight: latestWeight ?? null,
+    }
+  }, [today])
+
+  if (data === undefined) return null
+
   return (
     <Page title={t('home.title')}>
-      <EmptyState
-        title={t('home.emptyTitle')}
-        description={t('home.emptyDescription')}
-      />
+      <TodayWorkoutCard session={data.session} routine={data.routine} today={today} />
+      <CardLink to="/nutrition" label={t('home.nutrition')}>
+        <NutritionSummary totals={data.totals} target={data.target} />
+      </CardLink>
+      <QuickActions hasActiveSession={data.session !== null} />
+      <ScheduleCard routine={data.routine} today={today} />
+      <LastWorkoutCard session={data.lastWorkout} />
+      <WeightCard log={data.latestWeight} />
     </Page>
+  )
+}
+
+/** A whole card that opens its detail page. */
+function CardLink({ to, label, children }: { to: string; label: string; children: ReactNode }) {
+  return (
+    <Link
+      to={to}
+      className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4 transition-opacity active:opacity-80"
+    >
+      <span className="flex items-center justify-between gap-3">
+        <span className="text-sm font-semibold text-secondary">{label}</span>
+        <span aria-hidden="true" className="text-xl leading-none text-secondary">
+          ›
+        </span>
+      </span>
+      {children}
+    </Link>
+  )
+}
+
+function Hint({ title, description }: { title: string; description?: string }) {
+  return (
+    <span className="flex flex-col">
+      <span className="font-semibold">{title}</span>
+      {description && <span className="text-sm text-secondary">{description}</span>}
+    </span>
+  )
+}
+
+function TodayWorkoutCard({
+  session,
+  routine,
+  today,
+}: {
+  session: WorkoutSession | null
+  routine: Routine | null
+  today: string
+}) {
+  if (session) {
+    return (
+      <CardLink to="/training/session" label={t('training.inProgress')}>
+        <span className="flex flex-col">
+          <span className="text-xl font-bold">{session.title}</span>
+          <span className="text-sm text-secondary">
+            {t('session.started')} {formatClockTime(session.startedAt)}
+          </span>
+        </span>
+      </CardLink>
+    )
+  }
+
+  if (!routine) {
+    return (
+      <CardLink to="/training" label={t('home.todayWorkout')}>
+        <Hint title={t('home.noRoutine')} description={t('home.noRoutineHint')} />
+      </CardLink>
+    )
+  }
+
+  const planned = plannedDay(routine, today)
+  const label = routine.scheduleMode === 'rotation' ? t('home.nextWorkout') : t('home.todayWorkout')
+  return (
+    <CardLink to="/training" label={label}>
+      <span className="flex flex-col">
+        <span className="text-sm text-secondary">{routine.name}</span>
+        {planned.kind === 'empty' && <span className="font-semibold">{t('home.noDays')}</span>}
+        {planned.kind === 'rest' && <span className="text-xl font-bold">{t('home.restDay')}</span>}
+        {planned.kind === 'workout' && (
+          <>
+            <span className="text-xl font-bold">{planned.day.name}</span>
+            <span className="text-sm text-secondary">
+              {t('home.exercises')}: {planned.day.exercises.length}
+            </span>
+          </>
+        )}
+      </span>
+    </CardLink>
+  )
+}
+
+function QuickActions({ hasActiveSession }: { hasActiveSession: boolean }) {
+  const actions = [
+    { to: '/nutrition/add', label: t('home.addFood') },
+    hasActiveSession
+      ? { to: '/training/session', label: t('home.resumeWorkout') }
+      : { to: '/training', label: t('home.startWorkout') },
+    { to: '/progress/log', label: t('home.logWeight') },
+  ]
+  return (
+    <section>
+      <h2 className="mb-2 text-sm font-semibold text-secondary">{t('home.quickActions')}</h2>
+      <div className="grid grid-cols-3 gap-2">
+        {actions.map((action) => (
+          <Link
+            key={action.to}
+            to={action.to}
+            className="flex min-h-14 items-center justify-center rounded-control border border-border bg-surface px-2 text-center text-sm font-semibold text-accent-ink transition-opacity active:opacity-80"
+          >
+            {action.label}
+          </Link>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function ScheduleCard({ routine, today }: { routine: Routine | null; today: string }) {
+  if (!routine) {
+    return (
+      <CardLink to="/training/routines" label={t('home.schedule')}>
+        <Hint title={t('home.noSchedule')} description={t('home.noScheduleHint')} />
+      </CardLink>
+    )
+  }
+
+  return (
+    <CardLink to={`/training/routines/${routine.id}`} label={t('home.schedule')}>
+      <span className="-mt-2 text-sm text-secondary">{routine.name}</span>
+      {routine.days.length === 0 ? (
+        <span className="font-semibold">{t('home.noDays')}</span>
+      ) : routine.scheduleMode === 'weekly' ? (
+        <ol className="grid grid-cols-7 gap-1">
+          {weekSlots(routine, today).map((slot, weekday) => (
+            <li
+              key={WEEKDAY_KEYS[weekday]}
+              aria-current={slot.isCurrent ? 'date' : undefined}
+              className={`flex min-w-0 flex-col items-center gap-1 rounded-control border px-0.5 py-2 text-center ${
+                slot.isCurrent ? 'border-accent-ink' : 'border-transparent'
+              }`}
+            >
+              <span className={`text-xs ${slot.isCurrent ? 'font-bold text-fg' : 'text-secondary'}`}>
+                {t(`weekdayShort.${WEEKDAY_KEYS[weekday]!}`)}
+              </span>
+              <span
+                className={`line-clamp-2 w-full text-xs break-words ${slot.isRest ? 'text-secondary' : 'font-semibold'}`}
+              >
+                {slot.day?.name ?? t('home.rest')}
+              </span>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <ol className="flex flex-col divide-y divide-border">
+          {rotationSlots(routine).map((slot, position) => (
+            <li key={slot.day!.id} className="flex min-h-9 items-center justify-between gap-3 text-sm">
+              <span className={`min-w-0 truncate ${slot.isRest ? 'text-secondary' : 'font-semibold'}`}>
+                {position + 1}. {slot.day!.name}
+              </span>
+              {slot.isCurrent && (
+                <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-accent-fg">
+                  {t('home.next')}
+                </span>
+              )}
+            </li>
+          ))}
+        </ol>
+      )}
+    </CardLink>
+  )
+}
+
+function LastWorkoutCard({ session }: { session: WorkoutSession | null }) {
+  if (!session) {
+    return (
+      <CardLink to="/training/history" label={t('home.lastWorkout')}>
+        <Hint title={t('home.noWorkouts')} />
+      </CardLink>
+    )
+  }
+
+  const totals = workoutTotals(session.exercises)
+  const stats = [
+    { label: t('history.duration'), value: formatDuration((session.endedAt ?? session.startedAt) - session.startedAt) },
+    { label: t('history.sets'), value: String(totals.sets) },
+    { label: t('history.reps'), value: String(totals.reps) },
+    { label: t('history.volume'), value: `${formatInteger(totals.volumeKg)} kg` },
+  ]
+  return (
+    <CardLink to={`/training/history/${session.id}`} label={t('home.lastWorkout')}>
+      <span className="flex flex-col">
+        <span className="text-lg font-bold">{session.title}</span>
+        <span className="text-sm text-secondary">{formatLongDate(session.date)}</span>
+      </span>
+      <dl className="grid grid-cols-4 gap-2">
+        {stats.map((stat) => (
+          <div key={stat.label}>
+            <dt className="text-xs text-secondary">{stat.label}</dt>
+            <dd className="text-sm font-semibold">{stat.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </CardLink>
+  )
+}
+
+function WeightCard({ log }: { log: BodyWeightLog | null }) {
+  return (
+    <CardLink to="/progress" label={t('home.latestWeight')}>
+      {log ? (
+        <span className="flex flex-col">
+          <span className="text-2xl font-bold">
+            {formatAmount(log.weightKg)} <span className="text-base font-semibold">kg</span>
+          </span>
+          <span className="text-sm text-secondary">{formatLongDate(log.date)}</span>
+        </span>
+      ) : (
+        <Hint title={t('home.noWeight')} />
+      )}
+    </CardLink>
   )
 }

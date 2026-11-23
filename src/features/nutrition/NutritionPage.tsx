@@ -3,19 +3,18 @@ import { useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Page } from '../../components/layout/Page.tsx'
 import { Card } from '../../components/ui/Card.tsx'
-import { ProgressBar, ProgressRing } from '../../components/ui/ProgressRing.tsx'
 import { db } from '../../db/db.ts'
 import { listEntriesForDate } from '../../db/foodEntries.ts'
 import { listActiveCategories } from '../../db/mealCategories.ts'
 import { ensureInitialTarget, getTargetForDate } from '../../db/nutritionTargets.ts'
 import type { FoodEntry, MealCategory } from '../../db/types.ts'
 import { entryTotals, sumTotals } from '../../domain/dailyTotals.ts'
-import { calculateCarbGrams } from '../../domain/nutrition.ts'
 import { t } from '../../i18n/index.ts'
 import type { MessageKey } from '../../i18n/index.ts'
 import { todayString } from '../../lib/date.ts'
 import { addDays, parseLocalDate, resolveDateParam } from '../../lib/dateNav.ts'
-import { formatAmount } from '../../lib/number.ts'
+import { formatAmount, formatKcal } from '../../lib/number.ts'
+import { NutritionSummary } from './NutritionSummary.tsx'
 
 const LINKS: { to: string; title: MessageKey; description: MessageKey }[] = [
   { to: '/nutrition/targets', title: 'nutrition.targets', description: 'nutrition.targetsDescription' },
@@ -37,7 +36,6 @@ function dateLabel(date: string, today: string): string {
   })
 }
 
-const kcal = (value: number) => `${Math.round(value)} kcal`
 
 export function NutritionPage() {
   const [params, setParams] = useSearchParams()
@@ -66,24 +64,10 @@ export function NutritionPage() {
   if (data === undefined) return null
   const { entries, categories, target } = data
   const totals = sumTotals(entries)
-  const carbTarget = target
-    ? calculateCarbGrams({
-        calorieTarget: target.calorieTarget,
-        proteinGrams: target.proteinGrams,
-        fatGrams: target.fatGrams,
-      }).carbGrams
-    : 0
 
   function goTo(next: string) {
     setParams(next === today ? {} : { date: next }, { replace: true })
   }
-
-  const remaining = target ? target.calorieTarget - totals.calories : 0
-  const macros: { label: MessageKey; value: number; max: number }[] = [
-    { label: 'nutrition.protein', value: totals.protein, max: target?.proteinGrams ?? 0 },
-    { label: 'nutrition.carbs', value: totals.carbs, max: carbTarget },
-    { label: 'nutrition.fat', value: totals.fat, max: target?.fatGrams ?? 0 },
-  ]
 
   return (
     <Page title={t('nutrition.title')}>
@@ -109,45 +93,7 @@ export function NutritionPage() {
       </div>
 
       <Card className="flex flex-col gap-4">
-        {target ? (
-          <div className="flex items-center gap-4">
-            <ProgressRing value={totals.calories} max={target.calorieTarget}>
-              <span className="text-xl font-bold">{Math.round(Math.abs(remaining))}</span>
-              <span className="text-xs text-secondary">
-                {remaining >= 0 ? t('nutrition.kcalLeft') : t('nutrition.kcalOver')}
-              </span>
-            </ProgressRing>
-            <dl className="flex flex-col gap-1 text-sm">
-              <div>
-                <dt className="text-secondary">{t('nutrition.eaten')}</dt>
-                <dd className="font-semibold">{kcal(totals.calories)}</dd>
-              </div>
-              <div>
-                <dt className="text-secondary">{t('nutrition.target')}</dt>
-                <dd className="font-semibold">{kcal(target.calorieTarget)}</dd>
-              </div>
-            </dl>
-          </div>
-        ) : (
-          <div>
-            <p className="font-semibold">{kcal(totals.calories)}</p>
-            <p className="text-sm text-secondary">{t('nutrition.noTarget')}</p>
-          </div>
-        )}
-        <div className="flex flex-col gap-3">
-          {macros.map((macro) => (
-            <div key={macro.label} className="flex flex-col gap-1">
-              <div className="flex justify-between text-sm">
-                <span className="text-secondary">{t(macro.label)}</span>
-                <span className="font-semibold">
-                  {formatAmount(macro.value)}
-                  {target ? ` / ${Math.round(macro.max)}` : ''} g
-                </span>
-              </div>
-              {target && <ProgressBar value={macro.value} max={macro.max} />}
-            </div>
-          ))}
-        </div>
+        <NutritionSummary totals={totals} target={target} />
       </Card>
 
       {categories.map((category) => (
@@ -196,7 +142,7 @@ function CategorySection({
       <div className="mb-2 flex items-center justify-between gap-3">
         <h2 className="font-semibold">
           {category.name}
-          <span className="ml-2 text-sm font-normal text-secondary">{kcal(subtotal)}</span>
+          <span className="ml-2 text-sm font-normal text-secondary">{formatKcal(subtotal)}</span>
         </h2>
         {!deleted && (
           <Link
@@ -224,7 +170,7 @@ function CategorySection({
                       {entry.snapshot.servingUnit}
                     </span>
                   </span>
-                  <span className="shrink-0 font-semibold">{kcal(entryTotals(entry).calories)}</span>
+                  <span className="shrink-0 font-semibold">{formatKcal(entryTotals(entry).calories)}</span>
                 </Link>
               </li>
             ))}

@@ -35,3 +35,8 @@ export function parseNumberInput(text: string, rule: NumberRule): ParsedNumber {
 export function formatInteger(value: number): string {
   return Math.round(value).toLocaleString('en-US')
 }
+
+/** Calories as whole kcal: 2104.6 -> "2105 kcal". */
+export function formatKcal(value: number): string {
+  return `${Math.round(value)} kcal`
+}

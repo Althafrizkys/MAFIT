@@ -203,3 +203,12 @@ export async function listFinishedSessions(): Promise<WorkoutSession[]> {
   const sessions = await db.workoutSessions.where('status').equals('finished').toArray()
   return sessions.sort((a, b) => b.startedAt - a.startedAt)
 }
+
+/** The finished workout that started last (Home, "last workout"), or undefined. */
+export async function getLastFinishedSession(): Promise<WorkoutSession | undefined> {
+  return db.workoutSessions
+    .orderBy('startedAt')
+    .reverse()
+    .filter((s) => s.status === 'finished')
+    .first()
+}

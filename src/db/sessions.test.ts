@@ -10,6 +10,7 @@ import {
   discardSession,
   finishSession,
   getActiveSession,
+  getLastFinishedSession,
   getLastPerformance,
   listFinishedSessions,
   startSession,
@@ -189,5 +190,7 @@ describe('history', () => {
     expect((await getLastPerformance(bench.id, current))?.sets).toEqual([{ weightKg: 65, reps: 6 }])
     expect(await getLastPerformance('unknown')).toBeNull()
     expect((await listFinishedSessions()).map((s) => s.startedAt)).toEqual([day(22), day(21), day(20)])
+    // The active workout started later, but only finished ones count.
+    expect((await getLastFinishedSession())?.startedAt).toBe(day(22))
   })
 })
