@@ -1,14 +1,71 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { Link } from 'react-router'
 import { Page } from '../../components/layout/Page.tsx'
+import { Card } from '../../components/ui/Card.tsx'
 import { EmptyState } from '../../components/ui/EmptyState.tsx'
+import { listWeightLogs } from '../../db/bodyWeight.ts'
 import { t } from '../../i18n/index.ts'
+import { formatAmount } from '../../lib/number.ts'
+import { formatLongDate } from '../../lib/time.ts'
 
+const primaryLinkClass =
+  'inline-flex min-h-12 items-center justify-center rounded-control bg-accent px-4 font-semibold text-accent-fg'
+
+// Charts and weekly averages come in Phase 4 (docs/phase-3-plan.md, decision A).
 export function ProgressPage() {
+  const logs = useLiveQuery(listWeightLogs)
+  if (logs === undefined) return null
+  const latest = logs[0]
+
   return (
     <Page title={t('progress.title')}>
-      <EmptyState
-        title={t('progress.emptyTitle')}
-        description={t('progress.emptyDescription')}
-      />
+      {latest ? (
+        <Card className="flex flex-col gap-3">
+          <div>
+            <p className="text-sm font-semibold text-secondary">{t('progress.latestWeight')}</p>
+            <p className="text-3xl font-bold">
+              {formatAmount(latest.weightKg)} <span className="text-lg font-semibold">kg</span>
+            </p>
+            <p className="text-sm text-secondary">{formatLongDate(latest.date)}</p>
+          </div>
+          <Link to="/progress/log" className={primaryLinkClass}>
+            {t('progress.logWeight')}
+          </Link>
+        </Card>
+      ) : (
+        <>
+          <EmptyState title={t('progress.emptyTitle')} description={t('progress.emptyDescription')} />
+          <Link to="/progress/log" className={primaryLinkClass}>
+            {t('progress.logWeight')}
+          </Link>
+        </>
+      )}
+
+      {logs.length > 0 && (
+        <section>
+          <h2 className="mb-2 text-sm font-semibold text-secondary">{t('progress.history')}</h2>
+          <Card className="p-0!">
+            <ul className="divide-y divide-border">
+              {logs.map((log) => (
+                <li key={log.id}>
+                  <Link
+                    to={`/progress/weights/${log.id}`}
+                    className="flex min-h-12 items-center justify-between gap-3 px-4 py-2"
+                  >
+                    <span className="text-secondary">{formatLongDate(log.date)}</span>
+                    <span className="flex items-center gap-3">
+                      <span className="font-semibold">{formatAmount(log.weightKg)} kg</span>
+                      <span aria-hidden="true" className="text-xl text-secondary">
+                        ›
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        </section>
+      )}
     </Page>
   )
 }
