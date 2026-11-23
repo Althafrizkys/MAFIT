@@ -1,5 +1,8 @@
 // Database record types, schema v1 (docs/db-schema-v1-proposal.md).
+import type { Equipment, ExerciseType, MuscleGroup } from '../domain/exercises.ts'
 import type { ActivityLevel, Sex } from '../domain/nutrition.ts'
+import type { RestTimer } from '../domain/restTimer.ts'
+import type { ScheduleMode } from '../domain/schedule.ts'
 
 export type FitnessGoal = 'cutting' | 'maintenance' | 'bulking' | 'custom'
 
@@ -86,4 +89,97 @@ export type NutritionTarget = {
   proteinGrams: number
   fatGrams: number
   createdAt: number
+}
+
+// ---- Schema v3: Workout (docs/phase-2-plan.md, section 3) ----
+
+export type Exercise = {
+  id: string
+  name: string
+  muscleGroup: MuscleGroup
+  equipment: Equipment
+  type: ExerciseType
+  /** Stable key of a built-in exercise; null for the user's own exercises. */
+  builtInKey: string | null
+  createdAt: number
+  updatedAt: number
+  /** Own exercise: deleted. Built-in: hidden. null = visible. */
+  deletedAt: number | null
+}
+
+export type RoutineExercise = {
+  /** Row id: the same exercise may appear twice in one day. */
+  id: string
+  exerciseId: string
+  targetSets: number
+  targetReps: number
+  targetWeightKg: number | null
+  restSeconds: number
+}
+
+export type RoutineDay = {
+  id: string
+  name: string
+  isRest: boolean
+  exercises: RoutineExercise[]
+}
+
+export type Routine = {
+  id: string
+  name: string
+  scheduleMode: ScheduleMode
+  isActive: boolean
+  days: RoutineDay[]
+  /** Weekly mode: Monday..Sunday (7 items) to a day id, or null for rest. */
+  weekdays: (string | null)[]
+  /** Rotation mode: index in `days` of the next day to train. */
+  nextDayIndex: number
+  createdAt: number
+  updatedAt: number
+  deletedAt: number | null
+}
+
+export type SessionSet = {
+  id: string
+  /** kg. Bodyweight exercises: the extra load only (null = none). */
+  weightKg: number | null
+  reps: number | null
+  done: boolean
+  isWarmup: boolean
+  rir: number | null
+  rpe: number | null
+  notes: string
+}
+
+export type SessionExercise = {
+  id: string
+  exerciseId: string
+  /** Copied when added: later edits to the exercise or routine never change history. */
+  name: string
+  type: ExerciseType
+  restSeconds: number
+  targetSets: number | null
+  targetReps: number | null
+  targetWeightKg: number | null
+  sets: SessionSet[]
+}
+
+export type WorkoutSession = {
+  id: string
+  routineId: string | null
+  dayId: string | null
+  /** Copied names, so history reads the same after renaming or deleting. */
+  title: string
+  routineName: string | null
+  /** Local calendar date of the start, 'YYYY-MM-DD'. */
+  date: string
+  startedAt: number
+  endedAt: number | null
+  status: 'active' | 'finished'
+  /** Derived from `exercises` on every save; multi-entry index for "last time". */
+  exerciseIds: string[]
+  exercises: SessionExercise[]
+  restTimer: RestTimer | null
+  createdAt: number
+  updatedAt: number
 }

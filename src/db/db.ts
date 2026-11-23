@@ -1,13 +1,17 @@
 import Dexie from 'dexie'
 import type { EntityTable } from 'dexie'
+import { BUILT_IN_EXERCISES } from './builtInExercises.ts'
 import type {
   BodyWeightLog,
+  Exercise,
   Food,
   FoodEntry,
   MealCategory,
   NutritionTarget,
   Profile,
+  Routine,
   Setting,
+  WorkoutSession,
 } from './types.ts'
 
 export type MafitDb = Dexie & {
@@ -18,6 +22,9 @@ export type MafitDb = Dexie & {
   mealCategories: EntityTable<MealCategory, 'id'>
   foodEntries: EntityTable<FoodEntry, 'id'>
   nutritionTargets: EntityTable<NutritionTarget, 'id'>
+  exercises: EntityTable<Exercise, 'id'>
+  routines: EntityTable<Routine, 'id'>
+  workoutSessions: EntityTable<WorkoutSession, 'id'>
 }
 
 // The database name must never change: data lives under it on the user's device.
@@ -36,6 +43,14 @@ db.version(2).stores({
   mealCategories: 'id, order',
   foodEntries: 'id, date, foodId, categoryId',
   nutritionTargets: 'id, &effectiveDate',
+})
+
+// Version 3: Workout (Phase 2). Only adds tables, so no upgrade function is needed.
+// `*exerciseIds` is a multi-entry index: one entry per exercise in a session.
+db.version(3).stores({
+  exercises: 'id, name, &builtInKey',
+  routines: 'id',
+  workoutSessions: 'id, startedAt, status, *exerciseIds',
 })
 
 // Default meal categories, created once on a fresh or upgraded database.
@@ -57,6 +72,38 @@ db.on(
           name,
           order,
           time: null,
+          createdAt: now,
+          updatedAt: now,
+          deletedAt: null,
+        })),
+      )
+    })
+  },
+  true,
+)
+
+// Built-in exercises: adds any from BUILT_IN_EXERCISES that are not stored yet (also
+// new ones in later app versions). Hidden built-ins keep their record, so they are not
+// re-added. Sticky, like the categories above.
+db.on(
+  'ready',
+  async (readyDb) => {
+    const exercises = readyDb.table<Exercise, string>('exercises')
+    await readyDb.transaction('rw', exercises, async () => {
+      const keys = BUILT_IN_EXERCISES.map((e) => e.key)
+      const stored = await exercises.where('builtInKey').anyOf(keys).toArray()
+      const storedKeys = new Set(stored.map((e) => e.builtInKey))
+      const missing = BUILT_IN_EXERCISES.filter((e) => !storedKeys.has(e.key))
+      if (missing.length === 0) return
+      const now = Date.now()
+      await exercises.bulkAdd(
+        missing.map(({ key, name, muscleGroup, equipment, type }) => ({
+          id: crypto.randomUUID(),
+          name,
+          muscleGroup,
+          equipment,
+          type,
+          builtInKey: key,
           createdAt: now,
           updatedAt: now,
           deletedAt: null,

@@ -1,5 +1,6 @@
-import { useEffect } from 'react'
-import { Outlet } from 'react-router'
+import { useEffect, useRef } from 'react'
+import { Outlet, useLocation } from 'react-router'
+import { WorkoutBackground } from '../../features/training/session/WorkoutBackground.tsx'
 import { TabBar } from './TabBar.tsx'
 
 export function AppLayout() {
@@ -11,12 +12,20 @@ export function AppLayout() {
     return () => document.documentElement.classList.remove('has-tabbar')
   }, [])
 
+  // A new screen starts at the top (the scrolling area is shared by all screens).
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const { pathname } = useLocation()
+  useEffect(() => {
+    scrollRef.current?.scrollTo(0, 0)
+  }, [pathname])
+
   return (
     <div className="fixed inset-0 flex flex-col bg-bg">
-      <div className="flex-1 overflow-y-auto overscroll-contain pb-6">
+      <div ref={scrollRef} className="flex-1 overflow-y-auto overscroll-contain pb-6">
         <Outlet />
       </div>
       <TabBar />
+      <WorkoutBackground />
     </div>
   )
 }

@@ -1,7 +1,7 @@
 # MAFIT — Product Requirements Document
 
-**Version:** 1.3  
-**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18)  
+**Version:** 1.5  
+**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23)  
 **Platform:** Web — Progressive Web App (PWA), mobile-first  
 **Primary Device:** iPhone (installed to Home Screen via Safari)  
 **Product Type:** Personal Fitness Management Application  
@@ -374,7 +374,7 @@ Batasan platform web:
 
 - Timer dihitung berdasarkan timestamp, sehingga sisa waktu tetap akurat ketika aplikasi dibuka kembali.
 - Saat layar iPhone terkunci atau aplikasi di background, **tidak ada bunyi maupun peringatan saat timer selesai** (terverifikasi di spike, lihat 13.6). Aplikasi baru menyadari timer selesai ketika dibuka kembali.
-- Keputusan penanganan batasan ini (mis. Screen Wake Lock) masih terbuka — lihat Open Questions.
+- Diputuskan di v1.5: selama sesi workout aktif, layar dijaga tetap menyala (Screen Wake Lock) agar timer bisa berbunyi; bisa dimatikan, default menyala. Saat aplikasi terbuka, timer selesai memberi bunyi pendek dan pesan di layar. Jika Wake Lock tidak didukung, opsinya disembunyikan.
 
 ## 6.7 Progressive Overload
 
@@ -642,9 +642,9 @@ Berdasarkan:
 - Fitness goal.
 - Manual adjustment.
 
-Besaran defisit dan surplus harus divalidasi sebelum implementasi.
+Diputuskan di v1.4: Cutting = TDEE − 20%, Maintenance = TDEE, Bulking = TDEE + 10%, Custom = angka manual. Target dibulatkan ke kcal dan gram utuh.
 
-Sistem harus memiliki validasi dan peringatan untuk target yang tidak aman.
+Sistem harus memiliki validasi dan peringatan untuk target yang tidak aman. Diputuskan di v1.4: peringatan (tidak memblokir) bila target kalori di bawah BMR, atau bila protein + lemak melebihi target kalori.
 
 ## 11.4 Macronutrients
 
@@ -657,6 +657,8 @@ Energy values:
 Carbs:
 
 carbGrams = (calorieTarget - proteinCalories - fatCalories) / 4
+
+Diputuskan di v1.4: rekomendasi protein 2 g/kg dan lemak 0,8 g/kg berat badan terbaru.
 
 Sistem harus memvalidasi agar total energi makro tidak melebihi target secara tidak sengaja.
 
@@ -849,6 +851,42 @@ Detail lengkap ada di `docs/db-schema-v1-proposal.md`. Keputusan:
 - Menambah tabel = versi skema baru tanpa fungsi upgrade. Mengubah atau menghapus kolom/tabel butuh fungsi upgrade dan persetujuan terpisah.
 - Nama database (`mafit`) dan alamat situs tidak boleh berubah: data terikat pada keduanya.
 
+
+## 13.8 Phase 1 Decisions (v1.4)
+
+Detail lengkap ada di `docs/phase-1-plan.md`.
+
+- Database makanan bawaan ditunda sampai sumber data dan lisensinya tervalidasi. Phase 1 memakai custom food.
+- Satu takaran per makanan (ukuran + satuan, mis. 100 g atau 1 piece). Satuan wajib berupa kata. Entri = jumlah porsi, boleh desimal.
+- Nilai gizi custom food diinput per takaran.
+- Pencatatan dan pengeditan untuk tanggal lampau diperbolehkan. Tanggal masa depan tidak.
+- Batas hari = tengah malam waktu lokal. Awal minggu = Senin.
+- Goal di profil = goal nutrisi. Mengubah goal di layar Targets ikut memperbarui profil. Target weight belum ada.
+- Target berlaku mulai tanggal disimpan; hari sebelumnya tetap memakai target lamanya. Target awal dibuat dari rekomendasi saat Nutrition pertama dibuka. Perubahan berat atau profil tidak mengubah target otomatis.
+- Kategori bawaan: Breakfast, Lunch, Dinner, Snack. Urutan diatur manual.
+- Grafik nutrisi antar hari ditunda ke Phase 4 (butuh chart library). Phase 1: ring kalori dan bar makro, selalu dengan angka.
+- Skema v2 menambah tabel `foods`, `mealCategories`, `foodEntries` (dengan snapshot gizi), `nutritionTargets`. Food dan category memakai soft delete; food entry memakai hard delete.
+
+
+## 13.9 Phase 2 Decisions (v1.5)
+
+Detail lengkap ada di `docs/phase-2-plan.md`.
+
+- Exercise library bawaan: ±70 latihan umum berisi nama, otot utama, dan alat. Secondary muscle, instruksi, dan technique tips (7.1, 7.3) ditunda sampai sumber berlisensi tersedia.
+- Latihan bawaan tidak bisa diedit, hanya disembunyikan dan ditampilkan lagi. Latihan sendiri bisa dibuat, diedit, dihapus (soft delete).
+- Jenis latihan: beban (berat × reps) dan bodyweight (reps; berat = beban tambahan opsional). Timed dan cardio menyusul.
+- Tipe set: normal dan warm-up. Warm-up dan set yang tidak ditandai selesai tidak dihitung ke total set, reps, volume, dan PR.
+- Volume = berat × reps. Untuk bodyweight, berat = beban tambahan saja (push-up tanpa beban: volume 0, reps tetap terhitung).
+- Sesi menyalin nama latihan dan target saat dimulai; mengedit routine atau latihan tidak mengubah histori.
+- Manual workout memakai field set yang sama (beban, reps, selesai, warm-up, RIR/RPE/catatan opsional).
+- Mode Weekly mengikuti hari kalender (Senin = hari 1, hari tanpa jadwal = rest). Mode Rotation memakai penunjuk "day berikutnya": menyelesaikan sesi memajukannya; rest day maju lewat tombol "Rest done".
+- Hanya satu sesi aktif. Setiap perubahan set langsung disimpan; sesi pulih setelah aplikasi ditutup.
+- Rest timer berbasis timestamp, otomatis mulai saat set ditandai selesai (durasi dari routine, default 90 detik), dengan ±15 detik, pause, resume, reset, skip, dan timer manual.
+- Saat sesi berjalan, tiap latihan menampilkan catatan terakhir ("Last time"). Analitik progressive overload tetap di Phase 4.
+- Satuan beban hanya kg di Phase 2.
+- Menghapus routine aktif menjadikan routine tertua yang tersisa sebagai routine aktif.
+- Skema v3 menambah tabel `exercises`, `routines`, `workoutSessions`. Routine menyimpan day dan latihannya di dalam satu record; sesi menyimpan latihan dan set-nya di dalam satu record.
+
 ---
 
 # 14. NON-FUNCTIONAL REQUIREMENTS
@@ -1037,33 +1075,33 @@ Resolved di v1.2: onboarding flow (form singkat saat pertama dibuka: profil dan 
 
 Masih terbuka (dijawab sebelum modul terkait dimulai):
 
-1. Food database source and licensing (Phase 1).
-2. Exercise database & illustration source and licensing (Phase 2 / Phase 5).
+1. Food database source and licensing — ditunda (v1.4): Phase 1 memakai custom food.
+2. Exercise illustration & guide source and licensing (Phase 5). Daftar nama latihan bawaan sudah ada (v1.5).
 3. Backup file format, encryption, and recovery (Phase 3).
-4. Calorie minimum and nutrition safety warnings; besaran defisit/surplus (Phase 1).
+4. ~~Calorie minimum, peringatan, besaran defisit/surplus~~ — resolved v1.4.
 5. Estimated 1RM validation (Phase 4).
-6. Bodyweight exercise volume definition (Phase 2).
-7. Exercise types: bodyweight, assisted, timed, cardio (Phase 2).
-8. Set types: warm-up, drop set, superset; pengaruh ke volume & PR (Phase 2).
-9. Apakah Manual Workout juga mencatat weight/RIR/RPE seperti 6.5 (Phase 2).
-10. Snapshot workout: apakah edit routine mempengaruhi histori sesi (Phase 2).
-11. Serving units: satu makanan bisa punya beberapa satuan atau tidak (Phase 1).
-12. Logging & editing data untuk tanggal lampau (Phase 1).
-13. Batas hari (midnight) & awal minggu untuk rata-rata mingguan (Phase 1).
+6. ~~Bodyweight exercise volume~~ — resolved v1.5 (beban tambahan × reps).
+7. Exercise types — sebagian v1.5 (beban & bodyweight). Assisted, timed, cardio masih terbuka.
+8. ~~Set types~~ — resolved v1.5 (normal & warm-up; drop set/superset belum).
+9. ~~Field Manual Workout~~ — resolved v1.5 (sama seperti 6.5).
+10. ~~Snapshot workout~~ — resolved v1.5 (tidak mempengaruhi histori).
+11. ~~Serving units~~ — resolved v1.4 (satu takaran per makanan).
+12. ~~Logging tanggal lampau~~ — resolved v1.4 (boleh).
+13. ~~Batas hari & awal minggu~~ — resolved v1.4 (tengah malam lokal, Senin).
 14. ~~Onboarding flow~~ — resolved v1.2.
 15. ~~Perilaku jika Sex tidak diisi~~ — resolved v1.2 (wajib diisi).
-16. Relasi FitnessGoal (profile), nutrition goal, dan target weight (Phase 0/1).
+16. ~~Relasi FitnessGoal & nutrition goal~~ — resolved v1.4 (sama). Target weight masih terbuka.
 17. Perbedaan NutritionTarget vs DailyTargetHistory; BodyFatLog vs BodyMeasurement (technical design).
 18. MealTemplate: fitur ditambahkan atau entitas dihapus.
 19. Definisi PR "Best reps" (Phase 4).
 20. Progressive overload: hanya perbandingan atau juga saran beban (Phase 4).
-21. Isi "Progress overview" dan "Daily nutrition chart".
+21. Isi "Progress overview" dan "Daily nutrition chart" (chart ditunda ke Phase 4, v1.4).
 22. Fitur "hapus semua data" di Settings.
 23. Presisi penyimpanan & pembulatan konversi kg/lb.
 24. Minimum iOS/Safari version.
 25. Exact page layouts and components.
 26. ~~Hosting provider final~~ — resolved v1.2.
-27. Penanganan rest timer saat layar terkunci: terima tanpa alarm, atau gunakan Screen Wake Lock (dukungan di iOS dan dampak baterai belum diverifikasi) (Phase 2).
+27. ~~Penanganan rest timer saat layar terkunci~~ — resolved v1.5 (Screen Wake Lock selama sesi, bisa dimatikan).
 
 ---
 
@@ -1120,6 +1158,18 @@ Product statement:
 
 # 22. CHANGELOG
 
+## v1.5 — 2026-11-23
+
+- Phase 2 (Workout Core) dibangun: exercise library, custom exercise, routine builder (Weekly & Rotation), workout session, set tracking, rest timer, workout history.
+- Keputusan Phase 2 dicatat (6.6, 13.9). Open questions #6, #8, #9, #10, #27 resolved; #2 dan #7 sebagian.
+- Skema database v3.
+
+## v1.4 — 2026-11-21
+
+- Phase 1 (Nutrition Core) selesai: custom food, meal categories, pencatatan harian, target kalori & makro.
+- Keputusan Phase 1 dicatat (11.3, 11.4, 13.8). Open questions #4, #11, #12, #13, #16 resolved; #1 dan #21 sebagian.
+- Skema database v2.
+
 ## v1.3 — 2026-11-18
 
 - Pendekatan i18n diputuskan: kamus bertipe tanpa library (13.1).
@@ -1157,4 +1207,4 @@ Product statement:
 
 - Draft awal.
 
-**Document Status: APPROVED — v1.3.**
+**Document Status: APPROVED — v1.5.**

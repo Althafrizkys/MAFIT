@@ -15,6 +15,13 @@ import { ProfilePage } from '../features/profile/ProfilePage.tsx'
 import { ProgressPage } from '../features/progress/ProgressPage.tsx'
 import { TargetsPage } from '../features/nutrition/TargetsPage.tsx'
 import { TrainingPage } from '../features/training/TrainingPage.tsx'
+import { ExerciseFormPage } from '../features/training/exercises/ExerciseFormPage.tsx'
+import { ExercisesPage } from '../features/training/exercises/ExercisesPage.tsx'
+import { HistoryPage } from '../features/training/history/HistoryPage.tsx'
+import { SessionDetailPage } from '../features/training/history/SessionDetailPage.tsx'
+import { RoutineEditorPage } from '../features/training/routines/RoutineEditorPage.tsx'
+import { RoutinesPage } from '../features/training/routines/RoutinesPage.tsx'
+import { SessionPage } from '../features/training/session/SessionPage.tsx'
 
 function App() {
   // undefined = still reading the database; 0 = first launch (no profile yet).
@@ -39,6 +46,14 @@ function App() {
           <Route path="nutrition/categories/new" element={<CategoryFormPage />} />
           <Route path="nutrition/categories/:categoryId" element={<CategoryFormPage />} />
           <Route path="training" element={<TrainingPage />} />
+          <Route path="training/session" element={<SessionPage />} />
+          <Route path="training/routines" element={<RoutinesPage />} />
+          <Route path="training/routines/:routineId" element={<RoutineEditorPage />} />
+          <Route path="training/exercises" element={<ExercisesPage />} />
+          <Route path="training/exercises/new" element={<ExerciseFormPage />} />
+          <Route path="training/exercises/:exerciseId" element={<ExerciseFormPage />} />
+          <Route path="training/history" element={<HistoryPage />} />
+          <Route path="training/history/:sessionId" element={<SessionDetailPage />} />
           <Route path="progress" element={<ProgressPage />} />
           <Route path="profile" element={<ProfilePage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

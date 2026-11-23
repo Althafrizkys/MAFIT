@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatAmount, parseDecimal } from './number.ts'
+import { formatAmount, formatInteger, parseDecimal, parseNumberInput } from './number.ts'
 
 describe('formatAmount', () => {
   it('keeps at most one decimal and drops trailing zeros', () => {
@@ -13,5 +13,33 @@ describe('formatAmount', () => {
 describe('parseDecimal', () => {
   it('reads dot and comma decimals', () => {
     expect(parseDecimal('1,5')).toBe(1.5)
+  })
+})
+
+describe('parseNumberInput', () => {
+  const reps = { min: 1, max: 100, integer: true }
+  const weight = { min: 0, max: 1000, optional: true }
+
+  it('accepts values in range, with a decimal comma', () => {
+    expect(parseNumberInput('8', reps)).toEqual({ ok: true, value: 8 })
+    expect(parseNumberInput(' 62,5 ', weight)).toEqual({ ok: true, value: 62.5 })
+  })
+  it('empty is null only when optional', () => {
+    expect(parseNumberInput('', weight)).toEqual({ ok: true, value: null })
+    expect(parseNumberInput('', reps)).toEqual({ ok: false })
+  })
+  it('rejects out of range, fractions for integers and text', () => {
+    expect(parseNumberInput('0', reps)).toEqual({ ok: false })
+    expect(parseNumberInput('101', reps)).toEqual({ ok: false })
+    expect(parseNumberInput('8.5', reps)).toEqual({ ok: false })
+    expect(parseNumberInput('abc', weight)).toEqual({ ok: false })
+    expect(parseNumberInput('-5', weight)).toEqual({ ok: false })
+  })
+})
+
+describe('formatInteger', () => {
+  it('rounds and groups thousands', () => {
+    expect(formatInteger(4250.4)).toBe('4,250')
+    expect(formatInteger(0)).toBe('0')
   })
 })

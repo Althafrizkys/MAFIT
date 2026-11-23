@@ -1,0 +1,69 @@
+import 'fake-indexeddb/auto'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { BUILT_IN_EXERCISES } from './builtInExercises.ts'
+import { db } from './db.ts'
+import {
+  createExercise,
+  deleteExercise,
+  listExercises,
+  setExerciseHidden,
+  updateExercise,
+} from './exercises.ts'
+
+beforeEach(async () => {
+  await db.delete()
+  await db.open()
+})
+
+const own = { name: 'Cable Pullover', muscleGroup: 'back', equipment: 'cable', type: 'weighted' } as const
+
+describe('built-in exercises', () => {
+  it('have unique keys and names', () => {
+    const keys = BUILT_IN_EXERCISES.map((e) => e.key)
+    const names = BUILT_IN_EXERCISES.map((e) => e.name.toLowerCase())
+    expect(new Set(keys).size).toBe(keys.length)
+    expect(new Set(names).size).toBe(names.length)
+    expect(keys.length).toBeGreaterThanOrEqual(60)
+  })
+
+  it('are stored once, also after reopening', async () => {
+    expect(await db.exercises.count()).toBe(BUILT_IN_EXERCISES.length)
+    db.close()
+    await db.open()
+    expect(await db.exercises.count()).toBe(BUILT_IN_EXERCISES.length)
+  })
+
+  it('a hidden one is not re-added and can be shown again', async () => {
+    const bench = await db.exercises.where('builtInKey').equals('bench-press').first()
+    await setExerciseHidden(bench!.id, true)
+    db.close()
+    await db.open()
+    expect(await db.exercises.count()).toBe(BUILT_IN_EXERCISES.length)
+    expect((await listExercises()).some((e) => e.id === bench!.id)).toBe(false)
+    expect((await listExercises({ includeHidden: true })).some((e) => e.id === bench!.id)).toBe(true)
+    await setExerciseHidden(bench!.id, false)
+    expect((await listExercises()).some((e) => e.id === bench!.id)).toBe(true)
+  })
+
+  it('cannot be edited or deleted', async () => {
+    const bench = await db.exercises.where('builtInKey').equals('bench-press').first()
+    await expect(updateExercise(bench!.id, own)).rejects.toThrow()
+    await expect(deleteExercise(bench!.id)).rejects.toThrow()
+  })
+})
+
+describe('own exercises', () => {
+  it('are created, edited, listed by name and soft-deleted', async () => {
+    const id = await createExercise(own)
+    await updateExercise(id, { ...own, name: 'Cable Pull-Over' })
+    const list = await listExercises()
+    expect(list.find((e) => e.id === id)?.name).toBe('Cable Pull-Over')
+    const names = list.map((e) => e.name)
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' })))
+
+    await deleteExercise(id)
+    expect((await listExercises({ includeHidden: true })).some((e) => e.id === id)).toBe(false)
+    expect((await db.exercises.get(id))?.deletedAt).not.toBeNull()
+    await expect(setExerciseHidden(id, true)).rejects.toThrow()
+  })
+})

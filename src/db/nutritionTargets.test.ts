@@ -50,17 +50,20 @@ describe('applyTarget', () => {
   })
 })
 
-describe('schema v2', () => {
-  it('keeps v1 tables and adds the nutrition tables', () => {
+describe('schema', () => {
+  it('keeps v1 and v2 tables and adds the workout tables (v3)', () => {
     const names = db.tables.map((t) => t.name).sort()
     expect(names).toEqual([
       'bodyWeightLogs',
+      'exercises',
       'foodEntries',
       'foods',
       'mealCategories',
       'nutritionTargets',
       'profile',
+      'routines',
       'settings',
+      'workoutSessions',
     ])
   })
 })

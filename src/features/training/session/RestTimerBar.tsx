@@ -1,0 +1,108 @@
+import { Button } from '../../../components/ui/Button.tsx'
+import { ProgressBar } from '../../../components/ui/ProgressRing.tsx'
+import type { WorkoutSession } from '../../../db/types.ts'
+import {
+  DEFAULT_REST_SECONDS,
+  adjustTimer,
+  pauseTimer,
+  remainingMs,
+  resetTimer,
+  resumeTimer,
+  startTimer,
+} from '../../../domain/restTimer.ts'
+import type { RestTimer } from '../../../domain/restTimer.ts'
+import { setRestTimer } from '../../../domain/sessionEdit.ts'
+import { t } from '../../../i18n/index.ts'
+import { unlockAudio } from '../../../lib/beep.ts'
+import { formatCountdown } from '../../../lib/time.ts'
+import { useNow } from '../../../lib/useNow.ts'
+
+const STEP_MS = 15_000
+
+/** Rest timer pinned to the bottom of the workout screen. "Rest over" is handled by WorkoutBackground. */
+export function RestTimerBar({
+  session,
+  save,
+}: {
+  session: WorkoutSession
+  save: (update: (session: WorkoutSession) => WorkoutSession) => void
+}) {
+  const now = useNow(250)
+  const timer = session.restTimer
+
+  // Applies a timer change to the STORED timer (fresh data), at the moment of the tap.
+  function change(update: (timer: RestTimer, at: number) => RestTimer | null) {
+    unlockAudio()
+    const at = Date.now()
+    save((s) => (s.restTimer ? setRestTimer(s, update(s.restTimer, at)) : s))
+  }
+
+  if (!timer) {
+    return (
+      <div className="sticky bottom-0 z-10 -mx-5 border-t border-border bg-surface px-5 py-3">
+        <Button
+          variant="secondary"
+          className="min-h-12 w-full"
+          onClick={() => {
+            unlockAudio()
+            const at = Date.now()
+            save((s) => setRestTimer(s, startTimer(DEFAULT_REST_SECONDS * 1000, at)))
+          }}
+        >
+          {t('rest.start')} · {formatCountdown(DEFAULT_REST_SECONDS * 1000)}
+        </Button>
+      </div>
+    )
+  }
+
+  const paused = timer.status === 'paused'
+  // `now` can lag up to one tick behind the moment the timer started: never show more than the total.
+  const remaining = Math.min(remainingMs(timer, now), timer.durationMs)
+  const buttonClass = 'min-h-11 rounded-control border border-border px-1 text-sm font-semibold'
+
+  return (
+    <section
+      aria-label={t('rest.title')}
+      className="sticky bottom-0 z-10 -mx-5 flex flex-col gap-2 border-t border-border bg-surface px-5 py-3"
+    >
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="font-semibold">{paused ? t('rest.paused') : t('rest.title')}</span>
+        <span className="text-3xl font-bold tabular-nums">{formatCountdown(remaining)}</span>
+      </div>
+      <ProgressBar value={remaining} max={timer.durationMs} />
+      <div className="grid grid-cols-5 gap-2">
+        <button
+          type="button"
+          aria-label={t('rest.minus15Label')}
+          className={buttonClass}
+          onClick={() => change((tm, at) => adjustTimer(tm, -STEP_MS, at))}
+        >
+          −15s
+        </button>
+        <button
+          type="button"
+          aria-label={t('rest.plus15Label')}
+          className={buttonClass}
+          onClick={() => change((tm, at) => adjustTimer(tm, STEP_MS, at))}
+        >
+          +15s
+        </button>
+        <button
+          type="button"
+          className={buttonClass}
+          onClick={() =>
+            change((tm, at) => (tm.status === 'paused' ? resumeTimer(tm, at) : pauseTimer(tm, at)))
+          }
+        >
+          {paused ? t('rest.resume') : t('rest.pause')}
+        </button>
+        <button type="button" className={buttonClass} onClick={() => change((tm, at) => resetTimer(tm, at))}>
+          {t('rest.reset')}
+        </button>
+        <button type="button" className={buttonClass} onClick={() => change(() => null)}>
+          {t('rest.skip')}
+        </button>
+      </div>
+    </section>
+  )
+}

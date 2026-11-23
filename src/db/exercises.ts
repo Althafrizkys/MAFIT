@@ -1,0 +1,66 @@
+import type { Equipment, ExerciseType, MuscleGroup } from '../domain/exercises.ts'
+import { db } from './db.ts'
+import type { Exercise } from './types.ts'
+
+export type ExerciseInput = {
+  name: string
+  muscleGroup: MuscleGroup
+  equipment: Equipment
+  type: ExerciseType
+}
+
+const byName = (a: Exercise, b: Exercise) =>
+  a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })
+
+/**
+ * Visible exercises sorted by name. With `includeHidden`, hidden built-ins are listed too
+ * (so they can be shown again); deleted own exercises never are.
+ */
+export async function listExercises(options: { includeHidden?: boolean } = {}): Promise<Exercise[]> {
+  const all = await db.exercises.toArray()
+  return all
+    .filter((e) => e.deletedAt === null || (options.includeHidden === true && e.builtInKey !== null))
+    .sort(byName)
+}
+
+export async function createExercise(input: ExerciseInput, now: Date = new Date()): Promise<string> {
+  const id = crypto.randomUUID()
+  const timestamp = now.getTime()
+  await db.exercises.add({
+    ...input,
+    id,
+    builtInKey: null,
+    createdAt: timestamp,
+    updatedAt: timestamp,
+    deletedAt: null,
+  })
+  return id
+}
+
+async function changeOwnExercise(id: string, changes: Partial<Exercise>): Promise<void> {
+  await db.transaction('rw', db.exercises, async () => {
+    const exercise = await db.exercises.get(id)
+    if (!exercise) throw new Error('Exercise not found')
+    if (exercise.builtInKey !== null) throw new Error('Built-in exercises cannot be edited')
+    await db.exercises.update(id, changes)
+  })
+}
+
+/** Own exercises only. Routines and past workouts keep their own copy of the name. */
+export async function updateExercise(id: string, input: ExerciseInput, now: Date = new Date()): Promise<void> {
+  await changeOwnExercise(id, { ...input, updatedAt: now.getTime() })
+}
+
+/** Own exercises only. Soft delete: routines and history still refer to it. */
+export async function deleteExercise(id: string, now: Date = new Date()): Promise<void> {
+  await changeOwnExercise(id, { deletedAt: now.getTime(), updatedAt: now.getTime() })
+}
+
+/** Built-in exercises only: hide from lists, or show again. */
+export async function setExerciseHidden(id: string, hidden: boolean, now: Date = new Date()): Promise<void> {
+  await db.transaction('rw', db.exercises, async () => {
+    const exercise = await db.exercises.get(id)
+    if (!exercise || exercise.builtInKey === null) throw new Error('Only built-in exercises can be hidden')
+    await db.exercises.update(id, { deletedAt: hidden ? now.getTime() : null, updatedAt: now.getTime() })
+  })
+}
