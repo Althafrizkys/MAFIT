@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { Link } from 'react-router'
 import { Page } from '../../components/layout/Page.tsx'
 import { Card } from '../../components/ui/Card.tsx'
 import { ThemeSwitcher } from '../../components/ui/ThemeSwitcher.tsx'
@@ -67,6 +68,12 @@ export function ProfilePage() {
               />
             </dl>
             <p className="mt-3 text-sm text-secondary">{t('profile.tdeeNote')}</p>
+            <Link
+              to="/profile/edit"
+              className="mt-3 flex min-h-11 items-center justify-center rounded-control border border-border font-semibold"
+            >
+              {t('profile.edit')}
+            </Link>
           </Card>
         </section>
       )}

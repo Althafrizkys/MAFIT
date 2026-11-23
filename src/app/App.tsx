@@ -11,6 +11,7 @@ import { FoodFormPage } from '../features/nutrition/FoodFormPage.tsx'
 import { FoodsPage } from '../features/nutrition/FoodsPage.tsx'
 import { NutritionPage } from '../features/nutrition/NutritionPage.tsx'
 import { OnboardingPage } from '../features/onboarding/OnboardingPage.tsx'
+import { EditProfilePage } from '../features/profile/EditProfilePage.tsx'
 import { ProfilePage } from '../features/profile/ProfilePage.tsx'
 import { ProgressPage } from '../features/progress/ProgressPage.tsx'
 import { EditWeightPage, LogWeightPage } from '../features/progress/WeightFormPages.tsx'
@@ -59,6 +60,7 @@ function App() {
           <Route path="progress/log" element={<LogWeightPage />} />
           <Route path="progress/weights/:logId" element={<EditWeightPage />} />
           <Route path="profile" element={<ProfilePage />} />
+          <Route path="profile/edit" element={<EditProfilePage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

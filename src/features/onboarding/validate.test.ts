@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseDecimal, validateOnboarding } from './validate.ts'
+import { parseDecimal, validateOnboarding, validateProfile } from './validate.ts'
 import type { OnboardingForm } from './validate.ts'
 
 const TODAY = new Date(2026, 10, 18)
@@ -56,5 +56,29 @@ describe('validateOnboarding', () => {
       expect(result.errors.weight).toBe('onboarding.error.weight')
       expect(result.errors.dateOfBirth).toBe('onboarding.error.dateOfBirthRange')
     }
+  })
+})
+
+describe('validateProfile (Edit profile)', () => {
+  it('checks only the profile fields', () => {
+    const { name, sex, dateOfBirth, height, activityLevel } = valid
+    expect(validateProfile({ name, sex, dateOfBirth, height, activityLevel }, TODAY)).toEqual({
+      ok: true,
+      value: { name: 'Mars', sex: 'male', dateOfBirth: '2003-05-10', heightCm: 175, activityLevel: 'moderatelyActive' },
+    })
+  })
+  it('reports each wrong field', () => {
+    expect(
+      validateProfile({ name: ' ', sex: '', dateOfBirth: '2020-01-01', height: '90', activityLevel: '' }, TODAY),
+    ).toEqual({
+      ok: false,
+      errors: {
+        name: 'onboarding.error.name',
+        sex: 'onboarding.error.sex',
+        dateOfBirth: 'onboarding.error.dateOfBirthRange',
+        height: 'onboarding.error.height',
+        activityLevel: 'onboarding.error.activityLevel',
+      },
+    })
   })
 })

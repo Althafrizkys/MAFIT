@@ -438,8 +438,15 @@ export const en = {
     height: 'Height',
     bmi: 'BMI',
     tdee: 'Estimated maintenance',
-    tdeeNote: 'An estimate of the calories you burn per day. Goal targets arrive in Phase 1.',
+    tdeeNote: 'An estimate of the calories you burn per day.',
     kcalPerDay: 'kcal/day',
+    edit: 'Edit profile',
+  },
+  editProfile: {
+    title: 'Edit profile',
+    save: 'Save',
+    weightNote: 'Your weight comes from your weight log:',
+    goalNote: 'Your goal and calorie target are set in Nutrition ›',
   },
   data: {
     title: 'Data',

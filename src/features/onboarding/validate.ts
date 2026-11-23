@@ -43,8 +43,15 @@ export { parseDecimal }
 
 const GOALS: FitnessGoal[] = ['cutting', 'maintenance', 'bulking', 'custom']
 
-export function validateOnboarding(form: OnboardingForm, today: Date): ValidationResult {
-  const errors: Partial<Record<FieldName, MessageKey>> = {}
+export type ProfileForm = Pick<OnboardingForm, 'name' | 'sex' | 'dateOfBirth' | 'height' | 'activityLevel'>
+export type ValidProfile = Pick<ValidOnboarding, 'name' | 'sex' | 'dateOfBirth' | 'heightCm' | 'activityLevel'>
+export type ProfileResult =
+  | { ok: true; value: ValidProfile }
+  | { ok: false; errors: Partial<Record<keyof ProfileForm, MessageKey>> }
+
+/** The profile fields shared by onboarding and Edit profile (weight and goal live elsewhere). */
+export function validateProfile(form: ProfileForm, today: Date): ProfileResult {
+  const errors: Partial<Record<keyof ProfileForm, MessageKey>> = {}
 
   const name = form.name.trim()
   if (name === '') errors.name = 'onboarding.error.name'
@@ -65,17 +72,8 @@ export function validateOnboarding(form: OnboardingForm, today: Date): Validatio
     errors.height = 'onboarding.error.height'
   }
 
-  const weightKg = parseDecimal(form.weight)
-  if (!(weightKg >= LIMITS.weightKg.min && weightKg <= LIMITS.weightKg.max)) {
-    errors.weight = 'onboarding.error.weight'
-  }
-
   if (form.activityLevel === '' || !(form.activityLevel in ACTIVITY_FACTORS)) {
     errors.activityLevel = 'onboarding.error.activityLevel'
-  }
-
-  if (form.fitnessGoal === '' || !GOALS.includes(form.fitnessGoal)) {
-    errors.fitnessGoal = 'onboarding.error.fitnessGoal'
   }
 
   if (Object.keys(errors).length > 0) return { ok: false, errors }
@@ -87,9 +85,28 @@ export function validateOnboarding(form: OnboardingForm, today: Date): Validatio
       sex: form.sex as Sex,
       dateOfBirth: form.dateOfBirth,
       heightCm,
-      weightKg,
       activityLevel: form.activityLevel as ActivityLevel,
-      fitnessGoal: form.fitnessGoal as FitnessGoal,
     },
+  }
+}
+
+export function validateOnboarding(form: OnboardingForm, today: Date): ValidationResult {
+  const profile = validateProfile(form, today)
+  const errors: Partial<Record<FieldName, MessageKey>> = profile.ok ? {} : { ...profile.errors }
+
+  const weightKg = parseDecimal(form.weight)
+  if (!(weightKg >= LIMITS.weightKg.min && weightKg <= LIMITS.weightKg.max)) {
+    errors.weight = 'onboarding.error.weight'
+  }
+
+  if (form.fitnessGoal === '' || !GOALS.includes(form.fitnessGoal)) {
+    errors.fitnessGoal = 'onboarding.error.fitnessGoal'
+  }
+
+  if (!profile.ok || Object.keys(errors).length > 0) return { ok: false, errors }
+
+  return {
+    ok: true,
+    value: { ...profile.value, weightKg, fitnessGoal: form.fitnessGoal as FitnessGoal },
   }
 }
