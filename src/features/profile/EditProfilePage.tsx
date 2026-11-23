@@ -13,6 +13,9 @@ import { ACTIVITY_FACTORS } from '../../domain/nutrition.ts'
 import type { ActivityLevel, Sex } from '../../domain/nutrition.ts'
 import { t } from '../../i18n/index.ts'
 import type { MessageKey } from '../../i18n/index.ts'
+import { parseDecimal } from '../../lib/number.ts'
+import { feetInchesToCm, toFeetInches } from '../../lib/units.ts'
+import { useUnits } from '../../lib/unitsContext.ts'
 import { validateProfile } from '../onboarding/validate.ts'
 import type { ProfileForm } from '../onboarding/validate.ts'
 
@@ -35,6 +38,13 @@ export function EditProfilePage() {
 function EditProfileForm({ profile }: { profile: Profile }) {
   const navigate = useNavigate()
   const id = useId()
+  const heightUnit = useUnits().height
+  // ft/in is shown rounded to whole inches; saving it unchanged must keep the stored cm.
+  const [initialFeetInches] = useState(() => {
+    const { feet, inches } = toFeetInches(profile.heightCm)
+    return { feet: String(feet), inches: String(inches) }
+  })
+  const [feetInches, setFeetInches] = useState(initialFeetInches)
   const [form, setForm] = useState<ProfileForm>({
     name: profile.name,
     sex: profile.sex,
@@ -50,12 +60,25 @@ function EditProfileForm({ profile }: { profile: Profile }) {
     setForm((current) => ({ ...current, [field]: value }))
   }
 
+  /** The height as cm text for validation ('' when the ft/in fields are not numbers). */
+  function heightText(): string {
+    if (heightUnit === 'cm') return form.height
+    if (feetInches.feet.trim() === initialFeetInches.feet && feetInches.inches.trim() === initialFeetInches.inches) {
+      return String(profile.heightCm)
+    }
+    const feet = parseDecimal(feetInches.feet)
+    const inches = feetInches.inches.trim() === '' ? 0 : parseDecimal(feetInches.inches)
+    if (!Number.isInteger(feet) || feet < 0 || !(inches >= 0 && inches < 12)) return ''
+    return String(feetInchesToCm(feet, inches))
+  }
+
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
     if (saving) return
-    const result = validateProfile(form, new Date())
+    const result = validateProfile({ ...form, height: heightText() }, new Date())
     if (!result.ok) {
-      setErrors(result.errors)
+      const { height, ...rest } = result.errors
+      setErrors(height && heightUnit === 'ftin' ? { ...rest, height: 'units.error.heightFtIn' } : result.errors)
       return
     }
     setErrors({})
@@ -102,15 +125,43 @@ function EditProfileForm({ profile }: { profile: Profile }) {
           />
         </Field>
 
-        <Field label={t('onboarding.height')} htmlFor={`${id}-height`} error={errors.height}>
-          <input
-            id={`${id}-height`}
-            inputMode="decimal"
-            className={inputClass}
-            value={form.height}
-            onChange={(e) => update('height', e.target.value)}
-          />
-        </Field>
+        {heightUnit === 'cm' ? (
+          <Field label={t('onboarding.height')} htmlFor={`${id}-height`} error={errors.height}>
+            <input
+              id={`${id}-height`}
+              inputMode="decimal"
+              className={inputClass}
+              value={form.height}
+              onChange={(e) => update('height', e.target.value)}
+            />
+          </Field>
+        ) : (
+          <Field label={t('units.heightFtIn')} htmlFor={`${id}-feet`} error={errors.height}>
+            <div className="grid grid-cols-2 gap-2">
+              <label className="flex items-center gap-2">
+                <input
+                  id={`${id}-feet`}
+                  inputMode="numeric"
+                  aria-label={t('units.feet')}
+                  className={inputClass}
+                  value={feetInches.feet}
+                  onChange={(e) => setFeetInches((v) => ({ ...v, feet: e.target.value }))}
+                />
+                <span className="text-secondary">ft</span>
+              </label>
+              <label className="flex items-center gap-2">
+                <input
+                  inputMode="decimal"
+                  aria-label={t('units.inches')}
+                  className={inputClass}
+                  value={feetInches.inches}
+                  onChange={(e) => setFeetInches((v) => ({ ...v, inches: e.target.value }))}
+                />
+                <span className="text-secondary">in</span>
+              </label>
+            </div>
+          </Field>
+        )}
 
         <Field label={t('onboarding.activityLevel')} htmlFor={`${id}-activity`} error={errors.activityLevel}>
           <select

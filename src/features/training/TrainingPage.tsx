@@ -14,6 +14,7 @@ import { plannedDay, weekdayIndex } from '../../domain/schedule.ts'
 import { t } from '../../i18n/index.ts'
 import { todayString } from '../../lib/date.ts'
 import { formatClockTime } from '../../lib/time.ts'
+import { useUnits } from '../../lib/unitsContext.ts'
 import { formatTarget } from './format.ts'
 import { WEEKDAY_KEYS } from './routines/weekdays.ts'
 
@@ -135,6 +136,7 @@ function RoutineCard({
   onStart: (day: RoutineDay) => void
   onRestDone: () => void
 }) {
+  const unit = useUnits().weight
   const planned = plannedDay(routine, today)
   const isRotation = routine.scheduleMode === 'rotation'
   const workoutDays = routine.days.filter((d) => !d.isRest)
@@ -170,7 +172,7 @@ function RoutineCard({
                 <li key={row.id} className="flex justify-between gap-3">
                   <span className="min-w-0 truncate">{names.get(row.exerciseId) ?? t('routines.unknownExercise')}</span>
                   <span className="shrink-0 text-secondary">
-                    {formatTarget(row.targetSets, row.targetReps, row.targetWeightKg)}
+                    {formatTarget(row.targetSets, row.targetReps, row.targetWeightKg, unit)}
                   </span>
                 </li>
               ))}

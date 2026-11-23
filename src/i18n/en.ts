@@ -304,8 +304,6 @@ export const en = {
     hiddenExercise: 'hidden',
     sets: 'Sets',
     reps: 'Reps',
-    kg: 'kg',
-    extraKg: '+kg',
     restSeconds: 'Rest s',
     moveUp: 'Move up',
     moveDown: 'Move down',
@@ -341,8 +339,6 @@ export const en = {
     moveUp: 'Move up',
     moveDown: 'Move down',
     set: 'Set',
-    kg: 'kg',
-    extraKg: '+kg',
     reps: 'Reps',
     done: 'Done',
     markDone: 'mark done',
@@ -414,7 +410,7 @@ export const en = {
     logTitle: 'Log weight',
     editTitle: 'Edit weight',
     date: 'Date',
-    weight: 'Weight (kg)',
+    weight: 'Weight',
     existing: 'Already logged for this date:',
     replaces: 'Saving replaces it.',
     dateFixed: 'To change the date, log the weight on the right date, then delete this log.',
@@ -427,6 +423,7 @@ export const en = {
     error: {
       date: 'Choose today or an earlier date.',
       weight: 'Enter a weight between 20 and 400 kg.',
+      weightLb: 'Enter a weight between 45 and 880 lb.',
     },
   },
   profile: {
@@ -441,6 +438,17 @@ export const en = {
     tdeeNote: 'An estimate of the calories you burn per day.',
     kcalPerDay: 'kcal/day',
     edit: 'Edit profile',
+  },
+  units: {
+    title: 'Units',
+    weight: 'Weight',
+    height: 'Height',
+    heightFtIn: 'Height (ft / in)',
+    feet: 'Feet',
+    inches: 'Inches',
+    error: {
+      heightFtIn: 'Enter a height between 3 ft 4 in and 8 ft 2 in.',
+    },
   },
   editProfile: {
     title: 'Edit profile',

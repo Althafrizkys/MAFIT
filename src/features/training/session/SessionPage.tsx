@@ -33,6 +33,8 @@ import { countUndoneSets, setLabels, workoutTotals } from '../../../domain/worko
 import { t } from '../../../i18n/index.ts'
 import { unlockAudio } from '../../../lib/beep.ts'
 import { formatClockTime, formatElapsed } from '../../../lib/time.ts'
+import { displayWeight, kgToLb, toKg } from '../../../lib/units.ts'
+import { useUnits } from '../../../lib/unitsContext.ts'
 import { useNow } from '../../../lib/useNow.ts'
 import { isWakeLockSupported } from '../../../lib/wakeLock.ts'
 import { ExercisePicker } from '../exercises/ExercisePicker.tsx'
@@ -217,7 +219,8 @@ function ExerciseCard({
   const [openSetId, setOpenSetId] = useState<string | null>(null)
   const labels = setLabels(exercise.sets)
   const isBodyweight = exercise.type === 'bodyweight'
-  const weightHeader = isBodyweight ? t('session.extraKg') : t('session.kg')
+  const unit = useUnits().weight
+  const weightHeader = isBodyweight ? `+${unit}` : unit
 
   return (
     <Card className="flex flex-col gap-3">
@@ -226,11 +229,11 @@ function ExerciseCard({
           <h2 className="font-bold">{exercise.name}</h2>
           {exercise.targetSets !== null && exercise.targetReps !== null && (
             <p className="text-sm text-secondary">
-              {t('session.target')}: {formatTarget(exercise.targetSets, exercise.targetReps, exercise.targetWeightKg)}
+              {t('session.target')}: {formatTarget(exercise.targetSets, exercise.targetReps, exercise.targetWeightKg, unit)}
             </p>
           )}
           <p className="text-sm text-secondary">
-            {t('session.last')}: {last ? formatLastPerformance(exercise.type, last) : t('session.noHistory')}
+            {t('session.last')}: {last ? formatLastPerformance(exercise.type, last, unit) : t('session.noHistory')}
           </p>
         </div>
         <IconButton
@@ -312,6 +315,7 @@ function SetRow({
   onToggleOpen: () => void
   save: Save
 }) {
+  const unit = useUnits().weight
   const name = `${t('session.set')} ${label}`
   return (
     <div className="flex flex-col gap-2">
@@ -329,9 +333,11 @@ function SetRow({
         </button>
         <LiveNumberInput
           aria-label={`${name}: ${weightLabel}`}
-          value={set.weightKg}
-          rule={{ min: 0, max: 1000, optional: true }}
-          onCommit={(weightKg) => save((s) => updateSet(s, exercise.id, set.id, { weightKg }))}
+          value={set.weightKg === null ? null : displayWeight(set.weightKg, unit)}
+          rule={{ min: 0, max: unit === 'kg' ? 1000 : Math.floor(kgToLb(1000)), optional: true }}
+          onCommit={(value) =>
+            save((s) => updateSet(s, exercise.id, set.id, { weightKg: value === null ? null : toKg(value, unit) }))
+          }
           className="text-center text-base"
         />
         <LiveNumberInput

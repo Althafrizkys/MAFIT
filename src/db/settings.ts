@@ -1,3 +1,5 @@
+import { DEFAULT_UNITS } from '../lib/units.ts'
+import type { HeightUnit, Units, WeightUnit } from '../lib/units.ts'
 import { db } from './db.ts'
 
 /** Keeps the screen on while a workout is active: 'on' (default) or 'off'. */
@@ -12,4 +14,24 @@ export async function getSetting(key: string): Promise<string | undefined> {
 
 export async function setSetting(key: string, value: string): Promise<void> {
   await db.settings.put({ key, value })
+}
+
+/** Unit preferences (PRD 9.4). Written at onboarding; missing or unknown values mean kg / cm. */
+export const SETTING_WEIGHT_UNIT = 'weightUnit'
+export const SETTING_HEIGHT_UNIT = 'heightUnit'
+
+export async function getUnits(): Promise<Units> {
+  const [weight, height] = await Promise.all([getSetting(SETTING_WEIGHT_UNIT), getSetting(SETTING_HEIGHT_UNIT)])
+  return {
+    weight: weight === 'lb' ? 'lb' : DEFAULT_UNITS.weight,
+    height: height === 'ftin' ? 'ftin' : DEFAULT_UNITS.height,
+  }
+}
+
+export async function setWeightUnit(unit: WeightUnit): Promise<void> {
+  await setSetting(SETTING_WEIGHT_UNIT, unit)
+}
+
+export async function setHeightUnit(unit: HeightUnit): Promise<void> {
+  await setSetting(SETTING_HEIGHT_UNIT, unit)
 }

@@ -7,7 +7,10 @@ import { db } from '../../db/db.ts'
 import { calculateAgeYears, calculateBmi } from '../../domain/body.ts'
 import { calculateBmr, calculateTdee } from '../../domain/nutrition.ts'
 import { t } from '../../i18n/index.ts'
+import { formatHeight, formatWeight } from '../../lib/units.ts'
+import { useUnits } from '../../lib/unitsContext.ts'
 import { DataSection } from './DataSection.tsx'
+import { UnitsSection } from './UnitsSection.tsx'
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
@@ -19,6 +22,7 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 export function ProfilePage() {
+  const units = useUnits()
   // Everything that depends on "now" is computed inside the query, not during render.
   const data = useLiveQuery(async () => {
     const profile = await db.profile.get('me')
@@ -59,8 +63,8 @@ export function ProfilePage() {
           <Card>
             <dl className="divide-y divide-border">
               <Row label={t('profile.age')} value={`${summary.age} ${t('profile.years')}`} />
-              <Row label={t('profile.height')} value={`${profile.heightCm} cm`} />
-              <Row label={t('profile.weight')} value={`${weight.weightKg} kg`} />
+              <Row label={t('profile.height')} value={formatHeight(profile.heightCm, units.height)} />
+              <Row label={t('profile.weight')} value={formatWeight(weight.weightKg, units.weight)} />
               <Row label={t('profile.bmi')} value={summary.bmi.toFixed(1)} />
               <Row
                 label={t('profile.tdee')}
@@ -77,6 +81,7 @@ export function ProfilePage() {
           </Card>
         </section>
       )}
+      <UnitsSection />
       <section>
         <h2 className="mb-2 text-sm font-semibold text-secondary">{t('theme.label')}</h2>
         <ThemeSwitcher />

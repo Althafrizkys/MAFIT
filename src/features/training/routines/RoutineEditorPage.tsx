@@ -34,6 +34,8 @@ import { normalizeIndex } from '../../../domain/schedule.ts'
 import type { ScheduleMode } from '../../../domain/schedule.ts'
 import { t } from '../../../i18n/index.ts'
 import type { NumberRule } from '../../../lib/number.ts'
+import { displayWeight, kgToLb, toKg } from '../../../lib/units.ts'
+import { useUnits } from '../../../lib/unitsContext.ts'
 import { ExercisePicker } from '../exercises/ExercisePicker.tsx'
 import { WEEKDAY_KEYS } from './weekdays.ts'
 
@@ -330,6 +332,7 @@ function ExerciseRowEditor({
   save: Save
 }) {
   const name = exercise?.name ?? t('routines.unknownExercise')
+  const unit = useUnits().weight
   const fields: TargetField[] = [
     {
       key: 'sets',
@@ -347,10 +350,10 @@ function ExerciseRowEditor({
     },
     {
       key: 'weight',
-      label: exercise?.type === 'bodyweight' ? t('routines.extraKg') : t('routines.kg'),
-      rule: { min: 0, max: 1000, optional: true },
-      value: row.targetWeightKg,
-      toPatch: (v) => ({ targetWeightKg: v }),
+      label: exercise?.type === 'bodyweight' ? `+${unit}` : unit,
+      rule: { min: 0, max: unit === 'kg' ? 1000 : Math.floor(kgToLb(1000)), optional: true },
+      value: row.targetWeightKg === null ? null : displayWeight(row.targetWeightKg, unit),
+      toPatch: (v) => ({ targetWeightKg: v === null ? null : toKg(v, unit) }),
     },
     {
       key: 'rest',

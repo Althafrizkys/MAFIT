@@ -10,8 +10,10 @@ import type { WorkoutSession } from '../../../db/types.ts'
 import { setLabels, workoutTotals } from '../../../domain/workout.ts'
 import { t } from '../../../i18n/index.ts'
 import type { MessageKey } from '../../../i18n/index.ts'
-import { formatAmount, formatInteger } from '../../../lib/number.ts'
+import { formatAmount } from '../../../lib/number.ts'
 import { formatClockTime, formatDuration, formatLongDate } from '../../../lib/time.ts'
+import { formatVolume } from '../../../lib/units.ts'
+import { useUnits } from '../../../lib/unitsContext.ts'
 import { formatSet } from '../format.ts'
 
 const HISTORY = '/training/history'
@@ -29,6 +31,7 @@ export function SessionDetailPage() {
 }
 
 function SessionDetail({ session }: { session: WorkoutSession }) {
+  const unit = useUnits().weight
   const navigate = useNavigate()
   const [failed, setFailed] = useState(false)
   const totals = workoutTotals(session.exercises)
@@ -37,7 +40,7 @@ function SessionDetail({ session }: { session: WorkoutSession }) {
     { label: 'history.duration', value: formatDuration(duration) },
     { label: 'history.sets', value: String(totals.sets) },
     { label: 'history.reps', value: String(totals.reps) },
-    { label: 'history.volume', value: `${formatInteger(totals.volumeKg)} kg` },
+    { label: 'history.volume', value: formatVolume(totals.volumeKg, unit) },
   ]
 
   return (
@@ -81,7 +84,7 @@ function SessionDetail({ session }: { session: WorkoutSession }) {
                       <span className="flex items-baseline justify-between gap-3">
                         <span>
                           <span className="inline-block w-6 font-semibold">{labels[i]}</span>
-                          {formatSet(exercise.type, set)}
+                          {formatSet(exercise.type, set, unit)}
                         </span>
                         <span className="shrink-0 text-sm">{set.done ? '✓' : t('history.notDone')}</span>
                       </span>

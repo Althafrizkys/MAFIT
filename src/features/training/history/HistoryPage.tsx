@@ -6,10 +6,12 @@ import { EmptyState } from '../../../components/ui/EmptyState.tsx'
 import { listFinishedSessions } from '../../../db/sessions.ts'
 import { workoutTotals } from '../../../domain/workout.ts'
 import { t } from '../../../i18n/index.ts'
-import { formatInteger } from '../../../lib/number.ts'
 import { formatDuration, formatLongDate } from '../../../lib/time.ts'
+import { formatVolume } from '../../../lib/units.ts'
+import { useUnits } from '../../../lib/unitsContext.ts'
 
 export function HistoryPage() {
+  const unit = useUnits().weight
   const sessions = useLiveQuery(listFinishedSessions)
   if (sessions === undefined) return null
 
@@ -35,7 +37,7 @@ export function HistoryPage() {
                     </span>
                     <span className="text-sm text-secondary">
                       {formatDuration(duration)} · {t('history.sets')}: {totals.sets} ·{' '}
-                      {formatInteger(totals.volumeKg)} kg
+                      {formatVolume(totals.volumeKg, unit)}
                     </span>
                   </Link>
                 </li>

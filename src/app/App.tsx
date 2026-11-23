@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { HashRouter, Navigate, Route, Routes } from 'react-router'
 import { AppLayout } from '../components/layout/AppLayout.tsx'
 import { db } from '../db/db.ts'
+import { getUnits } from '../db/settings.ts'
 import { HomePage } from '../features/home/HomePage.tsx'
 import { AddEntryPage } from '../features/nutrition/AddEntryPage.tsx'
 import { CategoriesPage } from '../features/nutrition/CategoriesPage.tsx'
@@ -23,48 +24,53 @@ import { HistoryPage } from '../features/training/history/HistoryPage.tsx'
 import { SessionDetailPage } from '../features/training/history/SessionDetailPage.tsx'
 import { RoutineEditorPage } from '../features/training/routines/RoutineEditorPage.tsx'
 import { RoutinesPage } from '../features/training/routines/RoutinesPage.tsx'
+import { UnitsContext } from '../lib/unitsContext.ts'
 import { SessionPage } from '../features/training/session/SessionPage.tsx'
 
 function App() {
   // undefined = still reading the database; 0 = first launch (no profile yet).
   const profileCount = useLiveQuery(() => db.profile.count())
+  // Read before the first screen so nothing flashes in the wrong unit.
+  const units = useLiveQuery(getUnits)
 
-  if (profileCount === undefined) return null
+  if (profileCount === undefined || units === undefined) return null
   if (profileCount === 0) return <OnboardingPage />
 
   return (
-    <HashRouter>
-      <Routes>
-        <Route element={<AppLayout />}>
-          <Route index element={<HomePage />} />
-          <Route path="nutrition" element={<NutritionPage />} />
-          <Route path="nutrition/targets" element={<TargetsPage />} />
-          <Route path="nutrition/add" element={<AddEntryPage />} />
-          <Route path="nutrition/entries/:entryId" element={<EditEntryPage />} />
-          <Route path="nutrition/foods" element={<FoodsPage />} />
-          <Route path="nutrition/foods/new" element={<FoodFormPage />} />
-          <Route path="nutrition/foods/:foodId" element={<FoodFormPage />} />
-          <Route path="nutrition/categories" element={<CategoriesPage />} />
-          <Route path="nutrition/categories/new" element={<CategoryFormPage />} />
-          <Route path="nutrition/categories/:categoryId" element={<CategoryFormPage />} />
-          <Route path="training" element={<TrainingPage />} />
-          <Route path="training/session" element={<SessionPage />} />
-          <Route path="training/routines" element={<RoutinesPage />} />
-          <Route path="training/routines/:routineId" element={<RoutineEditorPage />} />
-          <Route path="training/exercises" element={<ExercisesPage />} />
-          <Route path="training/exercises/new" element={<ExerciseFormPage />} />
-          <Route path="training/exercises/:exerciseId" element={<ExerciseFormPage />} />
-          <Route path="training/history" element={<HistoryPage />} />
-          <Route path="training/history/:sessionId" element={<SessionDetailPage />} />
-          <Route path="progress" element={<ProgressPage />} />
-          <Route path="progress/log" element={<LogWeightPage />} />
-          <Route path="progress/weights/:logId" element={<EditWeightPage />} />
-          <Route path="profile" element={<ProfilePage />} />
-          <Route path="profile/edit" element={<EditProfilePage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Route>
-      </Routes>
-    </HashRouter>
+    <UnitsContext value={units}>
+      <HashRouter>
+        <Routes>
+          <Route element={<AppLayout />}>
+            <Route index element={<HomePage />} />
+            <Route path="nutrition" element={<NutritionPage />} />
+            <Route path="nutrition/targets" element={<TargetsPage />} />
+            <Route path="nutrition/add" element={<AddEntryPage />} />
+            <Route path="nutrition/entries/:entryId" element={<EditEntryPage />} />
+            <Route path="nutrition/foods" element={<FoodsPage />} />
+            <Route path="nutrition/foods/new" element={<FoodFormPage />} />
+            <Route path="nutrition/foods/:foodId" element={<FoodFormPage />} />
+            <Route path="nutrition/categories" element={<CategoriesPage />} />
+            <Route path="nutrition/categories/new" element={<CategoryFormPage />} />
+            <Route path="nutrition/categories/:categoryId" element={<CategoryFormPage />} />
+            <Route path="training" element={<TrainingPage />} />
+            <Route path="training/session" element={<SessionPage />} />
+            <Route path="training/routines" element={<RoutinesPage />} />
+            <Route path="training/routines/:routineId" element={<RoutineEditorPage />} />
+            <Route path="training/exercises" element={<ExercisesPage />} />
+            <Route path="training/exercises/new" element={<ExerciseFormPage />} />
+            <Route path="training/exercises/:exerciseId" element={<ExerciseFormPage />} />
+            <Route path="training/history" element={<HistoryPage />} />
+            <Route path="training/history/:sessionId" element={<SessionDetailPage />} />
+            <Route path="progress" element={<ProgressPage />} />
+            <Route path="progress/log" element={<LogWeightPage />} />
+            <Route path="progress/weights/:logId" element={<EditWeightPage />} />
+            <Route path="profile" element={<ProfilePage />} />
+            <Route path="profile/edit" element={<EditProfilePage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Route>
+        </Routes>
+      </HashRouter>
+    </UnitsContext>
   )
 }
 

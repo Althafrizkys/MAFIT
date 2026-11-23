@@ -36,3 +36,19 @@ describe('validateWeightForm', () => {
     })
   })
 })
+
+describe('weights typed in lb', () => {
+  it('are converted to kg without rounding and checked in kg', () => {
+    expect(parseWeightKg('160', 'lb')).toBeCloseTo(72.5748, 4)
+    expect(parseWeightKg('44', 'lb')).toBeNull() // 19.96 kg
+    expect(parseWeightKg('45', 'lb')).toBeCloseTo(20.41, 2)
+    expect(parseWeightKg('885', 'lb')).toBeNull() // 401.4 kg
+  })
+
+  it('report the range in lb', () => {
+    expect(validateWeightForm({ date: '2026-11-23', weight: '10' }, '2026-11-23', 'lb')).toEqual({
+      ok: false,
+      errors: { weight: 'weight.error.weightLb' },
+    })
+  })
+})

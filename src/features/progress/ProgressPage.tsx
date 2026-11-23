@@ -5,14 +5,16 @@ import { Card } from '../../components/ui/Card.tsx'
 import { EmptyState } from '../../components/ui/EmptyState.tsx'
 import { listWeightLogs } from '../../db/bodyWeight.ts'
 import { t } from '../../i18n/index.ts'
-import { formatAmount } from '../../lib/number.ts'
 import { formatLongDate } from '../../lib/time.ts'
+import { formatWeight, formatWeightValue } from '../../lib/units.ts'
+import { useUnits } from '../../lib/unitsContext.ts'
 
 const primaryLinkClass =
   'inline-flex min-h-12 items-center justify-center rounded-control bg-accent px-4 font-semibold text-accent-fg'
 
 // Charts and weekly averages come in Phase 4 (docs/phase-3-plan.md, decision A).
 export function ProgressPage() {
+  const unit = useUnits().weight
   const logs = useLiveQuery(listWeightLogs)
   if (logs === undefined) return null
   const latest = logs[0]
@@ -24,7 +26,7 @@ export function ProgressPage() {
           <div>
             <p className="text-sm font-semibold text-secondary">{t('progress.latestWeight')}</p>
             <p className="text-3xl font-bold">
-              {formatAmount(latest.weightKg)} <span className="text-lg font-semibold">kg</span>
+              {formatWeightValue(latest.weightKg, unit)} <span className="text-lg font-semibold">{unit}</span>
             </p>
             <p className="text-sm text-secondary">{formatLongDate(latest.date)}</p>
           </div>
@@ -54,7 +56,7 @@ export function ProgressPage() {
                   >
                     <span className="text-secondary">{formatLongDate(log.date)}</span>
                     <span className="flex items-center gap-3">
-                      <span className="font-semibold">{formatAmount(log.weightKg)} kg</span>
+                      <span className="font-semibold">{formatWeight(log.weightKg, unit)}</span>
                       <span aria-hidden="true" className="text-xl text-secondary">
                         ›
                       </span>

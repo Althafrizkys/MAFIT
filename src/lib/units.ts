@@ -19,3 +19,52 @@ export function cmToFeetInches(cm: number): { feet: number; inches: number } {
 
 export const feetInchesToCm = (feet: number, inches: number): number =>
   inchesToCm(feet * 12 + inches)
+
+// ---- Unit preferences (PRD 9.4; docs/phase-3-plan.md, decision R) ----
+// Stored values stay kg and cm, never rounded. Only what is shown and typed changes.
+
+export type WeightUnit = 'kg' | 'lb'
+export type HeightUnit = 'cm' | 'ftin'
+export type Units = { weight: WeightUnit; height: HeightUnit }
+export const DEFAULT_UNITS: Units = { weight: 'kg', height: 'cm' }
+
+const oneDecimal = (value: number) => Number(value.toFixed(1))
+
+/** A stored kg value in the chosen unit. lb is rounded to 1 decimal; kg is shown as stored. */
+export function displayWeight(kg: number, unit: WeightUnit): number {
+  return unit === 'kg' ? kg : oneDecimal(kgToLb(kg))
+}
+
+/** A number typed in the chosen unit, back to kg (not rounded). */
+export function toKg(value: number, unit: WeightUnit): number {
+  return unit === 'kg' ? value : lbToKg(value)
+}
+
+/** "72.4" / "159.6": the number only, at most 1 decimal. */
+export function formatWeightValue(kg: number, unit: WeightUnit): string {
+  return String(oneDecimal(displayWeight(kg, unit)))
+}
+
+/** "72.4 kg" / "159.6 lb". */
+export function formatWeight(kg: number, unit: WeightUnit): string {
+  return `${formatWeightValue(kg, unit)} ${unit}`
+}
+
+/** Training volume: whole numbers with thousands separators, "4,250 kg" / "9,370 lb". */
+export function formatVolume(kg: number, unit: WeightUnit): string {
+  const value = unit === 'kg' ? kg : kgToLb(kg)
+  return `${Math.round(value).toLocaleString('en-US')} ${unit}`
+}
+
+/** Whole feet and inches, the inches rounded and never 12: 175 cm -> 5 ft 9 in. */
+export function toFeetInches(cm: number): { feet: number; inches: number } {
+  const total = Math.round(cmToInches(cm))
+  return { feet: Math.floor(total / 12), inches: total % 12 }
+}
+
+/** "175 cm" / "5 ft 9 in". */
+export function formatHeight(cm: number, unit: HeightUnit): string {
+  if (unit === 'cm') return `${oneDecimal(cm)} cm`
+  const { feet, inches } = toFeetInches(cm)
+  return `${feet} ft ${inches} in`
+}

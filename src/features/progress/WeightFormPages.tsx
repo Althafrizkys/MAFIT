@@ -12,9 +12,10 @@ import type { BodyWeightLog } from '../../db/types.ts'
 import { t } from '../../i18n/index.ts'
 import type { MessageKey } from '../../i18n/index.ts'
 import { isValidDateString, todayString } from '../../lib/date.ts'
-import { formatAmount } from '../../lib/number.ts'
+import { formatWeight, formatWeightValue } from '../../lib/units.ts'
+import { useUnits } from '../../lib/unitsContext.ts'
 import { formatLongDate } from '../../lib/time.ts'
-import { parseWeightKg, validateWeightForm } from './weightForm.ts'
+import { parseWeightKg, validateWeightForm, weightErrorKey } from './weightForm.ts'
 import type { WeightFormErrors } from './weightForm.ts'
 
 const BACK_TO = '/progress'
@@ -30,6 +31,7 @@ function Alert({ message }: { message: MessageKey }) {
 /** New log: today by default, or an earlier date (decision B). */
 export function LogWeightPage() {
   const navigate = useNavigate()
+  const unit = useUnits().weight
   const id = useId()
   const [today] = useState(todayString)
   const [date, setDate] = useState(today)
@@ -46,7 +48,7 @@ export function LogWeightPage() {
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
     if (saving) return
-    const result = validateWeightForm({ date, weight }, today)
+    const result = validateWeightForm({ date, weight }, today, unit)
     if (!result.ok) {
       setErrors(result.errors)
       return
@@ -76,7 +78,7 @@ export function LogWeightPage() {
             onChange={(e) => setDate(e.target.value)}
           />
         </Field>
-        <Field label={t('weight.weight')} htmlFor={`${id}-weight`} error={errors.weight}>
+        <Field label={`${t('weight.weight')} (${unit})`} htmlFor={`${id}-weight`} error={errors.weight}>
           <input
             id={`${id}-weight`}
             inputMode="decimal"
@@ -88,7 +90,7 @@ export function LogWeightPage() {
         </Field>
         {existing && (
           <p className="-mt-2 text-sm text-secondary">
-            {t('weight.existing')} <span className="font-semibold text-fg">{formatAmount(existing.weightKg)} kg</span>.{' '}
+            {t('weight.existing')} <span className="font-semibold text-fg">{formatWeight(existing.weightKg, unit)}</span>.{' '}
             {t('weight.replaces')}
           </p>
         )}
@@ -117,7 +119,10 @@ export function EditWeightPage() {
 function EditWeightView({ log, isOnlyLog }: { log: BodyWeightLog; isOnlyLog: boolean }) {
   const navigate = useNavigate()
   const id = useId()
-  const [weight, setWeight] = useState(String(log.weightKg))
+  const unit = useUnits().weight
+  // lb is shown rounded; saving that rounded text unchanged must not alter the stored kg.
+  const [initialText] = useState(() => (unit === 'kg' ? String(log.weightKg) : formatWeightValue(log.weightKg, unit)))
+  const [weight, setWeight] = useState(initialText)
   const [showError, setShowError] = useState(false)
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState<MessageKey | null>(null)
@@ -140,7 +145,7 @@ function EditWeightView({ log, isOnlyLog }: { log: BodyWeightLog; isOnlyLog: boo
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
     if (busy) return
-    const weightKg = parseWeightKg(weight)
+    const weightKg = weight.trim() === initialText ? log.weightKg : parseWeightKg(weight, unit)
     if (weightKg === null) {
       setShowError(true)
       return
@@ -160,9 +165,9 @@ function EditWeightView({ log, isOnlyLog }: { log: BodyWeightLog; isOnlyLog: boo
           <p className="text-sm text-secondary">{t('weight.dateFixed')}</p>
         </div>
         <Field
-          label={t('weight.weight')}
+          label={`${t('weight.weight')} (${unit})`}
           htmlFor={`${id}-weight`}
-          error={showError ? 'weight.error.weight' : undefined}
+          error={showError ? weightErrorKey(unit) : undefined}
         >
           <input
             id={`${id}-weight`}

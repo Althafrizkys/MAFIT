@@ -14,8 +14,9 @@ import { plannedDay, rotationSlots, weekSlots } from '../../domain/schedule.ts'
 import { workoutTotals } from '../../domain/workout.ts'
 import { t } from '../../i18n/index.ts'
 import { todayString } from '../../lib/date.ts'
-import { formatAmount, formatInteger } from '../../lib/number.ts'
 import { formatClockTime, formatDuration, formatLongDate } from '../../lib/time.ts'
+import { formatVolume, formatWeightValue } from '../../lib/units.ts'
+import { useUnits } from '../../lib/unitsContext.ts'
 import { NutritionSummary } from '../nutrition/NutritionSummary.tsx'
 import { WEEKDAY_KEYS } from '../training/routines/weekdays.ts'
 
@@ -224,6 +225,7 @@ function ScheduleCard({ routine, today }: { routine: Routine | null; today: stri
 }
 
 function LastWorkoutCard({ session }: { session: WorkoutSession | null }) {
+  const unit = useUnits().weight
   if (!session) {
     return (
       <CardLink to="/training/history" label={t('home.lastWorkout')}>
@@ -237,7 +239,7 @@ function LastWorkoutCard({ session }: { session: WorkoutSession | null }) {
     { label: t('history.duration'), value: formatDuration((session.endedAt ?? session.startedAt) - session.startedAt) },
     { label: t('history.sets'), value: String(totals.sets) },
     { label: t('history.reps'), value: String(totals.reps) },
-    { label: t('history.volume'), value: `${formatInteger(totals.volumeKg)} kg` },
+    { label: t('history.volume'), value: formatVolume(totals.volumeKg, unit) },
   ]
   return (
     <CardLink to={`/training/history/${session.id}`} label={t('home.lastWorkout')}>
@@ -258,12 +260,13 @@ function LastWorkoutCard({ session }: { session: WorkoutSession | null }) {
 }
 
 function WeightCard({ log }: { log: BodyWeightLog | null }) {
+  const unit = useUnits().weight
   return (
     <CardLink to="/progress" label={t('home.latestWeight')}>
       {log ? (
         <span className="flex flex-col">
           <span className="text-2xl font-bold">
-            {formatAmount(log.weightKg)} <span className="text-base font-semibold">kg</span>
+            {formatWeightValue(log.weightKg, unit)} <span className="text-base font-semibold">{unit}</span>
           </span>
           <span className="text-sm text-secondary">{formatLongDate(log.date)}</span>
         </span>

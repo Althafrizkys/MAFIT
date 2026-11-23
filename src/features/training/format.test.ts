@@ -22,3 +22,12 @@ describe('training formats', () => {
     expect(formatTarget(3, 12, null)).toBe('3 × 12')
   })
 })
+
+describe('training formats in lb', () => {
+  it('shows weights converted and rounded to 1 decimal', () => {
+    expect(formatSet('weighted', { weightKg: 60, reps: 8 }, 'lb')).toBe('132.3 lb × 8')
+    expect(formatSet('bodyweight', { weightKg: 10, reps: 8 }, 'lb')).toBe('+22 lb × 8')
+    expect(formatLastPerformance('weighted', { date: 'x', sets: [{ weightKg: 100, reps: 5 }] }, 'lb')).toBe('220.5 × 5')
+    expect(formatTarget(3, 8, 60, 'lb')).toBe('3 × 8 @ 132.3 lb')
+  })
+})
