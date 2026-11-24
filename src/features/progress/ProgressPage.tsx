@@ -8,6 +8,7 @@ import { t } from '../../i18n/index.ts'
 import { formatLongDate } from '../../lib/time.ts'
 import { formatWeight, formatWeightValue } from '../../lib/units.ts'
 import { useUnits } from '../../lib/unitsContext.ts'
+import { WeightTrend } from './WeightTrend.tsx'
 
 const primaryLinkClass =
   'inline-flex min-h-12 items-center justify-center rounded-control bg-accent px-4 font-semibold text-accent-fg'
@@ -42,6 +43,8 @@ export function ProgressPage() {
           </Link>
         </>
       )}
+
+      {logs.length > 0 && <WeightTrend logs={logs} />}
 
       {logs.length > 0 && (
         <section>

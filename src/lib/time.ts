@@ -41,6 +41,11 @@ export function formatDateTime(ms: number): string {
   return `${formatLongDate(toLocalDateString(new Date(ms)))}, ${formatClockTime(ms)}`
 }
 
+/** "23 Nov" for a local 'YYYY-MM-DD' date (chart axes). */
+export function formatShortDate(date: string): string {
+  return parseLocalDate(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+}
+
 /** "Mon 23 Nov 2026" for a local 'YYYY-MM-DD' date. */
 export function formatLongDate(date: string): string {
   return parseLocalDate(date).toLocaleDateString('en-GB', {
