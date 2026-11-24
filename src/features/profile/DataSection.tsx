@@ -247,6 +247,7 @@ function ImportReview({
         <Row label={t('data.workouts')} value={formatInteger(summary.workouts)} />
         <Row label={t('data.foodEntries')} value={formatInteger(summary.foodEntries)} />
         <Row label={t('data.weightLogs')} value={formatInteger(summary.weightLogs)} />
+        <Row label={t('data.photos')} value={formatInteger(summary.photos)} />
       </dl>
       <p className="text-sm text-secondary">{t('data.replaceNote')}</p>
       <ConfirmButton label={t('data.replace')} confirmLabel={t('data.replaceConfirm')} onConfirm={onConfirm} />

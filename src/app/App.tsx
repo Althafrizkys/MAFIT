@@ -21,6 +21,12 @@ import {
   LogMeasurementPage,
   MeasurementHistoryPage,
 } from '../features/progress/MeasurementPages.tsx'
+import {
+  AddPhotoPage,
+  ComparePhotosPage,
+  PhotoListPage,
+  PhotoViewPage,
+} from '../features/progress/photos/PhotoPages.tsx'
 import { ProgressPage } from '../features/progress/ProgressPage.tsx'
 import { EditWeightPage, LogWeightPage } from '../features/progress/WeightFormPages.tsx'
 import { TargetsPage } from '../features/nutrition/TargetsPage.tsx'
@@ -82,6 +88,10 @@ function App() {
             <Route path="progress/log" element={<LogWeightPage />} />
             <Route path="progress/weights/:logId" element={<EditWeightPage />} />
             <Route path="progress/measurements" element={<MeasurementHistoryPage />} />
+            <Route path="progress/photos" element={<PhotoListPage />} />
+            <Route path="progress/photos/add" element={<AddPhotoPage />} />
+            <Route path="progress/photos/compare" element={<ComparePhotosPage />} />
+            <Route path="progress/photos/:photoId" element={<PhotoViewPage />} />
             <Route path="progress/measurements/log" element={<LogMeasurementPage />} />
             <Route path="progress/measurements/:measurementId" element={<EditMeasurementPage />} />
             <Route path="profile" element={<ProfilePage />} />

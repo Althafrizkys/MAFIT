@@ -4,6 +4,7 @@
 import { EQUIPMENT, EXERCISE_TYPES, MUSCLE_GROUPS } from '../domain/exercises.ts'
 import { ACTIVITY_FACTORS } from '../domain/nutrition.ts'
 import { GOAL_CALORIE_ADJUSTMENT } from '../domain/targets.ts'
+import { isBase64 } from '../lib/base64.ts'
 import { isValidDateString, toLocalDateString } from '../lib/date.ts'
 import type {
   BodyMeasurement,
@@ -14,16 +15,21 @@ import type {
   MealCategory,
   NutritionTarget,
   Profile,
+  ProgressPhoto,
   Routine,
   Setting,
+  WeightGoal,
   WorkoutSession,
 } from './types.ts'
 
 export const BACKUP_APP = 'mafit'
-/** Layout of the file itself. Bump when the file structure changes. */
-export const FORMAT_VERSION = 1
+/**
+ * Layout of the file itself. Bump when the file structure changes.
+ * 2 (Phase 5): photos are included, their bytes written as base64 text.
+ */
+export const FORMAT_VERSION = 2
 /** Must equal the highest db.version() in db.ts (checked by a test). */
-export const SCHEMA_VERSION = 4
+export const SCHEMA_VERSION = 5
 
 /** Every database table and the schema version that added it. */
 export const TABLE_SINCE_VERSION = {
@@ -38,6 +44,8 @@ export const TABLE_SINCE_VERSION = {
   routines: 3,
   workoutSessions: 3,
   bodyMeasurements: 4,
+  progressPhotos: 5,
+  weightGoals: 5,
 } as const
 
 export type TableName = keyof typeof TABLE_SINCE_VERSION
@@ -55,7 +63,12 @@ export type BackupData = {
   routines: Routine[]
   workoutSessions: WorkoutSession[]
   bodyMeasurements: BodyMeasurement[]
+  progressPhotos: BackupPhoto[]
+  weightGoals: WeightGoal[]
 }
+
+/** A photo as written in the file: the image bytes as base64 text. */
+export type BackupPhoto = Omit<ProgressPhoto, 'image' | 'thumbnail'> & { image: string; thumbnail: string }
 
 export type Backup = {
   app: typeof BACKUP_APP
@@ -83,6 +96,8 @@ type Spec =
   | 'boolean'
   /** 'YYYY-MM-DD' */
   | 'date'
+  /** Non-empty base64 text (photo bytes). */
+  | 'base64'
   | { oneOf: readonly string[] }
   | { nullable: Spec }
   | { anyOf: Spec[] }
@@ -239,6 +254,23 @@ const RECORD_SPECS: Record<TableName, Record<string, Spec>> = {
     thighCm: nullable('number'),
     ...timestamps,
   },
+  progressPhotos: {
+    id: 'string',
+    date: 'date',
+    label: nullable({ oneOf: ['front', 'side', 'back'] }),
+    image: 'base64',
+    thumbnail: 'base64',
+    width: 'number',
+    height: 'number',
+    createdAt: 'number',
+  },
+  weightGoals: {
+    id: 'string',
+    effectiveDate: 'date',
+    targetWeightKg: 'number',
+    startWeightKg: 'number',
+    createdAt: 'number',
+  },
 }
 
 /** Primary key of each table: `settings` uses `key`, all others `id`. */
@@ -250,6 +282,7 @@ const UNIQUE_FIELDS: Partial<Record<TableName, string[]>> = {
   nutritionTargets: ['effectiveDate'],
   exercises: ['builtInKey'],
   bodyMeasurements: ['date'],
+  weightGoals: ['effectiveDate'],
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -268,6 +301,8 @@ function check(value: unknown, spec: Spec, path: string): string | null {
         return typeof value === 'boolean' ? null : path
       case 'date':
         return typeof value === 'string' && isValidDateString(value) ? null : path
+      case 'base64':
+        return typeof value === 'string' && value.length > 0 && isBase64(value) ? null : path
     }
   }
   if ('nullable' in spec) return value === null ? null : check(value, spec.nullable, path)
@@ -358,6 +393,7 @@ export type BackupSummary = {
   workouts: number
   foodEntries: number
   weightLogs: number
+  photos: number
 }
 
 /** What the import screen shows before the user confirms (decision N). */
@@ -367,6 +403,7 @@ export function summarizeBackup(backup: Backup): BackupSummary {
     workouts: backup.data.workoutSessions.filter((s) => s.status === 'finished').length,
     foodEntries: backup.data.foodEntries.length,
     weightLogs: backup.data.bodyWeightLogs.length,
+    photos: backup.data.progressPhotos.length,
   }
 }
 

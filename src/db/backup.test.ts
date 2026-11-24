@@ -34,6 +34,18 @@ async function fillDatabase() {
   })
   await saveTarget({ goal: 'cutting', calorieTarget: 2100, proteinGrams: 145, fatGrams: 58 }, '2026-11-20')
   await logMeasurement('2026-11-20', { bodyFatPercent: 18.5, waistCm: 82, chestCm: null, armCm: 35.5, thighCm: null })
+  const bytes = new Uint8Array([0xff, 0xd8, 0xff, 0x00, 0x01, 0x02, 0xff, 0xd9])
+  await db.progressPhotos.add({
+    id: 'photo1',
+    date: '2026-11-20',
+    label: 'front',
+    image: bytes.buffer.slice(0),
+    thumbnail: bytes.buffer.slice(0, 4),
+    width: 1200,
+    height: 1600,
+    createdAt: 1,
+  })
+  await db.weightGoals.add({ id: 'goal1', effectiveDate: '2026-11-20', targetWeightKg: 68, startWeightKg: 72.4, createdAt: 1 })
 
   const foodId = await createFood({
     name: 'Telur rebus',
@@ -113,6 +125,10 @@ describe('export and import', () => {
     })
     expect(await db.bodyWeightLogs.get('later')).toBeUndefined()
     expect(await getLastExportAt()).toBe(Date.parse(parsed.backup.exportedAt))
+    // Photo bytes come back exactly, as bytes again (not base64 text).
+    const photo = await db.progressPhotos.get('photo1')
+    expect(photo?.image).toBeInstanceOf(ArrayBuffer)
+    expect([...new Uint8Array(photo!.image)]).toEqual([0xff, 0xd8, 0xff, 0x00, 0x01, 0x02, 0xff, 0xd9])
   })
 
   it('keeps the current data when the restore fails half way', async () => {

@@ -200,3 +200,35 @@ export type BodyMeasurement = {
   createdAt: number
   updatedAt: number
 }
+
+// ---- Schema v5: Phase 5 (docs/phase-5-plan.md, section 3) ----
+
+export type PhotoLabel = 'front' | 'side' | 'back'
+
+/**
+ * A private progress photo (PRD 8.3), never in the device gallery. Images are stored as
+ * compressed JPEG bytes (ArrayBuffer, which every browser's IndexedDB stores reliably).
+ */
+export type ProgressPhoto = {
+  id: string
+  /** Local calendar date 'YYYY-MM-DD'. Several photos per date are allowed. */
+  date: string
+  label: PhotoLabel | null
+  /** JPEG, longest side at most 1600 px. */
+  image: ArrayBuffer
+  /** JPEG, longest side at most 320 px, for lists. */
+  thumbnail: ArrayBuffer
+  width: number
+  height: number
+  createdAt: number
+}
+
+/** Target weight in force from `effectiveDate` (PRD 8.6; phase-5 Q6). History is kept. */
+export type WeightGoal = {
+  id: string
+  effectiveDate: string
+  targetWeightKg: number
+  /** Latest logged weight when the goal was saved. */
+  startWeightKg: number
+  createdAt: number
+}

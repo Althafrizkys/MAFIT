@@ -5,11 +5,13 @@ import { Card } from '../../components/ui/Card.tsx'
 import { EmptyState } from '../../components/ui/EmptyState.tsx'
 import { listMeasurements } from '../../db/bodyMeasurements.ts'
 import { listWeightLogs } from '../../db/bodyWeight.ts'
+import { listPhotos } from '../../db/photos.ts'
 import { t } from '../../i18n/index.ts'
 import { formatLongDate } from '../../lib/time.ts'
 import { formatWeight, formatWeightValue } from '../../lib/units.ts'
 import { useUnits } from '../../lib/unitsContext.ts'
 import { MeasurementsSection } from './MeasurementsSection.tsx'
+import { PhotosSection } from './photos/PhotosSection.tsx'
 import { WeightTrend } from './WeightTrend.tsx'
 
 const primaryLinkClass =
@@ -20,7 +22,8 @@ export function ProgressPage() {
   const unit = useUnits().weight
   const logs = useLiveQuery(listWeightLogs)
   const measurements = useLiveQuery(listMeasurements)
-  if (logs === undefined || measurements === undefined) return null
+  const photos = useLiveQuery(listPhotos)
+  if (logs === undefined || measurements === undefined || photos === undefined) return null
   const latest = logs[0]
 
   return (
@@ -49,6 +52,7 @@ export function ProgressPage() {
 
       {logs.length > 0 && <WeightTrend logs={logs} />}
       <MeasurementsSection records={measurements} />
+      <PhotosSection photos={photos} />
 
       {logs.length > 0 && (
         <section>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { backupFileName, parseBackup, SCHEMA_VERSION, summarizeBackup } from './backupFormat.ts'
+import { backupFileName, FORMAT_VERSION, parseBackup, SCHEMA_VERSION, summarizeBackup } from './backupFormat.ts'
 import type { BackupProblem } from './backupFormat.ts'
 
 const T = 1_763_900_000_000
@@ -184,7 +184,7 @@ describe('parseBackup', () => {
 
   it('rejects a backup from a newer app version', () => {
     expect(problemOf({ ...validBackup(), schemaVersion: SCHEMA_VERSION + 1 })).toEqual({ kind: 'newerVersion' })
-    expect(problemOf({ ...validBackup(), formatVersion: 2 })).toEqual({ kind: 'newerVersion' })
+    expect(problemOf({ ...validBackup(), formatVersion: FORMAT_VERSION + 1 })).toEqual({ kind: 'newerVersion' })
   })
 
   it('treats tables added after an older backup was made as empty', () => {
@@ -287,6 +287,48 @@ describe('schema v4 (body measurements)', () => {
   })
 })
 
+describe('format v2 / schema v5 (photos and weight goals)', () => {
+  const photo = {
+    id: 'p1',
+    date: '2026-11-20',
+    label: 'front',
+    image: 'aGVsbG8=',
+    thumbnail: 'aGk=',
+    width: 1200,
+    height: 1600,
+    createdAt: T,
+  }
+  const goal = { id: 'g1', effectiveDate: '2026-11-20', targetWeightKg: 68, startWeightKg: 72.4, createdAt: T }
+  const v5 = () => ({
+    ...validBackup(),
+    formatVersion: 2,
+    schemaVersion: 5,
+    data: { ...validBackup().data, bodyMeasurements: [], progressPhotos: [photo], weightGoals: [goal] },
+  })
+
+  it('reads photos and goals', () => {
+    const result = parseBackup(JSON.stringify(v5()))
+    expect(result.ok && result.backup.data.progressPhotos).toEqual([photo])
+    expect(result.ok && result.backup.data.weightGoals).toEqual([goal])
+    expect(result.ok && summarizeBackup(result.backup).photos).toBe(1)
+  })
+
+  it('rejects photo bytes that are not base64 and duplicate goal dates', () => {
+    const bad = v5()
+    bad.data.progressPhotos = [{ ...photo, image: 'not base64!' }]
+    expect(parseBackup(JSON.stringify(bad))).toEqual({
+      ok: false,
+      problem: { kind: 'invalid', detail: 'progressPhotos[0].image' },
+    })
+    const twice = v5()
+    twice.data.weightGoals = [goal, { ...goal, id: 'g2' }]
+    expect(parseBackup(JSON.stringify(twice))).toEqual({
+      ok: false,
+      problem: { kind: 'invalid', detail: 'weightGoals: duplicate effectiveDate "2026-11-20"' },
+    })
+  })
+})
+
 describe('summarizeBackup', () => {
   it('counts finished workouts, food entries and weight logs', () => {
     const result = parseBackup(JSON.stringify(validBackup()))
@@ -296,6 +338,7 @@ describe('summarizeBackup', () => {
       workouts: 1,
       foodEntries: 1,
       weightLogs: 2,
+      photos: 0,
     })
   })
 })

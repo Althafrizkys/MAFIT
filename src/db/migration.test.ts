@@ -29,7 +29,7 @@ describe('upgrade from schema v2 to v3', () => {
     old.close()
 
     await db.open()
-    expect(db.verno).toBe(4)
+    expect(db.verno).toBe(5)
     expect((await db.profile.get('me'))?.name).toBe('Mars')
     expect(await db.bodyWeightLogs.count()).toBe(1)
     expect(await db.foods.count()).toBe(1)
@@ -43,8 +43,8 @@ describe('upgrade from schema v2 to v3', () => {
   })
 })
 
-describe('upgrade from schema v3 to v4', () => {
-  it('keeps workout data and adds the body measurements table', async () => {
+describe('upgrade from schema v3 to v5', () => {
+  it('keeps workout data and adds the newer tables', async () => {
     await db.delete()
     db.close()
 
@@ -68,10 +68,12 @@ describe('upgrade from schema v3 to v4', () => {
     old.close()
 
     await db.open()
-    expect(db.verno).toBe(4)
+    expect(db.verno).toBe(5)
     expect((await db.profile.get('me'))?.name).toBe('Mars')
     expect(await db.routines.count()).toBe(1)
     expect(await db.workoutSessions.count()).toBe(1)
     expect(await db.bodyMeasurements.count()).toBe(0)
+    expect(await db.progressPhotos.count()).toBe(0)
+    expect(await db.weightGoals.count()).toBe(0)
   })
 })

@@ -1,7 +1,9 @@
 // Export, import and delete-all (PRD 9.5; docs/phase-3-plan.md, decisions L–P and Q5).
 import { BACKUP_APP, FORMAT_VERSION, SCHEMA_VERSION, TABLE_NAMES } from './backupFormat.ts'
-import type { Backup, BackupData } from './backupFormat.ts'
+import type { Backup, BackupData, BackupPhoto } from './backupFormat.ts'
+import { base64ToBytes, bytesToBase64 } from '../lib/base64.ts'
 import { db } from './db.ts'
+import type { ProgressPhoto } from './types.ts'
 import { SETTING_LAST_EXPORT_AT, getSetting, setSetting } from './settings.ts'
 
 /** Every record of every table, read in one transaction so the copy is consistent. */
@@ -10,6 +12,10 @@ export async function createBackup(now: Date = new Date()): Promise<Backup> {
   await db.transaction('r', db.tables, async () => {
     for (const name of TABLE_NAMES) data[name] = await db.table(name).toArray()
   })
+  // Photo bytes cannot go into JSON as they are: they are written as base64 text.
+  data.progressPhotos = (data.progressPhotos as ProgressPhoto[]).map(
+    (photo): BackupPhoto => ({ ...photo, image: bytesToBase64(photo.image), thumbnail: bytesToBase64(photo.thumbnail) }),
+  )
   return {
     app: BACKUP_APP,
     formatVersion: FORMAT_VERSION,
@@ -29,10 +35,14 @@ export async function restoreBackup(backup: Backup): Promise<void> {
     for (const name of TABLE_NAMES) {
       const table = db.table(name)
       await table.clear()
-      await table.bulkAdd(backup.data[name])
+      await table.bulkAdd(name === 'progressPhotos' ? backup.data.progressPhotos.map(photoFromBackup) : backup.data[name])
     }
     await db.settings.put({ key: SETTING_LAST_EXPORT_AT, value: String(Date.parse(backup.exportedAt)) })
   })
+}
+
+function photoFromBackup(photo: BackupPhoto): ProgressPhoto {
+  return { ...photo, image: base64ToBytes(photo.image), thumbnail: base64ToBytes(photo.thumbnail) }
 }
 
 /** Empties every table in one transaction. The app returns to onboarding after a reload. */
