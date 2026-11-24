@@ -1,5 +1,6 @@
 // Clock and duration helpers. Components read the clock through these (in handlers,
 // effects or a useState initializer), never with Date.now() inline in render.
+import { dateLocale, t } from '../i18n/index.ts'
 import { toLocalDateString } from './date.ts'
 import { parseLocalDate } from './dateNav.ts'
 
@@ -28,12 +29,14 @@ export function formatElapsed(ms: number): string {
 export function formatDuration(ms: number): string {
   const minutes = Math.max(0, Math.round(ms / 60000))
   const hours = Math.floor(minutes / 60)
-  return hours > 0 ? `${hours} h ${minutes % 60} min` : `${minutes} min`
+  return hours > 0
+    ? `${hours} ${t('time.hours')} ${minutes % 60} ${t('time.minutes')}`
+    : `${minutes} ${t('time.minutes')}`
 }
 
 /** 24-hour clock time of a timestamp: "18:05". */
 export function formatClockTime(ms: number): string {
-  return new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+  return new Date(ms).toLocaleTimeString(dateLocale(), { hour: '2-digit', minute: '2-digit' })
 }
 
 /** formatLongDate plus the clock time, for a timestamp in local time: "…2026, 18:05". */
@@ -43,12 +46,12 @@ export function formatDateTime(ms: number): string {
 
 /** "23 Nov" for a local 'YYYY-MM-DD' date (chart axes). */
 export function formatShortDate(date: string): string {
-  return parseLocalDate(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+  return parseLocalDate(date).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' })
 }
 
 /** "Mon 23 Nov 2026" for a local 'YYYY-MM-DD' date. */
 export function formatLongDate(date: string): string {
-  return parseLocalDate(date).toLocaleDateString('en-GB', {
+  return parseLocalDate(date).toLocaleDateString(dateLocale(), {
     weekday: 'short',
     day: 'numeric',
     month: 'short',

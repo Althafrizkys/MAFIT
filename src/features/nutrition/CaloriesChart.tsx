@@ -13,7 +13,7 @@ import { formatKcal } from '../../lib/number.ts'
 import { formatLongDate, formatShortDate } from '../../lib/time.ts'
 
 type CaloriesRange = '7d' | '30d'
-const RANGE_OPTIONS: { value: CaloriesRange; label: string }[] = [
+const RANGE_OPTIONS = (): { value: CaloriesRange; label: string }[] => [
   { value: '7d', label: t('chart.range7d') },
   { value: '30d', label: t('chart.range30d') },
 ]
@@ -43,7 +43,7 @@ export function CaloriesChart() {
     <section>
       <h2 className="mb-2 text-sm font-semibold text-secondary">{t('nutrition.caloriesTrend')}</h2>
       <Card className="flex flex-col gap-3">
-        <Segmented label={t('chart.range')} options={RANGE_OPTIONS} value={range} onChange={setRange} />
+        <Segmented label={t('chart.range')} options={RANGE_OPTIONS()} value={range} onChange={setRange} />
         {average === null ? (
           <p className="text-sm text-secondary">{t('nutrition.noEntriesInPeriod')}</p>
         ) : (

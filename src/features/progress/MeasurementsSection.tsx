@@ -17,7 +17,7 @@ import { lengthUnitFor } from '../../lib/units.ts'
 import { useUnits } from '../../lib/unitsContext.ts'
 import { chartValue, formatMeasurement } from './measurementFormat.ts'
 
-const RANGE_OPTIONS = CHART_RANGES.map((value) => ({ value, label: t(`chart.range${value}`) }))
+const RANGE_OPTIONS = () => CHART_RANGES.map((value) => ({ value, label: t(`chart.range${value}`) }))
 const primaryLinkClass =
   'flex min-h-11 items-center justify-center rounded-control bg-accent px-4 font-semibold text-accent-fg'
 const secondaryLinkClass =
@@ -103,7 +103,7 @@ function MeasurementChart({ records }: { records: BodyMeasurement[] }) {
           </option>
         ))}
       </select>
-      <Segmented label={t('chart.range')} options={RANGE_OPTIONS} value={range} onChange={setRange} />
+      <Segmented label={t('chart.range')} options={RANGE_OPTIONS()} value={range} onChange={setRange} />
       {points.length < 2 ? (
         <p className="text-sm text-secondary">{t('measurement.notEnoughData')}</p>
       ) : (

@@ -22,12 +22,12 @@ const EMPTY: OnboardingForm = {
   fitnessGoal: '',
 }
 
-const SEX_OPTIONS: { value: Sex; label: string }[] = [
+const SEX_OPTIONS = (): { value: Sex; label: string }[] => [
   { value: 'male', label: t('onboarding.male') },
   { value: 'female', label: t('onboarding.female') },
 ]
 
-const GOAL_OPTIONS: { value: FitnessGoal; label: string }[] = [
+const GOAL_OPTIONS = (): { value: FitnessGoal; label: string }[] => [
   { value: 'cutting', label: t('goal.cutting') },
   { value: 'maintenance', label: t('goal.maintenance') },
   { value: 'bulking', label: t('goal.bulking') },
@@ -87,7 +87,7 @@ export function OnboardingPage() {
           <Field label={t('onboarding.sex')} error={errors.sex}>
             <Segmented
               label={t('onboarding.sex')}
-              options={SEX_OPTIONS}
+              options={SEX_OPTIONS()}
               value={form.sex}
               onChange={(v) => update('sex', v)}
             />
@@ -146,7 +146,7 @@ export function OnboardingPage() {
           <Field label={t('onboarding.goal')} error={errors.fitnessGoal}>
             <Segmented
               label={t('onboarding.goal')}
-              options={GOAL_OPTIONS}
+              options={GOAL_OPTIONS()}
               value={form.fitnessGoal}
               onChange={(v) => update('fitnessGoal', v)}
             />

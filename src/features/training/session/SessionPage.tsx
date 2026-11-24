@@ -293,7 +293,7 @@ function ExerciseCard({
   )
 }
 
-const SET_TYPE_OPTIONS: { value: 'working' | 'warmup'; label: string }[] = [
+const SET_TYPE_OPTIONS = (): { value: 'working' | 'warmup'; label: string }[] => [
   { value: 'working', label: t('session.working') },
   { value: 'warmup', label: t('session.warmup') },
 ]
@@ -368,7 +368,7 @@ function SetRow({
         <div className="flex flex-col gap-3 rounded-control border border-border p-3">
           <Segmented
             label={`${name}: ${t('session.setType')}`}
-            options={SET_TYPE_OPTIONS}
+            options={SET_TYPE_OPTIONS()}
             value={set.isWarmup ? 'warmup' : 'working'}
             onChange={(value) => save((s) => updateSet(s, exercise.id, set.id, { isWarmup: value === 'warmup' }))}
           />

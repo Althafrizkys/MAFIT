@@ -1,6 +1,7 @@
 import type { LastPerformance } from '../../db/sessions.ts'
 import type { SessionSet } from '../../db/types.ts'
 import type { ExerciseType } from '../../domain/exercises.ts'
+import { t } from '../../i18n/index.ts'
 import { formatWeightValue } from '../../lib/units.ts'
 import type { WeightUnit } from '../../lib/units.ts'
 
@@ -14,7 +15,7 @@ export function formatSet(
   if (type === 'bodyweight') {
     return set.weightKg !== null && set.weightKg > 0
       ? `+${formatWeightValue(set.weightKg, unit)} ${unit} × ${reps}`
-      : `${reps} reps`
+      : `${reps} ${t('exerciseDetail.reps')}`
   }
   return `${set.weightKg === null ? '–' : formatWeightValue(set.weightKg, unit)} ${unit} × ${reps}`
 }

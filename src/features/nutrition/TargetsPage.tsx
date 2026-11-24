@@ -12,7 +12,7 @@ import { applyTarget, getRecommendation, getTargetForDate } from '../../db/nutri
 import type { NutritionTarget } from '../../db/types.ts'
 import { checkTarget, recommendTarget } from '../../domain/targets.ts'
 import type { TargetGoal } from '../../domain/targets.ts'
-import { t } from '../../i18n/index.ts'
+import { dateLocale, t } from '../../i18n/index.ts'
 import type { MessageKey } from '../../i18n/index.ts'
 import { todayString } from '../../lib/date.ts'
 import { parseLocalDate } from '../../lib/dateNav.ts'
@@ -21,7 +21,7 @@ import type { TargetField, TargetForm } from './targetForm.ts'
 
 type Recommendation = NonNullable<Awaited<ReturnType<typeof getRecommendation>>>
 
-const GOAL_OPTIONS: { value: TargetGoal; label: string }[] = [
+const GOAL_OPTIONS = (): { value: TargetGoal; label: string }[] => [
   { value: 'cutting', label: t('goal.cutting') },
   { value: 'maintenance', label: t('goal.maintenance') },
   { value: 'bulking', label: t('goal.bulking') },
@@ -127,7 +127,7 @@ function TargetsView({
         <Card>
           <p className="text-sm text-secondary">
             {t('targets.currentSince')}{' '}
-            {parseLocalDate(current.effectiveDate).toLocaleDateString('en-GB', {
+            {parseLocalDate(current.effectiveDate).toLocaleDateString(dateLocale(), {
               day: 'numeric',
               month: 'short',
               year: 'numeric',
@@ -143,7 +143,7 @@ function TargetsView({
 
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5 pb-4">
         <Field label={t('targets.goal')}>
-          <Segmented label={t('targets.goal')} options={GOAL_OPTIONS} value={goal} onChange={chooseGoal} />
+          <Segmented label={t('targets.goal')} options={GOAL_OPTIONS()} value={goal} onChange={chooseGoal} />
         </Field>
         <p className="-mt-3 text-sm text-secondary">
           {t(GOAL_NOTES[goal])} {t('targets.maintenanceIs')} {Math.round(recommendation.tdee)} kcal.

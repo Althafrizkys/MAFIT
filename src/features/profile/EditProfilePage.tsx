@@ -21,7 +21,7 @@ import type { ProfileForm } from '../onboarding/validate.ts'
 
 const BACK_TO = '/profile'
 const ACTIVITY_LEVELS = Object.keys(ACTIVITY_FACTORS) as ActivityLevel[]
-const SEX_OPTIONS: { value: Sex; label: string }[] = [
+const SEX_OPTIONS = (): { value: Sex; label: string }[] => [
   { value: 'male', label: t('onboarding.male') },
   { value: 'female', label: t('onboarding.female') },
 ]
@@ -109,7 +109,7 @@ function EditProfileForm({ profile }: { profile: Profile }) {
         <Field label={t('onboarding.sex')} error={errors.sex}>
           <Segmented
             label={t('onboarding.sex')}
-            options={SEX_OPTIONS}
+            options={SEX_OPTIONS()}
             value={form.sex}
             onChange={(v) => update('sex', v)}
           />

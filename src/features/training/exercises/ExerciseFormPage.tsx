@@ -26,7 +26,7 @@ import type { ExerciseField, ExerciseForm } from './exerciseForm.ts'
 
 const LIBRARY = '/training/exercises'
 
-const TYPE_OPTIONS: { value: ExerciseType; label: string }[] = [
+const TYPE_OPTIONS = (): { value: ExerciseType; label: string }[] => [
   { value: 'weighted', label: t('exerciseType.weighted') },
   { value: 'bodyweight', label: t('exerciseType.bodyweight') },
 ]
@@ -181,7 +181,7 @@ function OwnExerciseForm({ exercise, returnTo }: { exercise: Exercise | null; re
         <Field label={t('exercises.type')}>
           <Segmented
             label={t('exercises.type')}
-            options={TYPE_OPTIONS}
+            options={TYPE_OPTIONS()}
             value={form.type}
             onChange={(type) => update('type', type)}
           />

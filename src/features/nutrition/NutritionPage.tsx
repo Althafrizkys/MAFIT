@@ -9,7 +9,7 @@ import { listActiveCategories } from '../../db/mealCategories.ts'
 import { ensureInitialTarget, getTargetForDate } from '../../db/nutritionTargets.ts'
 import type { FoodEntry, MealCategory } from '../../db/types.ts'
 import { entryTotals, sumTotals } from '../../domain/dailyTotals.ts'
-import { t } from '../../i18n/index.ts'
+import { dateLocale, t } from '../../i18n/index.ts'
 import type { MessageKey } from '../../i18n/index.ts'
 import { todayString } from '../../lib/date.ts'
 import { addDays, parseLocalDate, resolveDateParam } from '../../lib/dateNav.ts'
@@ -30,7 +30,7 @@ const LINKS: { to: string; title: MessageKey; description: MessageKey }[] = [
 function dateLabel(date: string, today: string): string {
   if (date === today) return t('nutrition.today')
   if (date === addDays(today, -1)) return t('nutrition.yesterday')
-  return parseLocalDate(date).toLocaleDateString('en-GB', {
+  return parseLocalDate(date).toLocaleDateString(dateLocale(), {
     weekday: 'short',
     day: 'numeric',
     month: 'short',

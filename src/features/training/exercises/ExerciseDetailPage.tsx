@@ -24,7 +24,7 @@ import { formatSet } from '../format.ts'
 import { exerciseSubtitle } from './exerciseForm.ts'
 
 const LIBRARY = '/training/exercises'
-const RANGE_OPTIONS = CHART_RANGES.map((value) => ({ value, label: t(`chart.range${value}`) }))
+const RANGE_OPTIONS = () => CHART_RANGES.map((value) => ({ value, label: t(`chart.range${value}`) }))
 
 // Exercise detail (docs/phase-4-plan.md, decisions A–C and E): records, a strength
 // chart and the history of this exercise, all computed from finished workouts.
@@ -208,7 +208,7 @@ function StrengthChart({
         {isBodyweight ? t('exerciseDetail.repsChart') : t('exerciseDetail.strengthChart')}
       </h2>
       <Card className="flex flex-col gap-3">
-        <Segmented label={t('chart.range')} options={RANGE_OPTIONS} value={range} onChange={setRange} />
+        <Segmented label={t('chart.range')} options={RANGE_OPTIONS()} value={range} onChange={setRange} />
         {points.length < 2 ? (
           <p className="text-sm text-secondary">{t('exerciseDetail.notEnoughData')}</p>
         ) : (

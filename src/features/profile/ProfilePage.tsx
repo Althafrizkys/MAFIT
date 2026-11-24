@@ -10,6 +10,7 @@ import { t } from '../../i18n/index.ts'
 import { formatHeight, formatWeight } from '../../lib/units.ts'
 import { useUnits } from '../../lib/unitsContext.ts'
 import { DataSection } from './DataSection.tsx'
+import { LanguageSection } from './LanguageSection.tsx'
 import { UnitsSection } from './UnitsSection.tsx'
 
 function Row({ label, value }: { label: string; value: string }) {
@@ -81,6 +82,7 @@ export function ProfilePage() {
           </Card>
         </section>
       )}
+      <LanguageSection />
       <UnitsSection />
       <section>
         <h2 className="mb-2 text-sm font-semibold text-secondary">{t('theme.label')}</h2>

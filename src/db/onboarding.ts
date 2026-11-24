@@ -1,3 +1,4 @@
+import { getLocale } from '../i18n/index.ts'
 import { toLocalDateString } from '../lib/date.ts'
 import { db } from './db.ts'
 import type { Profile } from './types.ts'
@@ -30,7 +31,7 @@ export async function saveOnboarding(data: OnboardingData, now: Date = new Date(
     await db.settings.bulkPut([
       { key: 'weightUnit', value: 'kg' },
       { key: 'heightUnit', value: 'cm' },
-      { key: 'language', value: 'en' },
+      { key: 'language', value: getLocale() },
     ])
   })
 }

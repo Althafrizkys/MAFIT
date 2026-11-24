@@ -43,7 +43,7 @@ const ROUTINES = '/training/routines'
 
 type Save = (update: (routine: Routine) => Routine) => void
 
-const MODE_OPTIONS: { value: ScheduleMode; label: string }[] = [
+const MODE_OPTIONS = (): { value: ScheduleMode; label: string }[] => [
   { value: 'weekly', label: t('routines.mode.weekly') },
   { value: 'rotation', label: t('routines.mode.rotation') },
 ]
@@ -111,7 +111,7 @@ function RoutineEditor({ routine, exercises }: { routine: Routine; exercises: Ma
       <Field label={t('routines.scheduleMode')}>
         <Segmented
           label={t('routines.scheduleMode')}
-          options={MODE_OPTIONS}
+          options={MODE_OPTIONS()}
           value={routine.scheduleMode}
           onChange={(mode) => save((r) => setScheduleMode(r, mode))}
         />

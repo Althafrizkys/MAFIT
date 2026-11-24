@@ -1,3 +1,5 @@
+import { deviceLocale, isLocale } from '../i18n/index.ts'
+import type { Locale } from '../i18n/index.ts'
 import { DEFAULT_UNITS } from '../lib/units.ts'
 import type { HeightUnit, Units, WeightUnit } from '../lib/units.ts'
 import { db } from './db.ts'
@@ -34,4 +36,16 @@ export async function setWeightUnit(unit: WeightUnit): Promise<void> {
 
 export async function setHeightUnit(unit: HeightUnit): Promise<void> {
   await setSetting(SETTING_HEIGHT_UNIT, unit)
+}
+
+/** UI language (PRD 1.5; docs/phase-5-plan.md, decision B). Missing = the device language. */
+export const SETTING_LANGUAGE = 'language'
+
+export async function getLanguage(): Promise<Locale> {
+  const value = await getSetting(SETTING_LANGUAGE)
+  return isLocale(value) ? value : deviceLocale()
+}
+
+export async function setLanguage(locale: Locale): Promise<void> {
+  await setSetting(SETTING_LANGUAGE, locale)
 }

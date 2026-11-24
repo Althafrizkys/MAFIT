@@ -13,7 +13,7 @@ import { formatLongDate, formatShortDate } from '../../lib/time.ts'
 import { displayWeight, formatWeight } from '../../lib/units.ts'
 import { useUnits } from '../../lib/unitsContext.ts'
 
-const RANGE_OPTIONS = CHART_RANGES.map((value) => ({ value, label: t(`chart.range${value}`) }))
+const RANGE_OPTIONS = () => CHART_RANGES.map((value) => ({ value, label: t(`chart.range${value}`) }))
 
 /** Daily logs as dots and the Monday-based weekly average as a line (PRD 8.4, 8.5; decision G). */
 export function WeightTrend({ logs }: { logs: BodyWeightLog[] }) {
@@ -46,7 +46,7 @@ export function WeightTrend({ logs }: { logs: BodyWeightLog[] }) {
     <section>
       <h2 className="mb-2 text-sm font-semibold text-secondary">{t('progress.weightTrend')}</h2>
       <Card className="flex flex-col gap-3">
-        <Segmented label={t('chart.range')} options={RANGE_OPTIONS} value={range} onChange={setRange} />
+        <Segmented label={t('chart.range')} options={RANGE_OPTIONS()} value={range} onChange={setRange} />
         {inRange.length < 2 || !first || !last || !latestWeek ? (
           <p className="text-sm text-secondary">{t('progress.notEnoughData')}</p>
         ) : (

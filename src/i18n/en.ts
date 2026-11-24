@@ -1,6 +1,6 @@
 // English UI text. Every user-facing string lives here (PRD section 1.5).
-// To add a language, create a file exporting an object typed as `Messages`
-// (e.g. `export const id: Messages = { ... }`) so missing keys fail the build.
+// Other languages (id.ts) export an object typed as `Messages`, so a missing key
+// fails the build.
 export const en = {
   common: {
     back: 'Back',
@@ -13,6 +13,13 @@ export const en = {
     progress: 'Progress',
     profile: 'Profile',
     main: 'Main',
+  },
+  language: {
+    label: 'Language',
+  },
+  time: {
+    minutes: 'min',
+    hours: 'h',
   },
   theme: {
     label: 'Theme',
