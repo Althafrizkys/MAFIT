@@ -1,7 +1,7 @@
 # MAFIT — Product Requirements Document
 
-**Version:** 1.6  
-**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 update 2026-11-24)  
+**Version:** 1.7  
+**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24)  
 **Platform:** Web — Progressive Web App (PWA), mobile-first  
 **Primary Device:** iPhone (installed to Home Screen via Safari)  
 **Product Type:** Personal Fitness Management Application  
@@ -389,6 +389,8 @@ Membandingkan:
 - Training volume.
 - Performance trend.
 
+Diputuskan di v1.7: perbandingan saja, tanpa saran beban otomatis. Detail sesi membandingkan tiap latihan dengan terakhir kali latihan itu dilakukan (beban teratas, total reps, volume), dengan selisih ditulis sebagai teks.
+
 ## 6.8 Personal Record
 
 Mencatat:
@@ -398,6 +400,8 @@ Mencatat:
 - Estimated 1RM.
 - PR history.
 
+Diputuskan di v1.7: PR dihitung dari histori sesi, tidak disimpan. Hanya set kerja yang selesai (bukan warm-up) yang dihitung. "Best reps" = reps lebih banyak dari sebelumnya di berat yang sama atau lebih berat, hanya untuk berat yang sudah pernah diangkat; bodyweight membandingkan reps saja. Workout pertama hanya menjadi patokan. Set yang memecahkan PR diberi label di detail sesi. Detail di 13.11.
+
 ## 6.9 Performance Analytics
 
 - Strength progression chart.
@@ -405,6 +409,8 @@ Mencatat:
 - Training volume.
 - PR history.
 - Session comparison.
+
+Diputuskan di v1.7: halaman detail latihan (PR, grafik est. 1RM terbaik per workout atau reps terbanyak untuk bodyweight, record history, riwayat dengan volume per workout) dan grafik volume per minggu (12 minggu terakhir) di Workout history.
 
 ---
 
@@ -507,9 +513,13 @@ Time filters:
 - 90 days.
 - 1 year.
 
+Diputuskan di v1.7: grafik dibuat sendiri dengan SVG (tanpa library), selalu disertai angka, dan bisa diketuk untuk melihat nilai satu titik. Body fat dan ukuran tubuh dicatat dalam satu record per tanggal (semua field opsional; yang kosong tampil "belum diisi"); ukuran tubuh dalam cm atau inci mengikuti satuan tinggi.
+
 ## 8.5 Weight Trend
 
 Menampilkan rata-rata berat mingguan agar fluktuasi harian tidak menyesatkan.
+
+Diputuskan di v1.7: rata-rata per minggu Senin–Minggu, ditampilkan sebagai garis di atas titik log harian, bersama angka perubahan dalam periode.
 
 ## 8.6 Fitness Goal Progress
 
@@ -520,6 +530,8 @@ Menampilkan rata-rata berat mingguan agar fluktuasi harian tidak menyesatkan.
 - Goal progress.
 
 Target yang diperbarui tidak boleh menghapus histori.
+
+Diputuskan di v1.7: ditunda ke Phase 5 (Advanced dashboard), karena target weight masih open question #16.
 
 ## 8.7 Tracking Frequency
 
@@ -690,6 +702,8 @@ Estimated 1RM = Weight × (1 + Reps / 30)
 
 Hasil merupakan estimasi, bukan pengukuran aktual.
 
+Diputuskan di v1.7: Epley, hanya dari set kerja 1–12 reps; set 1 rep = beratnya sendiri. Latihan bodyweight tidak punya 1RM. Selalu diberi label estimasi.
+
 ---
 
 # 12. DATA ARCHITECTURE
@@ -721,13 +735,13 @@ Entitas konseptual:
 - WorkoutSession
 - WorkoutExercise
 - WorkoutSet
-- PersonalRecord
+- PersonalRecord (v1.7: dihitung dari WorkoutSession, tidak disimpan)
 
 ### Progress
 
 - BodyWeightLog
 - BodyMeasurement
-- BodyFatLog
+- BodyFatLog (v1.7: digabung ke BodyMeasurement)
 - ProgressPhoto
 
 ### Data Management
@@ -766,9 +780,7 @@ Storage: IndexedDB di browser. Data terikat pada alamat (origin) website; peruba
 | Oxlint | Linter (menggantikan ESLint; default template Vite) |
 | Cloudflare Workers (static assets) | HTTPS hosting gratis, auto-deploy dari GitHub. Alamat: https://mafit.althafrizkys.workers.dev |
 
-Belum dipilih (diputuskan saat dibutuhkan, dengan approval):
-
-- Chart library (Phase 4).
+Diputuskan di v1.7: tanpa chart library. Grafik garis dan batang dibuat sendiri dengan SVG dan token tema (`src/components/charts/`).
 
 Diputuskan di v1.3:
 
@@ -909,6 +921,20 @@ Detail lengkap ada di `docs/phase-3-plan.md`.
 - Satuan: lihat 9.4. Menyimpan form berat/tinggi tanpa perubahan tidak mengubah nilai kg/cm tersimpan.
 - Skema database tidak berubah (tetap v3).
 
+
+## 13.11 Phase 4 Decisions (v1.7)
+
+Detail lengkap ada di `docs/phase-4-plan.md`.
+
+- Grafik: SVG buatan sendiri, tanpa dependency. Garis bantu dengan angka bulat, warna dari token tema, nilai titik/batang tampil sebagai teks saat diketuk, legenda berupa teks, animasi fade singkat (dimatikan bila reduced motion). Kurang dari dua titik = pesan "not enough data".
+- PR dan 1RM: lihat 6.8 dan 11.7. Tiap jenis PR dicatat paling banyak sekali per workout; menghapus atau mengedit sesi otomatis memperbarui PR.
+- Perbandingan sesi: lihat 6.7. Latihan yang muncul dua kali dalam satu workout dibandingkan sekali.
+- Exercise detail: mengetuk latihan di library membuka halaman detail; form edit (atau hide/show untuk latihan bawaan) dibuka dari tombol di halaman detail.
+- Volume per minggu: 12 minggu terakhir di Workout history, dengan angka minggu ini dan minggu lalu. Minggu tanpa latihan bervolume 0.
+- Progress: grafik berat dengan filter 7/30/90 hari dan 1 tahun (default 30 hari), titik harian dan garis rata-rata mingguan. Body measurements: log (hari ini atau lampau, satu per tanggal, minimal satu field terisi), edit, hard delete, riwayat, nilai terakhir tiap ukuran, dan grafik per ukuran (default 90 hari). Rentang: body fat 2–70 %, lingkar 10–250 cm.
+- Nutrition: grafik kalori per hari untuk 7 atau 30 hari dengan garis target yang berlaku per tanggal; hari tanpa entri kosong (bukan 0); rata-rata harian dari hari yang tercatat (termasuk hari ini) dan jumlah hari tercatat.
+- Skema v4 menambah tabel `bodyMeasurements` (satu record per tanggal). Format backup ikut v4; backup v3 tetap bisa di-import.
+
 ---
 
 # 14. NON-FUNCTIONAL REQUIREMENTS
@@ -998,13 +1024,14 @@ Detail lengkap ada di `docs/phase-3-plan.md`.
 - Body measurements & body fat.
 - Weight trend.
 - Analytics & charts.
+- Daily nutrition chart (ditunda dari Phase 1, v1.4).
 
 ## Phase 5 — Complete Experience
 
 - Exercise illustrations.
 - Progress photos.
 - Notifications (evaluasi web push).
-- Advanced dashboard (termasuk Progress overview).
+- Advanced dashboard (termasuk Progress overview dan Fitness goal progress 8.6, v1.7).
 - Bahasa Indonesia.
 - UX refinement.
 
@@ -1102,7 +1129,7 @@ Masih terbuka (dijawab sebelum modul terkait dimulai):
 2. Exercise illustration & guide source and licensing (Phase 5). Daftar nama latihan bawaan sudah ada (v1.5).
 3. ~~Backup file format, encryption, and recovery~~ — resolved v1.6 (JSON tanpa enkripsi, import mengganti seluruh data).
 4. ~~Calorie minimum, peringatan, besaran defisit/surplus~~ — resolved v1.4.
-5. Estimated 1RM validation (Phase 4).
+5. ~~Estimated 1RM validation~~ — resolved v1.7 (Epley, 1–12 reps).
 6. ~~Bodyweight exercise volume~~ — resolved v1.5 (beban tambahan × reps).
 7. Exercise types — sebagian v1.5 (beban & bodyweight). Assisted, timed, cardio masih terbuka.
 8. ~~Set types~~ — resolved v1.5 (normal & warm-up; drop set/superset belum).
@@ -1113,12 +1140,12 @@ Masih terbuka (dijawab sebelum modul terkait dimulai):
 13. ~~Batas hari & awal minggu~~ — resolved v1.4 (tengah malam lokal, Senin).
 14. ~~Onboarding flow~~ — resolved v1.2.
 15. ~~Perilaku jika Sex tidak diisi~~ — resolved v1.2 (wajib diisi).
-16. ~~Relasi FitnessGoal & nutrition goal~~ — resolved v1.4 (sama). Target weight masih terbuka.
-17. Perbedaan NutritionTarget vs DailyTargetHistory; BodyFatLog vs BodyMeasurement (technical design).
+16. ~~Relasi FitnessGoal & nutrition goal~~ — resolved v1.4 (sama). Target weight masih terbuka (dibahas bersama 8.6 di Phase 5, v1.7).
+17. Perbedaan NutritionTarget vs DailyTargetHistory masih terbuka. ~~BodyFatLog vs BodyMeasurement~~ — resolved v1.7 (satu tabel).
 18. MealTemplate: fitur ditambahkan atau entitas dihapus.
-19. Definisi PR "Best reps" (Phase 4).
-20. Progressive overload: hanya perbandingan atau juga saran beban (Phase 4).
-21. Isi "Progress overview" dan "Daily nutrition chart" (chart ditunda ke Phase 4, v1.4).
+19. ~~Definisi PR "Best reps"~~ — resolved v1.7 (lihat 6.8).
+20. ~~Progressive overload: hanya perbandingan atau juga saran beban~~ — resolved v1.7 (perbandingan saja).
+21. Isi "Progress overview" masih terbuka (Phase 5). ~~Daily nutrition chart~~ — resolved v1.7 (kalori per hari dengan target).
 22. ~~Fitur "hapus semua data" di Settings~~ — resolved v1.6 (ada, dua kali ketuk).
 23. ~~Presisi penyimpanan & pembulatan konversi kg/lb~~ — resolved v1.6 (simpan kg/cm tanpa pembulatan; lb 1 desimal, ft/in inci utuh).
 24. Minimum iOS/Safari version.
@@ -1182,6 +1209,14 @@ Product statement:
 
 # 22. CHANGELOG
 
+## v1.7 — 2026-11-24
+
+- Phase 4 (Performance & Progress) dibangun: grafik berat dengan rata-rata mingguan, body measurements, personal records dan estimated 1RM, halaman detail latihan, perbandingan sesi dan label PR, volume per minggu, grafik kalori harian.
+- Grafik dibuat sendiri dengan SVG; tidak ada chart library (13.1).
+- Keputusan Phase 4 dicatat (6.7, 6.8, 6.9, 8.4, 8.5, 8.6, 11.7, 12, 13.11). Open questions #5, #19, #20 resolved; #17 dan #21 sebagian.
+- Fitness goal progress (8.6) ditunda ke Phase 5.
+- Skema database v4 (`bodyMeasurements`).
+
 ## v1.6 — 2026-11-24
 
 - Phase 3 (MVP Completion) dibangun: export/import dan delete all data, body weight log, Home dashboard, edit profile, pengaturan satuan kg/lb dan cm/ft-in.
@@ -1238,4 +1273,4 @@ Product statement:
 
 - Draft awal.
 
-**Document Status: APPROVED — v1.6.**
+**Document Status: APPROVED — v1.7.**

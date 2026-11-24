@@ -1,6 +1,6 @@
 # Rencana Phase 4 — Performance & Progress
 
-**Status:** DISETUJUI (2026-11-24) — semua saran Q1–Q6 dan usulan A–K.
+**Status:** DISETUJUI (2026-11-24) — semua saran Q1–Q6 dan usulan A–K. Tercatat di PRD v1.7, bagian 13.11.
 
 ## 0. Cakupan
 
