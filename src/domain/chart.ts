@@ -67,3 +67,25 @@ export function niceTicks(min: number, max: number, count = 4): number[] {
   for (let value = start; value <= end + step / 2; value += step) ticks.push(Number(value.toFixed(10)))
   return ticks
 }
+
+export type WeekTotal = { weekStart: string; total: number }
+
+/**
+ * Totals for the last `weeks` Monday-based weeks up to and including the week of
+ * `today`, oldest first. Weeks without entries total 0 (no training = no volume).
+ */
+export function weeklyTotals(
+  entries: readonly { date: string; value: number }[],
+  weeks: number,
+  today: string,
+): WeekTotal[] {
+  const current = weekStart(today)
+  const starts = Array.from({ length: weeks }, (_, i) => addDays(current, -7 * (weeks - 1 - i)))
+  const totals = new Map(starts.map((start) => [start, 0]))
+  for (const { date, value } of entries) {
+    const key = weekStart(date)
+    const total = totals.get(key)
+    if (total !== undefined) totals.set(key, total + value)
+  }
+  return starts.map((start) => ({ weekStart: start, total: totals.get(start)! }))
+}

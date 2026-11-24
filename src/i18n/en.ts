@@ -412,6 +412,11 @@ export const en = {
   },
   history: {
     title: 'Workout history',
+    weeklyVolume: 'Weekly volume',
+    weeklyVolumeChart: 'Training volume per week, last 12 weeks',
+    thisWeek: 'This week',
+    lastWeek: 'Last week',
+    noVolume: 'No volume in the last 12 weeks. Volume counts completed working sets with a weight.',
     emptyTitle: 'No workouts yet',
     emptyDescription: 'Finished workouts appear here.',
     duration: 'Duration',

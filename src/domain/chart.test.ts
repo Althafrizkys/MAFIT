@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dayNumber, niceTicks, rangeStartDate, weeklyAverages, weekStart } from './chart.ts'
+import { dayNumber, niceTicks, rangeStartDate, weeklyAverages, weeklyTotals, weekStart } from './chart.ts'
 
 describe('rangeStartDate', () => {
   it('includes today in the count', () => {
@@ -55,5 +55,25 @@ describe('niceTicks', () => {
 
   it('returns nothing for missing data', () => {
     expect(niceTicks(Number.NaN, 5)).toEqual([])
+  })
+})
+
+describe('weeklyTotals', () => {
+  it('sums each of the last weeks, including empty ones, oldest first', () => {
+    const result = weeklyTotals(
+      [
+        { date: '2026-11-24', value: 1000 }, // this week (from Mon 23 Nov)
+        { date: '2026-11-23', value: 500 },
+        { date: '2026-11-12', value: 800 }, // week of 9 Nov
+        { date: '2026-10-01', value: 9999 }, // before the period: ignored
+      ],
+      3,
+      '2026-11-24',
+    )
+    expect(result).toEqual([
+      { weekStart: '2026-11-09', total: 800 },
+      { weekStart: '2026-11-16', total: 0 },
+      { weekStart: '2026-11-23', total: 1500 },
+    ])
   })
 })
