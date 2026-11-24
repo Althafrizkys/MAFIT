@@ -89,3 +89,10 @@ export function weeklyTotals(
   }
   return starts.map((start) => ({ weekStart: start, total: totals.get(start)! }))
 }
+
+/** Every date from `start` to `end`, both included, oldest first. */
+export function datesBetween(start: string, end: string): string[] {
+  const dates: string[] = []
+  for (let date = start; date <= end; date = addDays(date, 1)) dates.push(date)
+  return dates
+}

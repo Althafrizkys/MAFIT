@@ -14,6 +14,7 @@ import type { MessageKey } from '../../i18n/index.ts'
 import { todayString } from '../../lib/date.ts'
 import { addDays, parseLocalDate, resolveDateParam } from '../../lib/dateNav.ts'
 import { formatAmount, formatKcal } from '../../lib/number.ts'
+import { CaloriesChart } from './CaloriesChart.tsx'
 import { NutritionSummary } from './NutritionSummary.tsx'
 
 const LINKS: { to: string; title: MessageKey; description: MessageKey }[] = [
@@ -104,6 +105,8 @@ export function NutritionPage() {
           date={date}
         />
       ))}
+
+      <CaloriesChart />
 
       <Card className="p-0!">
         <ul className="divide-y divide-border">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dayNumber, niceTicks, rangeStartDate, weeklyAverages, weeklyTotals, weekStart } from './chart.ts'
+import { datesBetween, dayNumber, niceTicks, rangeStartDate, weeklyAverages, weeklyTotals, weekStart } from './chart.ts'
 
 describe('rangeStartDate', () => {
   it('includes today in the count', () => {
@@ -75,5 +75,12 @@ describe('weeklyTotals', () => {
       { weekStart: '2026-11-16', total: 0 },
       { weekStart: '2026-11-23', total: 1500 },
     ])
+  })
+})
+
+describe('datesBetween', () => {
+  it('lists every date, across a month end', () => {
+    expect(datesBetween('2026-10-30', '2026-11-02')).toEqual(['2026-10-30', '2026-10-31', '2026-11-01', '2026-11-02'])
+    expect(datesBetween('2026-11-02', '2026-11-01')).toEqual([])
   })
 })
