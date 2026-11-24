@@ -7,6 +7,7 @@ import { Page } from '../../../components/layout/Page.tsx'
 import { Card } from '../../../components/ui/Card.tsx'
 import { EmptyState } from '../../../components/ui/EmptyState.tsx'
 import { Segmented } from '../../../components/ui/Segmented.tsx'
+import { guideFor } from '../../../data/exerciseGuides.ts'
 import { db } from '../../../db/db.ts'
 import { listFinishedSessionsWithExercise } from '../../../db/sessions.ts'
 import type { Exercise } from '../../../db/types.ts'
@@ -22,6 +23,7 @@ import type { WeightUnit } from '../../../lib/units.ts'
 import { useUnits } from '../../../lib/unitsContext.ts'
 import { formatSet } from '../format.ts'
 import { exerciseSubtitle } from './exerciseForm.ts'
+import { ExerciseGuideSection } from './ExerciseGuideSection.tsx'
 
 const LIBRARY = '/training/exercises'
 const RANGE_OPTIONS = () => CHART_RANGES.map((value) => ({ value, label: t(`chart.range${value}`) }))
@@ -49,6 +51,7 @@ function ExerciseDetail({ exercise, history }: { exercise: Exercise; history: Ex
   const unit = useUnits().weight
   const isBodyweight = exercise.type === 'bodyweight'
   const { current, events } = personalRecords(history, exercise.type)
+  const guide = guideFor(exercise.builtInKey)
 
   return (
     <Page title={exercise.name} backTo={LIBRARY}>
@@ -60,6 +63,8 @@ function ExerciseDetail({ exercise, history }: { exercise: Exercise; history: Ex
           {exercise.builtInKey === null ? t('exerciseDetail.edit') : t('exerciseDetail.manage')}
         </Link>
       </div>
+
+      {guide && <ExerciseGuideSection guide={guide} />}
 
       {history.length === 0 ? (
         <EmptyState title={t('exerciseDetail.emptyTitle')} description={t('exerciseDetail.emptyDescription')} />

@@ -296,6 +296,16 @@ export const id: Messages = {
       oneRepMax: 'Est. 1RM terbaik',
     },
   },
+  guide: {
+    title: 'Cara melakukan',
+    variantNote: 'Ilustrasi dan langkahnya menunjukkan varian:',
+    position1: 'Posisi 1',
+    position2: 'Posisi 2',
+    tips: 'Tips',
+    secondaryMuscles: 'Otot sekunder',
+    attribution: 'Ilustrasi dan teks diadaptasi dari Everkinetic, CC BY-SA 4.0.',
+    creditsLink: 'Atribusi',
+  },
   muscle: {
     chest: 'Dada',
     back: 'Punggung',
@@ -597,6 +607,20 @@ export const id: Messages = {
     error: {
       same: 'Pilih target yang berbeda dari berat terbarumu.',
     },
+  },
+  credits: {
+    sectionLabel: 'Tentang',
+    title: 'Atribusi',
+    linkDescription: 'Ilustrasi dan panduan latihan',
+    guidesHeading: 'Ilustrasi dan panduan latihan',
+    guidesText: 'Ilustrasi latihan serta langkah, tips, dan otot sekunder di "Cara melakukan" diadaptasi dari proyek data terbuka Everkinetic.',
+    creator: 'Pembuat',
+    source: 'Sumber',
+    license: 'Lisensi',
+    changes: 'Perubahan',
+    changesText: 'Ilustrasi: latar dihapus dan warna garis disesuaikan dengan tema app. Teks: disunting (salah ketik, langkah yang kurang jelas atau keliru, inci diubah ke cm, catatan dipindah ke tips) dan diterjemahkan ke Bahasa Indonesia.',
+    shareAlike: 'Ilustrasi dan teks hasil adaptasi dibagikan dengan lisensi yang sama (CC BY-SA 4.0).',
+    disclaimer: 'Materi ini disediakan apa adanya, tanpa jaminan. MAFIT tidak berafiliasi dengan atau didukung oleh Everkinetic.',
   },
   profile: {
     title: 'Profil',

@@ -14,6 +14,7 @@ import { FoodFormPage } from '../features/nutrition/FoodFormPage.tsx'
 import { FoodsPage } from '../features/nutrition/FoodsPage.tsx'
 import { NutritionPage } from '../features/nutrition/NutritionPage.tsx'
 import { OnboardingPage } from '../features/onboarding/OnboardingPage.tsx'
+import { CreditsPage } from '../features/profile/CreditsPage.tsx'
 import { EditProfilePage } from '../features/profile/EditProfilePage.tsx'
 import { ProfilePage } from '../features/profile/ProfilePage.tsx'
 import {
@@ -98,6 +99,7 @@ function App() {
             <Route path="progress/measurements/:measurementId" element={<EditMeasurementPage />} />
             <Route path="profile" element={<ProfilePage />} />
             <Route path="profile/edit" element={<EditProfilePage />} />
+            <Route path="profile/credits" element={<CreditsPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>

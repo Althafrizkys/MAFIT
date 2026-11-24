@@ -11,6 +11,11 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
+      workbox: {
+        // App files (the plugin's default) plus the exercise illustrations, so guides
+        // work offline (docs/phase-5-plan.md, I8; about 1 MB).
+        globPatterns: ['**/*.{js,wasm,css,html}', 'guides/*.svg'],
+      },
       manifest: {
         name: 'MAFIT',
         short_name: 'MAFIT',

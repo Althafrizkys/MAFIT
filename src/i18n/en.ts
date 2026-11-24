@@ -294,6 +294,16 @@ export const en = {
       oneRepMax: 'Best est. 1RM',
     },
   },
+  guide: {
+    title: 'How to',
+    variantNote: 'The illustration and steps show a variant:',
+    position1: 'Position 1',
+    position2: 'Position 2',
+    tips: 'Tips',
+    secondaryMuscles: 'Secondary muscles',
+    attribution: 'Illustrations and text adapted from Everkinetic, CC BY-SA 4.0.',
+    creditsLink: 'Credits',
+  },
   muscle: {
     chest: 'Chest',
     back: 'Back',
@@ -595,6 +605,20 @@ export const en = {
     error: {
       same: 'Choose a target different from your latest weight.',
     },
+  },
+  credits: {
+    sectionLabel: 'About',
+    title: 'Credits',
+    linkDescription: 'Exercise illustrations and guides',
+    guidesHeading: 'Exercise illustrations and guides',
+    guidesText: 'The exercise illustrations and the steps, tips and secondary muscles in "How to" are adapted from the Everkinetic open data project.',
+    creator: 'Creator',
+    source: 'Source',
+    license: 'License',
+    changes: 'Changes made',
+    changesText: 'Illustrations: background removed and lines recoloured to match the app theme. Text: edited (typos, unclear or incorrect steps, inches converted to cm, notes moved to tips) and translated into Indonesian.',
+    shareAlike: 'The adapted illustrations and text are shared under the same license (CC BY-SA 4.0).',
+    disclaimer: 'The material is provided as is, without warranty. MAFIT is not affiliated with or endorsed by Everkinetic.',
   },
   profile: {
     title: 'Profile',

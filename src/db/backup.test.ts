@@ -110,7 +110,8 @@ describe('export and import', () => {
     const text = JSON.stringify(await createBackup())
 
     // Change things after the export: these changes must disappear on import.
-    await db.bodyWeightLogs.add({ id: 'later', date: '2026-11-25', weightKg: 71, createdAt: 1, updatedAt: 1 })
+    // A fixed past date: onboarding already logged a weight for today (unique date index).
+    await db.bodyWeightLogs.add({ id: 'later', date: '2020-01-01', weightKg: 71, createdAt: 1, updatedAt: 1 })
     await db.workoutSessions.clear()
 
     const parsed = parseBackup(text)

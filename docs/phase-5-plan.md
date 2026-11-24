@@ -103,3 +103,19 @@ Tidak ada. Kompresi foto memakai canvas bawaan browser, dan kamera/galeri memaka
 | S5 | Progress = (awal − sekarang) / (awal − target). Angka ditampilkan apa adanya (boleh negatif atau di atas 100 %); bar dibatasi 0–100 %. ≥ 100 % diberi teks "target tercapai". Berat sekarang = log terbaru. |
 | S6 | Kartu Goal di Progress, di bawah kartu berat terbaru: berat awal (dengan tanggal mulai), berat sekarang, target, perubahan, progress (angka + bar), tombol Atur/Ubah target. Tanpa target: ajakan dan tombol Atur target. |
 | S7 | Kartu Progress overview di Home, paling bawah, membuka Progress. Minggu Senin–Minggu; "minggu ini" = Senin s.d. hari ini. Isi: jumlah workout, volume, rata-rata kalori per hari vs rata-rata target di hari yang tercatat, rata-rata berat dan selisihnya, lalu goal progress (atau ajakan). Data kosong tampil "—", kecuali workout dan volume (0). |
+
+## 8. Keputusan langkah 5 — ilustrasi latihan (opsi A, Everkinetic)
+
+**Status:** DISETUJUI (2026-11-25). Laporan dan pemetaan: `docs/phase-5-illustration-spike.md`. Tanpa perubahan skema, tanpa dependency baru.
+
+| # | Keputusan |
+|---|---|
+| I1 | Panduan disimpan sebagai file statis di app: `public/guides/*.svg` dan `src/data/exerciseGuides.ts` (kunci `builtInKey`). Tidak masuk database maupun backup. Latihan buatan sendiri tidak punya panduan. |
+| I2 | Cakupan: 43 latihan cocok dan 9 varian (dengan catatan "ilustrasi menunjukkan varian"). 16 latihan tanpa panduan. |
+| I3 | Lapisan latar putih SVG dihapus dengan skrip Node tanpa dependency; garis diwarnai warna teks tema lewat CSS mask. Disebut sebagai perubahan di Atribusi. |
+| I4 | Langkah dan tips dari Everkinetic, salah ketik diperbaiki. Bahasa Indonesia: draf terjemahan, ditinjau pemilik app. |
+| I5 | Otot sekunder ditampilkan untuk latihan yang punya panduan (PRD 7.1), dipetakan ke kelompok otot yang sudah ada. |
+| I6 | Halaman detail latihan mendapat bagian "Cara melakukan": gambar awal dan akhir, langkah bernomor, tips, otot sekunder, baris atribusi. |
+| I7 | Halaman Profile › Atribusi (`/profile/credits`): Everkinetic / Greg Priday, lisensi CC BY-SA 4.0, sumber, dan daftar perubahan. |
+| I8 | SVG ikut di-cache offline (precache), sekitar +1,5 MB. |
+| I9 | 104 SVG diunduh dari `everkinetic/data` (`dist/svg/`); hanya hasil olahan yang masuk ke project. |

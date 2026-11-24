@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router'
 import { Page } from '../../components/layout/Page.tsx'
 import { Card } from '../../components/ui/Card.tsx'
+import { LinkList } from '../../components/ui/LinkList.tsx'
 import { ThemeSwitcher } from '../../components/ui/ThemeSwitcher.tsx'
 import { db } from '../../db/db.ts'
 import { calculateAgeYears, calculateBmi } from '../../domain/body.ts'
@@ -89,6 +90,10 @@ export function ProfilePage() {
         <ThemeSwitcher />
       </section>
       <DataSection />
+      <section>
+        <h2 className="mb-2 text-sm font-semibold text-secondary">{t('credits.sectionLabel')}</h2>
+        <LinkList items={[{ to: '/profile/credits', title: t('credits.title'), description: t('credits.linkDescription') }]} />
+      </section>
     </Page>
   )
 }
