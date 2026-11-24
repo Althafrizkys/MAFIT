@@ -27,6 +27,7 @@ import {
   PhotoListPage,
   PhotoViewPage,
 } from '../features/progress/photos/PhotoPages.tsx'
+import { GoalFormPage } from '../features/progress/GoalFormPage.tsx'
 import { ProgressPage } from '../features/progress/ProgressPage.tsx'
 import { EditWeightPage, LogWeightPage } from '../features/progress/WeightFormPages.tsx'
 import { TargetsPage } from '../features/nutrition/TargetsPage.tsx'
@@ -86,6 +87,7 @@ function App() {
             <Route path="training/history/:sessionId" element={<SessionDetailPage />} />
             <Route path="progress" element={<ProgressPage />} />
             <Route path="progress/log" element={<LogWeightPage />} />
+            <Route path="progress/goal" element={<GoalFormPage />} />
             <Route path="progress/weights/:logId" element={<EditWeightPage />} />
             <Route path="progress/measurements" element={<MeasurementHistoryPage />} />
             <Route path="progress/photos" element={<PhotoListPage />} />

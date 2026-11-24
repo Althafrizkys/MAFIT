@@ -9,15 +9,19 @@ import { ensureInitialTarget, getTargetForDate } from '../../db/nutritionTargets
 import { getActiveRoutine } from '../../db/routines.ts'
 import { getActiveSession, getLastFinishedSession } from '../../db/sessions.ts'
 import type { BodyWeightLog, Routine, WorkoutSession } from '../../db/types.ts'
+import { getWeightGoalForDate } from '../../db/weightGoals.ts'
 import { sumTotals } from '../../domain/dailyTotals.ts'
+import { overviewWeeks, progressOverview } from '../../domain/overview.ts'
 import { plannedDay, rotationSlots, weekSlots } from '../../domain/schedule.ts'
 import { workoutTotals } from '../../domain/workout.ts'
 import { t } from '../../i18n/index.ts'
 import { todayString } from '../../lib/date.ts'
+import { parseLocalDate } from '../../lib/dateNav.ts'
 import { formatClockTime, formatDuration, formatLongDate } from '../../lib/time.ts'
 import { formatVolume, formatWeightValue } from '../../lib/units.ts'
 import { useUnits } from '../../lib/unitsContext.ts'
 import { NutritionSummary } from '../nutrition/NutritionSummary.tsx'
+import { ProgressOverviewContent } from './ProgressOverview.tsx'
 import { WEEKDAY_KEYS } from '../training/routines/weekdays.ts'
 
 // Home dashboard (PRD 4.2; docs/phase-3-plan.md, decisions F–K). It only shows and
@@ -31,14 +35,24 @@ export function HomePage() {
   }, [today])
 
   const data = useLiveQuery(async () => {
-    const [session, routine, entries, target, lastWorkout, latestWeight] = await Promise.all([
+    // Progress overview reads the last two weeks only (docs/phase-5-plan.md, S7).
+    const from = overviewWeeks(today).lastWeek.start
+    const [session, routine, entries, target, lastWorkout, latestWeight, recent, goal] = await Promise.all([
       getActiveSession(),
       getActiveRoutine(),
       listEntriesForDate(today),
       getTargetForDate(today),
       getLastFinishedSession(),
       db.bodyWeightLogs.orderBy('date').last(),
+      Promise.all([
+        db.workoutSessions.where('startedAt').aboveOrEqual(parseLocalDate(from).getTime()).toArray(),
+        db.foodEntries.where('date').between(from, today, true, true).toArray(),
+        db.nutritionTargets.toArray(),
+        db.bodyWeightLogs.where('date').between(from, today, true, true).toArray(),
+      ]),
+      getWeightGoalForDate(today),
     ])
+    const [sessions, recentEntries, targets, weights] = recent
     return {
       session: session ?? null,
       routine: routine ?? null,
@@ -46,6 +60,11 @@ export function HomePage() {
       target,
       lastWorkout: lastWorkout ?? null,
       latestWeight: latestWeight ?? null,
+      overview: progressOverview(
+        { sessions: sessions.filter((s) => s.status === 'finished'), entries: recentEntries, targets, weights },
+        today,
+      ),
+      goal: goal ?? null,
     }
   }, [today])
 
@@ -61,6 +80,9 @@ export function HomePage() {
       <ScheduleCard routine={data.routine} today={today} />
       <LastWorkoutCard session={data.lastWorkout} />
       <WeightCard log={data.latestWeight} />
+      <CardLink to="/progress" label={t('home.overview')}>
+        <ProgressOverviewContent overview={data.overview} goal={data.goal} latest={data.latestWeight} />
+      </CardLink>
     </Page>
   )
 }

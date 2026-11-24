@@ -6,10 +6,13 @@ import { EmptyState } from '../../components/ui/EmptyState.tsx'
 import { listMeasurements } from '../../db/bodyMeasurements.ts'
 import { listWeightLogs } from '../../db/bodyWeight.ts'
 import { listPhotos } from '../../db/photos.ts'
+import { getWeightGoalForDate } from '../../db/weightGoals.ts'
 import { t } from '../../i18n/index.ts'
+import { todayString } from '../../lib/date.ts'
 import { formatLongDate } from '../../lib/time.ts'
 import { formatWeight, formatWeightValue } from '../../lib/units.ts'
 import { useUnits } from '../../lib/unitsContext.ts'
+import { GoalSection } from './GoalSection.tsx'
 import { MeasurementsSection } from './MeasurementsSection.tsx'
 import { PhotosSection } from './photos/PhotosSection.tsx'
 import { WeightTrend } from './WeightTrend.tsx'
@@ -23,7 +26,10 @@ export function ProgressPage() {
   const logs = useLiveQuery(listWeightLogs)
   const measurements = useLiveQuery(listMeasurements)
   const photos = useLiveQuery(listPhotos)
-  if (logs === undefined || measurements === undefined || photos === undefined) return null
+  const today = todayString()
+  // null = no goal set yet (undefined is still loading).
+  const goal = useLiveQuery(async () => (await getWeightGoalForDate(today)) ?? null, [today])
+  if (logs === undefined || measurements === undefined || photos === undefined || goal === undefined) return null
   const latest = logs[0]
 
   return (
@@ -50,6 +56,7 @@ export function ProgressPage() {
         </>
       )}
 
+      {latest && <GoalSection goal={goal} latest={latest} />}
       {logs.length > 0 && <WeightTrend logs={logs} />}
       <MeasurementsSection records={measurements} />
       <PhotosSection photos={photos} />

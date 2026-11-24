@@ -89,3 +89,17 @@ Tidak ada. Kompresi foto memakai canvas bawaan browser, dan kamera/galeri memaka
 - **File backup besar:** file JSON dengan banyak foto bisa berukuran puluhan MB, sehingga export dan import lebih lambat dan memori iPhone lebih terbebani. Perlu diuji dengan sekitar 50 foto.
 - **Format foto iPhone (HEIC):** saat foto dipilih lewat input file, Safari biasanya mengubahnya ke JPEG, tapi ini perlu dicek di iPhone pada langkah 2.
 - **Kualitas terjemahan:** istilah fitness Indonesia tidak seragam, jadi tinjauanmu penting (Q5).
+
+## 7. Keputusan langkah 3 — target berat dan Progress overview
+
+**Status:** DISETUJUI (2026-11-24). Tanpa perubahan skema (tabel `weightGoals` sudah ada di v5) dan tanpa dependency baru.
+
+| # | Keputusan |
+|---|---|
+| S1 | Target berat diisi di halaman sendiri `/progress/goal`, dibuka dari kartu Goal di Progress dan dari kartu Progress overview di Home (menggantikan "Targets atau Profile" di Q6). |
+| S2 | Satu isian target berat dalam satuan pilihan (kg/lb), rentang 20–400 kg, dan harus berbeda dari berat terbaru. Berat awal otomatis = berat terbaru, ditampilkan sebagai info. |
+| S3 | Menyimpan lagi di hari yang sama mengganti target hari itu (berat awal dihitung ulang). Target hari lain tetap tersimpan sebagai histori. |
+| S4 | Tidak ada hapus target; cukup ganti target. Histori tidak pernah dihapus (8.6). |
+| S5 | Progress = (awal − sekarang) / (awal − target). Angka ditampilkan apa adanya (boleh negatif atau di atas 100 %); bar dibatasi 0–100 %. ≥ 100 % diberi teks "target tercapai". Berat sekarang = log terbaru. |
+| S6 | Kartu Goal di Progress, di bawah kartu berat terbaru: berat awal (dengan tanggal mulai), berat sekarang, target, perubahan, progress (angka + bar), tombol Atur/Ubah target. Tanpa target: ajakan dan tombol Atur target. |
+| S7 | Kartu Progress overview di Home, paling bawah, membuka Progress. Minggu Senin–Minggu; "minggu ini" = Senin s.d. hari ini. Isi: jumlah workout, volume, rata-rata kalori per hari vs rata-rata target di hari yang tercatat, rata-rata berat dan selisihnya, lalu goal progress (atau ajakan). Data kosong tampil "—", kecuali workout dan volume (0). |
