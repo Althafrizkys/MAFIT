@@ -183,3 +183,20 @@ export type WorkoutSession = {
   createdAt: number
   updatedAt: number
 }
+
+// ---- Schema v4: Progress (docs/phase-4-plan.md, section 3) ----
+
+/** Body fat and circumferences for one date. Empty fields are null ("not filled in", never 0). */
+export type BodyMeasurement = {
+  id: string
+  /** Local calendar date 'YYYY-MM-DD'. One record per date (unique index). */
+  date: string
+  bodyFatPercent: number | null
+  /** Circumferences, always cm, never rounded. */
+  waistCm: number | null
+  chestCm: number | null
+  armCm: number | null
+  thighCm: number | null
+  createdAt: number
+  updatedAt: number
+}

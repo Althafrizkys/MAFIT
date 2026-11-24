@@ -68,3 +68,25 @@ export function formatHeight(cm: number, unit: HeightUnit): string {
   const { feet, inches } = toFeetInches(cm)
   return `${feet} ft ${inches} in`
 }
+
+/** Body circumferences follow the height unit: cm, or inches with ft/in (decision I, Phase 4). */
+export type LengthUnit = 'cm' | 'in'
+
+export function lengthUnitFor(height: HeightUnit): LengthUnit {
+  return height === 'cm' ? 'cm' : 'in'
+}
+
+/** A stored cm value in the chosen unit; inches rounded to 1 decimal. */
+export function displayLength(cm: number, unit: LengthUnit): number {
+  return unit === 'cm' ? cm : oneDecimal(cmToInches(cm))
+}
+
+/** "82.5 cm" / "32.5 in". */
+export function formatLength(cm: number, unit: LengthUnit): string {
+  return `${oneDecimal(displayLength(cm, unit))} ${unit}`
+}
+
+/** A number typed in the chosen unit, back to cm (not rounded). */
+export function toCm(value: number, unit: LengthUnit): number {
+  return unit === 'cm' ? value : inchesToCm(value)
+}

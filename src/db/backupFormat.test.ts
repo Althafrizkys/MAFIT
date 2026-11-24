@@ -259,6 +259,34 @@ describe('parseBackup', () => {
   })
 })
 
+describe('schema v4 (body measurements)', () => {
+  it('reads measurements and gives older backups an empty table', () => {
+    const v3 = parseBackup(JSON.stringify(validBackup()))
+    expect(v3.ok && v3.backup.data.bodyMeasurements).toEqual([])
+
+    const measurement = {
+      id: 'm1',
+      date: '2026-11-20',
+      bodyFatPercent: 18.5,
+      waistCm: 82,
+      chestCm: null,
+      armCm: null,
+      thighCm: null,
+      createdAt: T,
+      updatedAt: T,
+    }
+    const v4 = { ...validBackup(), schemaVersion: 4, data: { ...validBackup().data, bodyMeasurements: [measurement] } }
+    const result = parseBackup(JSON.stringify(v4))
+    expect(result.ok && result.backup.data.bodyMeasurements).toEqual([measurement])
+
+    const broken = { ...v4, data: { ...v4.data, bodyMeasurements: [{ ...measurement, waistCm: '82' }] } }
+    expect(parseBackup(JSON.stringify(broken))).toEqual({
+      ok: false,
+      problem: { kind: 'invalid', detail: 'bodyMeasurements[0].waistCm' },
+    })
+  })
+})
+
 describe('summarizeBackup', () => {
   it('counts finished workouts, food entries and weight logs', () => {
     const result = parseBackup(JSON.stringify(validBackup()))

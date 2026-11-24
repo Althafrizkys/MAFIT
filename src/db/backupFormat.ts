@@ -6,6 +6,7 @@ import { ACTIVITY_FACTORS } from '../domain/nutrition.ts'
 import { GOAL_CALORIE_ADJUSTMENT } from '../domain/targets.ts'
 import { isValidDateString, toLocalDateString } from '../lib/date.ts'
 import type {
+  BodyMeasurement,
   BodyWeightLog,
   Exercise,
   Food,
@@ -22,7 +23,7 @@ export const BACKUP_APP = 'mafit'
 /** Layout of the file itself. Bump when the file structure changes. */
 export const FORMAT_VERSION = 1
 /** Must equal the highest db.version() in db.ts (checked by a test). */
-export const SCHEMA_VERSION = 3
+export const SCHEMA_VERSION = 4
 
 /** Every database table and the schema version that added it. */
 export const TABLE_SINCE_VERSION = {
@@ -36,6 +37,7 @@ export const TABLE_SINCE_VERSION = {
   exercises: 3,
   routines: 3,
   workoutSessions: 3,
+  bodyMeasurements: 4,
 } as const
 
 export type TableName = keyof typeof TABLE_SINCE_VERSION
@@ -52,6 +54,7 @@ export type BackupData = {
   exercises: Exercise[]
   routines: Routine[]
   workoutSessions: WorkoutSession[]
+  bodyMeasurements: BodyMeasurement[]
 }
 
 export type Backup = {
@@ -226,6 +229,16 @@ const RECORD_SPECS: Record<TableName, Record<string, Spec>> = {
     }),
     ...timestamps,
   },
+  bodyMeasurements: {
+    id: 'string',
+    date: 'date',
+    bodyFatPercent: nullable('number'),
+    waistCm: nullable('number'),
+    chestCm: nullable('number'),
+    armCm: nullable('number'),
+    thighCm: nullable('number'),
+    ...timestamps,
+  },
 }
 
 /** Primary key of each table: `settings` uses `key`, all others `id`. */
@@ -236,6 +249,7 @@ const UNIQUE_FIELDS: Partial<Record<TableName, string[]>> = {
   bodyWeightLogs: ['date'],
   nutritionTargets: ['effectiveDate'],
   exercises: ['builtInKey'],
+  bodyMeasurements: ['date'],
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {

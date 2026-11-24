@@ -11,6 +11,7 @@ import { addEntry } from './foodEntries.ts'
 import { createFood, deleteFood } from './foods.ts'
 import { createCategory } from './mealCategories.ts'
 import { saveTarget } from './nutritionTargets.ts'
+import { logMeasurement } from './bodyMeasurements.ts'
 import { saveOnboarding } from './onboarding.ts'
 import { createRoutine, updateRoutine } from './routines.ts'
 import { finishSession, startSession, toSessionExercise, updateSession } from './sessions.ts'
@@ -32,6 +33,7 @@ async function fillDatabase() {
     weightKg: 72.4,
   })
   await saveTarget({ goal: 'cutting', calorieTarget: 2100, proteinGrams: 145, fatGrams: 58 }, '2026-11-20')
+  await logMeasurement('2026-11-20', { bodyFatPercent: 18.5, waistCm: 82, chestCm: null, armCm: 35.5, thighCm: null })
 
   const foodId = await createFood({
     name: 'Telur rebus',

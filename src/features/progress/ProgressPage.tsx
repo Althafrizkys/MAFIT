@@ -3,11 +3,13 @@ import { Link } from 'react-router'
 import { Page } from '../../components/layout/Page.tsx'
 import { Card } from '../../components/ui/Card.tsx'
 import { EmptyState } from '../../components/ui/EmptyState.tsx'
+import { listMeasurements } from '../../db/bodyMeasurements.ts'
 import { listWeightLogs } from '../../db/bodyWeight.ts'
 import { t } from '../../i18n/index.ts'
 import { formatLongDate } from '../../lib/time.ts'
 import { formatWeight, formatWeightValue } from '../../lib/units.ts'
 import { useUnits } from '../../lib/unitsContext.ts'
+import { MeasurementsSection } from './MeasurementsSection.tsx'
 import { WeightTrend } from './WeightTrend.tsx'
 
 const primaryLinkClass =
@@ -17,7 +19,8 @@ const primaryLinkClass =
 export function ProgressPage() {
   const unit = useUnits().weight
   const logs = useLiveQuery(listWeightLogs)
-  if (logs === undefined) return null
+  const measurements = useLiveQuery(listMeasurements)
+  if (logs === undefined || measurements === undefined) return null
   const latest = logs[0]
 
   return (
@@ -45,6 +48,7 @@ export function ProgressPage() {
       )}
 
       {logs.length > 0 && <WeightTrend logs={logs} />}
+      <MeasurementsSection records={measurements} />
 
       {logs.length > 0 && (
         <section>

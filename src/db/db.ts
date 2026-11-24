@@ -2,6 +2,7 @@ import Dexie from 'dexie'
 import type { EntityTable } from 'dexie'
 import { BUILT_IN_EXERCISES } from './builtInExercises.ts'
 import type {
+  BodyMeasurement,
   BodyWeightLog,
   Exercise,
   Food,
@@ -25,6 +26,7 @@ export type MafitDb = Dexie & {
   exercises: EntityTable<Exercise, 'id'>
   routines: EntityTable<Routine, 'id'>
   workoutSessions: EntityTable<WorkoutSession, 'id'>
+  bodyMeasurements: EntityTable<BodyMeasurement, 'id'>
 }
 
 // The database name must never change: data lives under it on the user's device.
@@ -51,6 +53,11 @@ db.version(3).stores({
   exercises: 'id, name, &builtInKey',
   routines: 'id',
   workoutSessions: 'id, startedAt, status, *exerciseIds',
+})
+
+// Version 4: body measurements (Phase 4). Only adds a table, so no upgrade function is needed.
+db.version(4).stores({
+  bodyMeasurements: 'id, &date',
 })
 
 // Default meal categories, created once on a fresh or upgraded database.

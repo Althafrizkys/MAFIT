@@ -14,6 +14,11 @@ import { NutritionPage } from '../features/nutrition/NutritionPage.tsx'
 import { OnboardingPage } from '../features/onboarding/OnboardingPage.tsx'
 import { EditProfilePage } from '../features/profile/EditProfilePage.tsx'
 import { ProfilePage } from '../features/profile/ProfilePage.tsx'
+import {
+  EditMeasurementPage,
+  LogMeasurementPage,
+  MeasurementHistoryPage,
+} from '../features/progress/MeasurementPages.tsx'
 import { ProgressPage } from '../features/progress/ProgressPage.tsx'
 import { EditWeightPage, LogWeightPage } from '../features/progress/WeightFormPages.tsx'
 import { TargetsPage } from '../features/nutrition/TargetsPage.tsx'
@@ -64,6 +69,9 @@ function App() {
             <Route path="progress" element={<ProgressPage />} />
             <Route path="progress/log" element={<LogWeightPage />} />
             <Route path="progress/weights/:logId" element={<EditWeightPage />} />
+            <Route path="progress/measurements" element={<MeasurementHistoryPage />} />
+            <Route path="progress/measurements/log" element={<LogMeasurementPage />} />
+            <Route path="progress/measurements/:measurementId" element={<EditMeasurementPage />} />
             <Route path="profile" element={<ProfilePage />} />
             <Route path="profile/edit" element={<EditProfilePage />} />
             <Route path="*" element={<Navigate to="/" replace />} />

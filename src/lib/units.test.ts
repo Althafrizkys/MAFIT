@@ -11,6 +11,10 @@ import {
   lbToKg,
   toFeetInches,
   toKg,
+  displayLength,
+  formatLength,
+  lengthUnitFor,
+  toCm,
 } from './units.ts'
 
 describe('weight units', () => {
@@ -60,5 +64,16 @@ describe('unit preferences', () => {
     expect(formatHeight(175, 'ftin')).toBe('5 ft 9 in')
     // 182.5 cm = 71.85 in -> 72 in: 6 ft 0 in, never 5 ft 12 in.
     expect(toFeetInches(182.5)).toEqual({ feet: 6, inches: 0 })
+  })
+})
+
+describe('body circumferences', () => {
+  it('follow the height unit and convert both ways', () => {
+    expect(lengthUnitFor('cm')).toBe('cm')
+    expect(lengthUnitFor('ftin')).toBe('in')
+    expect(formatLength(82.5, 'cm')).toBe('82.5 cm')
+    expect(formatLength(82.5, 'in')).toBe('32.5 in')
+    expect(toCm(32.5, 'in')).toBeCloseTo(82.55, 2)
+    expect(displayLength(82.55, 'in')).toBe(32.5)
   })
 })

@@ -51,9 +51,10 @@ describe('applyTarget', () => {
 })
 
 describe('schema', () => {
-  it('keeps v1 and v2 tables and adds the workout tables (v3)', () => {
+  it('keeps all earlier tables and adds body measurements (v4)', () => {
     const names = db.tables.map((t) => t.name).sort()
     expect(names).toEqual([
+      'bodyMeasurements',
       'bodyWeightLogs',
       'exercises',
       'foodEntries',

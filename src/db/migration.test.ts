@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest'
 import { BUILT_IN_EXERCISES } from './builtInExercises.ts'
 import { db } from './db.ts'
 
-// The phone already holds a version 2 database (Phase 1). Opening it with the current
-// app (version 3) must keep every record and add the workout tables.
+// Phones may still hold an older database. Opening it with the current app must keep
+// every record and add the newer tables.
 describe('upgrade from schema v2 to v3', () => {
   it('keeps existing data and adds the workout tables', async () => {
     await db.delete()
@@ -29,7 +29,7 @@ describe('upgrade from schema v2 to v3', () => {
     old.close()
 
     await db.open()
-    expect(db.verno).toBe(3)
+    expect(db.verno).toBe(4)
     expect((await db.profile.get('me'))?.name).toBe('Mars')
     expect(await db.bodyWeightLogs.count()).toBe(1)
     expect(await db.foods.count()).toBe(1)
@@ -40,5 +40,38 @@ describe('upgrade from schema v2 to v3', () => {
     expect(await db.exercises.count()).toBe(BUILT_IN_EXERCISES.length)
     expect(await db.routines.count()).toBe(0)
     expect(await db.workoutSessions.count()).toBe(0)
+  })
+})
+
+describe('upgrade from schema v3 to v4', () => {
+  it('keeps workout data and adds the body measurements table', async () => {
+    await db.delete()
+    db.close()
+
+    const old = new Dexie('mafit')
+    old.version(1).stores({ profile: 'id', bodyWeightLogs: 'id, &date', settings: 'key' })
+    old.version(2).stores({
+      foods: 'id, name',
+      mealCategories: 'id, order',
+      foodEntries: 'id, date, foodId, categoryId',
+      nutritionTargets: 'id, &effectiveDate',
+    })
+    old.version(3).stores({
+      exercises: 'id, name, &builtInKey',
+      routines: 'id',
+      workoutSessions: 'id, startedAt, status, *exerciseIds',
+    })
+    await old.open()
+    await old.table('profile').put({ id: 'me', name: 'Mars' })
+    await old.table('routines').put({ id: 'r1', name: 'PPL' })
+    await old.table('workoutSessions').put({ id: 's1', startedAt: 1, status: 'finished', exerciseIds: [] })
+    old.close()
+
+    await db.open()
+    expect(db.verno).toBe(4)
+    expect((await db.profile.get('me'))?.name).toBe('Mars')
+    expect(await db.routines.count()).toBe(1)
+    expect(await db.workoutSessions.count()).toBe(1)
+    expect(await db.bodyMeasurements.count()).toBe(0)
   })
 })
