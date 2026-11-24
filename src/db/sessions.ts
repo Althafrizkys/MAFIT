@@ -212,3 +212,9 @@ export async function getLastFinishedSession(): Promise<WorkoutSession | undefin
     .filter((s) => s.status === 'finished')
     .first()
 }
+
+/** Finished workouts that include this exercise (any order); for records and charts. */
+export async function listFinishedSessionsWithExercise(exerciseId: string): Promise<WorkoutSession[]> {
+  const sessions = await db.workoutSessions.where('exerciseIds').equals(exerciseId).toArray()
+  return sessions.filter((s) => s.status === 'finished')
+}

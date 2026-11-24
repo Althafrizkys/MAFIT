@@ -35,7 +35,8 @@ const TYPE_OPTIONS: { value: ExerciseType; label: string }[] = [
 export function ExerciseFormPage() {
   const { exerciseId } = useParams()
   const [params] = useSearchParams()
-  const returnTo = safeReturnTo(params.get('returnTo'), LIBRARY)
+  // Editing an existing exercise returns to its detail page (Phase 4, decision E).
+  const returnTo = safeReturnTo(params.get('returnTo'), exerciseId ? `${LIBRARY}/${exerciseId}` : LIBRARY)
   const exercise = useLiveQuery(
     async () => (exerciseId ? ((await db.exercises.get(exerciseId)) ?? null) : null),
     [exerciseId],
@@ -58,7 +59,7 @@ function BuiltInExercise({ exercise }: { exercise: Exercise }) {
     { label: 'exercises.type', value: t(`exerciseType.${exercise.type}`) },
   ]
   return (
-    <Page title={exercise.name} backTo={LIBRARY}>
+    <Page title={exercise.name} backTo={`${LIBRARY}/${exercise.id}`}>
       <Card>
         <dl className="divide-y divide-border">
           {rows.map((row) => (

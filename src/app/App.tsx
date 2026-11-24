@@ -23,6 +23,7 @@ import { ProgressPage } from '../features/progress/ProgressPage.tsx'
 import { EditWeightPage, LogWeightPage } from '../features/progress/WeightFormPages.tsx'
 import { TargetsPage } from '../features/nutrition/TargetsPage.tsx'
 import { TrainingPage } from '../features/training/TrainingPage.tsx'
+import { ExerciseDetailPage } from '../features/training/exercises/ExerciseDetailPage.tsx'
 import { ExerciseFormPage } from '../features/training/exercises/ExerciseFormPage.tsx'
 import { ExercisesPage } from '../features/training/exercises/ExercisesPage.tsx'
 import { HistoryPage } from '../features/training/history/HistoryPage.tsx'
@@ -63,7 +64,8 @@ function App() {
             <Route path="training/routines/:routineId" element={<RoutineEditorPage />} />
             <Route path="training/exercises" element={<ExercisesPage />} />
             <Route path="training/exercises/new" element={<ExerciseFormPage />} />
-            <Route path="training/exercises/:exerciseId" element={<ExerciseFormPage />} />
+            <Route path="training/exercises/:exerciseId" element={<ExerciseDetailPage />} />
+            <Route path="training/exercises/:exerciseId/edit" element={<ExerciseFormPage />} />
             <Route path="training/history" element={<HistoryPage />} />
             <Route path="training/history/:sessionId" element={<SessionDetailPage />} />
             <Route path="progress" element={<ProgressPage />} />

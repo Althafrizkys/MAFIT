@@ -12,6 +12,7 @@ import {
   getActiveSession,
   getLastFinishedSession,
   getLastPerformance,
+  listFinishedSessionsWithExercise,
   listFinishedSessions,
   startSession,
   toSessionExercise,
@@ -192,5 +193,8 @@ describe('history', () => {
     expect((await listFinishedSessions()).map((s) => s.startedAt)).toEqual([day(22), day(21), day(20)])
     // The active workout started later, but only finished ones count.
     expect((await getLastFinishedSession())?.startedAt).toBe(day(22))
+    // Records read every finished workout with the exercise, never the active one.
+    expect((await listFinishedSessionsWithExercise(bench.id)).length).toBe(3)
+    expect(await listFinishedSessionsWithExercise('unknown')).toEqual([])
   })
 })
