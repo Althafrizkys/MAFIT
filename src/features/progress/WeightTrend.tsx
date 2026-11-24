@@ -8,17 +8,12 @@ import { CHART_RANGES, dayNumber, rangeStartDate, weeklyAverages } from '../../d
 import type { ChartRange } from '../../domain/chart.ts'
 import { t } from '../../i18n/index.ts'
 import { todayString } from '../../lib/date.ts'
+import { formatSigned } from '../../lib/number.ts'
 import { formatLongDate, formatShortDate } from '../../lib/time.ts'
 import { displayWeight, formatWeight } from '../../lib/units.ts'
 import { useUnits } from '../../lib/unitsContext.ts'
 
 const RANGE_OPTIONS = CHART_RANGES.map((value) => ({ value, label: t(`chart.range${value}`) }))
-
-/** "+0.4 kg", "−1.2 kg", "±0 kg". */
-function formatChange(kg: number, unit: 'kg' | 'lb'): string {
-  const sign = kg > 0 ? '+' : kg < 0 ? '−' : '±'
-  return `${sign}${formatWeight(Math.abs(kg), unit)}`
-}
 
 /** Daily logs as dots and the Monday-based weekly average as a line (PRD 8.4, 8.5; decision G). */
 export function WeightTrend({ logs }: { logs: BodyWeightLog[] }) {
@@ -59,7 +54,7 @@ export function WeightTrend({ logs }: { logs: BodyWeightLog[] }) {
             <dl className="grid grid-cols-2 gap-3">
               <div>
                 <dt className="text-sm text-secondary">{t('progress.change')}</dt>
-                <dd className="text-lg font-bold">{formatChange(last.weightKg - first.weightKg, unit)}</dd>
+                <dd className="text-lg font-bold">{formatSigned(last.weightKg - first.weightKg, (v) => formatWeight(v, unit))}</dd>
               </div>
               <div>
                 <dt className="text-sm text-secondary">{t('progress.weeklyAverage')}</dt>

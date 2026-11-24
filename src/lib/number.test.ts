@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatAmount, formatInteger, formatKcal, parseDecimal, parseNumberInput } from './number.ts'
+import { formatAmount, formatInteger, formatKcal, formatSigned, parseDecimal, parseNumberInput } from './number.ts'
 
 describe('formatAmount', () => {
   it('keeps at most one decimal and drops trailing zeros', () => {
@@ -48,5 +48,14 @@ describe('formatKcal', () => {
   it('rounds to whole kcal', () => {
     expect(formatKcal(2104.6)).toBe('2105 kcal')
     expect(formatKcal(0)).toBe('0 kcal')
+  })
+})
+
+describe('formatSigned', () => {
+  it('writes the sign as text, not only as a colour', () => {
+    expect(formatSigned(2.5, (v) => `${v} kg`)).toBe('+2.5 kg')
+    expect(formatSigned(-1, String)).toBe('−1')
+    expect(formatSigned(0, (v) => `${v} kg`)).toBe('±0 kg')
+    expect(formatSigned(1e-12, String)).toBe('±0')
   })
 })

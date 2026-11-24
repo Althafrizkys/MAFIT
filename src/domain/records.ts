@@ -202,3 +202,25 @@ export function compareWithPrevious(
     volumeKg: current.volumeKg - previous.volumeKg,
   }
 }
+
+/**
+ * Which sets of one workout broke a record, keyed by set id (decision C). Records are
+ * found by position among the exercise's working sets, in the order shown.
+ */
+export function recordsBySet(
+  session: { id: string; exercises: readonly { exerciseId: string; sets: readonly (SetLike & { id: string })[] }[] },
+  exerciseId: string,
+  events: readonly PrEvent[],
+): Map<string, PrKind[]> {
+  const working = session.exercises
+    .filter((e) => e.exerciseId === exerciseId)
+    .flatMap((e) => e.sets)
+    .filter(isWorkingSet)
+  const bySet = new Map<string, PrKind[]>()
+  for (const event of events) {
+    if (event.sessionId !== session.id) continue
+    const set = working[event.setIndex]
+    if (set) bySet.set(set.id, [...(bySet.get(set.id) ?? []), event.kind])
+  }
+  return bySet
+}

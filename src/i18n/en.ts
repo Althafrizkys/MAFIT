@@ -240,6 +240,12 @@ export const en = {
       equipment: 'Choose the equipment.',
     },
   },
+  sessionDetail: {
+    vsLast: 'vs.',
+    topWeight: 'Top weight',
+    firstTime: 'First time with this exercise.',
+    newRecord: 'New record',
+  },
   exerciseDetail: {
     edit: 'Edit',
     manage: 'Hide / show',

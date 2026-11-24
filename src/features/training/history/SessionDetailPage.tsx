@@ -5,14 +5,17 @@ import { Page } from '../../../components/layout/Page.tsx'
 import { Card } from '../../../components/ui/Card.tsx'
 import { ConfirmButton } from '../../../components/ui/ConfirmButton.tsx'
 import { db } from '../../../db/db.ts'
-import { deleteSession } from '../../../db/sessions.ts'
+import { deleteSession, listFinishedSessionsWithExercise } from '../../../db/sessions.ts'
 import type { WorkoutSession } from '../../../db/types.ts'
+import { compareWithPrevious, exerciseHistory, personalRecords, recordsBySet } from '../../../domain/records.ts'
+import type { PrKind, SessionComparison } from '../../../domain/records.ts'
 import { setLabels, workoutTotals } from '../../../domain/workout.ts'
 import { t } from '../../../i18n/index.ts'
 import type { MessageKey } from '../../../i18n/index.ts'
-import { formatAmount } from '../../../lib/number.ts'
+import { formatAmount, formatSigned } from '../../../lib/number.ts'
 import { formatClockTime, formatDuration, formatLongDate } from '../../../lib/time.ts'
-import { formatVolume } from '../../../lib/units.ts'
+import { formatVolume, formatWeight } from '../../../lib/units.ts'
+import type { WeightUnit } from '../../../lib/units.ts'
 import { useUnits } from '../../../lib/unitsContext.ts'
 import { formatSet } from '../format.ts'
 
@@ -30,10 +33,56 @@ export function SessionDetailPage() {
   return <SessionDetail session={session} />
 }
 
+type ExerciseProgress = {
+  /** null: no earlier workout with working sets for this exercise. */
+  comparison: SessionComparison | null
+  /** This workout has working sets for the exercise. */
+  hasWorkingSets: boolean
+  records: Map<string, PrKind[]>
+}
+
+/** Per exercise in this workout: the change since last time and the sets that broke a record. */
+async function loadProgress(session: WorkoutSession): Promise<Map<string, ExerciseProgress>> {
+  const progress = new Map<string, ExerciseProgress>()
+  for (const exercise of session.exercises) {
+    if (progress.has(exercise.exerciseId)) continue
+    const sessions = await listFinishedSessionsWithExercise(exercise.exerciseId)
+    const history = exerciseHistory(sessions, exercise.exerciseId, exercise.type)
+    const { events } = personalRecords(history, exercise.type)
+    progress.set(exercise.exerciseId, {
+      comparison: compareWithPrevious(history, session.id),
+      hasWorkingSets: history.some((h) => h.sessionId === session.id),
+      records: recordsBySet(session, exercise.exerciseId, events),
+    })
+  }
+  return progress
+}
+
+/** "vs. Tue, 10 Nov 2026: Top weight +2.5 kg · Reps −2 · Volume −85 kg" */
+function ComparisonLine({ comparison, unit }: { comparison: SessionComparison; unit: WeightUnit }) {
+  const parts = [
+    comparison.topWeightKg !== null
+      ? `${t('sessionDetail.topWeight')} ${formatSigned(comparison.topWeightKg, (v) => formatWeight(v, unit))}`
+      : null,
+    `${t('history.reps')} ${formatSigned(comparison.totalReps, String)}`,
+    `${t('history.volume')} ${formatSigned(comparison.volumeKg, (v) => formatVolume(v, unit))}`,
+  ].filter((part): part is string => part !== null)
+  return (
+    <p className="text-sm text-secondary">
+      <span className="font-semibold text-fg">
+        {t('sessionDetail.vsLast')} {formatLongDate(comparison.previous.date)}:
+      </span>{' '}
+      {parts.join(' · ')}
+    </p>
+  )
+}
+
 function SessionDetail({ session }: { session: WorkoutSession }) {
   const unit = useUnits().weight
   const navigate = useNavigate()
   const [failed, setFailed] = useState(false)
+  const progress = useLiveQuery(() => loadProgress(session), [session])
+  const shownComparison = new Set<string>()
   const totals = workoutTotals(session.exercises)
   const duration = (session.endedAt ?? session.startedAt) - session.startedAt
   const summary: { label: MessageKey; value: string }[] = [
@@ -66,15 +115,29 @@ function SessionDetail({ session }: { session: WorkoutSession }) {
 
       {session.exercises.map((exercise) => {
         const labels = setLabels(exercise.sets)
+        const info = progress?.get(exercise.exerciseId)
+        // The same exercise twice in one workout: compare once, on its first card.
+        const showComparison = info?.hasWorkingSets === true && !shownComparison.has(exercise.exerciseId)
+        if (showComparison) shownComparison.add(exercise.exerciseId)
         return (
-          <Card key={exercise.id}>
+          <Card key={exercise.id} className="flex flex-col gap-1">
             <h2 className="font-bold">{exercise.name}</h2>
+            {showComparison &&
+              (info.comparison ? (
+                <ComparisonLine comparison={info.comparison} unit={unit} />
+              ) : (
+                <p className="text-sm text-secondary">{t('sessionDetail.firstTime')}</p>
+              ))}
             {exercise.sets.length === 0 ? (
               <p className="mt-1 text-sm text-secondary">{t('history.noSets')}</p>
             ) : (
               <ol className="mt-2 flex flex-col divide-y divide-border">
                 {exercise.sets.map((set, i) => {
+                  const records = info?.records.get(set.id) ?? []
                   const extras = [
+                    records.length > 0
+                      ? `${t('sessionDetail.newRecord')}: ${records.map((kind) => t(`exerciseDetail.pr.${kind}`)).join(', ')}`
+                      : null,
                     set.rir !== null ? `RIR ${set.rir}` : null,
                     set.rpe !== null ? `RPE ${formatAmount(set.rpe)}` : null,
                     set.notes || null,
@@ -86,7 +149,12 @@ function SessionDetail({ session }: { session: WorkoutSession }) {
                           <span className="inline-block w-6 font-semibold">{labels[i]}</span>
                           {formatSet(exercise.type, set, unit)}
                         </span>
-                        <span className="shrink-0 text-sm">{set.done ? '✓' : t('history.notDone')}</span>
+                        <span className="flex shrink-0 items-center gap-2 text-sm">
+                          {records.length > 0 && (
+                            <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-accent-fg">PR</span>
+                          )}
+                          {set.done ? '✓' : t('history.notDone')}
+                        </span>
                       </span>
                       {extras.length > 0 && (
                         <span className="pl-6 text-sm text-secondary">{extras.join(' · ')}</span>

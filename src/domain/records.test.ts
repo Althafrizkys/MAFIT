@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { compareWithPrevious, estimateOneRepMax, exerciseHistory, personalRecords } from './records.ts'
+import { compareWithPrevious, estimateOneRepMax, exerciseHistory, personalRecords, recordsBySet } from './records.ts'
 
 describe('estimateOneRepMax (Epley)', () => {
   it('uses weight × (1 + reps / 30) for 2–12 reps and the weight itself for 1 rep', () => {
@@ -119,5 +119,34 @@ describe('compareWithPrevious', () => {
   it('has nothing to compare for the first time or an unknown workout', () => {
     expect(compareWithPrevious(history, 'a')).toBeNull()
     expect(compareWithPrevious(history, 'x')).toBeNull()
+  })
+})
+
+describe('recordsBySet', () => {
+  it('finds the broken records on the right sets, skipping warm-ups and undone sets', () => {
+    const set = (id: string, weightKg: number, reps: number, done = true, isWarmup = false) => ({
+      id,
+      weightKg,
+      reps,
+      done,
+      isWarmup,
+    })
+    const workout = {
+      id: 'b',
+      exercises: [
+        { exerciseId: 'bench', sets: [set('w', 20, 10, true, true), set('x', 60, 9), set('y', 70, 2, false)] },
+        { exerciseId: 'bench', sets: [set('z', 62.5, 5)] },
+      ],
+    }
+    const events = [
+      { kind: 'reps' as const, sessionId: 'b', date: '', setIndex: 0, weightKg: 60, reps: 9, value: 9 },
+      { kind: 'oneRepMax' as const, sessionId: 'b', date: '', setIndex: 0, weightKg: 60, reps: 9, value: 78 },
+      { kind: 'weight' as const, sessionId: 'b', date: '', setIndex: 1, weightKg: 62.5, reps: 5, value: 62.5 },
+      { kind: 'weight' as const, sessionId: 'other', date: '', setIndex: 0, weightKg: 1, reps: 1, value: 1 },
+    ]
+    expect([...recordsBySet(workout, 'bench', events)]).toEqual([
+      ['x', ['reps', 'oneRepMax']],
+      ['z', ['weight']],
+    ])
   })
 })

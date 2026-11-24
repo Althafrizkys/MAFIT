@@ -40,3 +40,9 @@ export function formatInteger(value: number): string {
 export function formatKcal(value: number): string {
   return `${Math.round(value)} kcal`
 }
+
+/** A change with its sign: "+2.5 kg", "−1 rep", "±0 kg". `format` gets the absolute value. */
+export function formatSigned(value: number, format: (abs: number) => string): string {
+  if (Math.abs(value) < 1e-9) return `±${format(0)}`
+  return `${value > 0 ? '+' : '−'}${format(Math.abs(value))}`
+}
