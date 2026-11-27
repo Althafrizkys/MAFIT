@@ -1,7 +1,7 @@
 # MAFIT — Product Requirements Document
 
-**Version:** 1.7  
-**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24)  
+**Version:** 1.8  
+**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27)  
 **Platform:** Web — Progressive Web App (PWA), mobile-first  
 **Primary Device:** iPhone (installed to Home Screen via Safari)  
 **Product Type:** Personal Fitness Management Application  
@@ -60,6 +60,8 @@ Profil pengguna yang dilayani:
 - Versi awal: **English only**.
 - Seluruh teks UI disimpan dalam file terjemahan (i18n-ready) sejak Phase 0, agar Bahasa Indonesia dapat ditambahkan tanpa mengubah komponen.
 - Nama exercise menggunakan bahasa Inggris.
+
+Diputuskan di v1.8: Bahasa Indonesia tersedia (kamus `src/i18n/id.ts`). Bahasa dipilih di Profile dan langsung berlaku; onboarding mengikuti bahasa perangkat. Tanggal mengikuti bahasa (`en-GB` / `id-ID`); angka desimal tetap memakai titik. Nama latihan tetap Bahasa Inggris.
 
 ---
 
@@ -147,7 +149,7 @@ Menampilkan gambaran perkembangan fitness pengguna dalam satu halaman.
 | Last workout summary | MVP |
 | Latest body weight | MVP |
 | Quick Actions | MVP |
-| Progress overview | Post-MVP (isi belum didefinisikan) |
+| Progress overview | Post-MVP (dibangun di Phase 5, v1.8) |
 
 ## 4.3 Quick Actions
 
@@ -162,6 +164,8 @@ Dashboard menggunakan pendekatan hybrid antara visualisasi dan data numerik.
 Jika belum ada data, tampilkan empty state yang informatif.
 
 Diputuskan di v1.6: "Workout schedule" = strip Senin–Minggu minggu ini (Weekly) atau urutan satu putaran mulai dari day berikutnya (Rotation). Home hanya menampilkan dan mengarahkan; aksi workout (Start, Rest done) tetap di Training. Detail di 13.10.
+
+Diputuskan di v1.8: "Progress overview" = kartu di bagian bawah Home yang membandingkan minggu ini (Senin s.d. hari ini) dengan minggu lalu: jumlah workout, volume, rata-rata kalori per hari terhadap rata-rata target di hari yang tercatat, rata-rata berat dan selisihnya, lalu goal progress (8.6) atau ajakan mengisi target berat. Data kosong tampil "—", kecuali workout dan volume (0). Kartu membuka Progress. Detail di 13.12.
 
 ---
 
@@ -451,6 +455,8 @@ Detail exercise dapat memiliki:
 
 Ilustrasi dan animasi dikembangkan bertahap sesuai ketersediaan aset dan lisensi.
 
+Diputuskan di v1.8: sumber panduan = Everkinetic (`github.com/everkinetic/data`, CC BY-SA 4.0). 52 dari 68 latihan bawaan mendapat panduan (43 cocok, 9 varian dengan catatan): dua ilustrasi posisi, langkah, tips, dan otot sekunder (memenuhi sebagian 7.1). Ilustrasi line art diwarnai mengikuti tema; teks disunting dan diterjemahkan. Atribusi di Profile › Credits. Animasi, visualisasi otot target, common mistakes, dan alternative exercises belum ada. Latihan buatan sendiri tidak punya panduan. Detail di 13.12 dan `docs/phase-5-illustration-spike.md`.
+
 ## 7.4 Filtering
 
 - Muscle group.
@@ -498,6 +504,8 @@ Data yang tidak tersedia harus ditampilkan sebagai belum diisi, bukan nol.
 
 Foto progres merupakan data privat dan disimpan di penyimpanan lokal aplikasi, bukan galeri.
 
+Diputuskan di v1.8: foto dari kamera atau galeri, tanggal hari ini atau lampau, boleh lebih dari satu per tanggal dengan label opsional (front, side, back). Dikompres (sisi terpanjang 1600 px, JPEG 0,8) dengan thumbnail 320 px, disimpan di IndexedDB. Compare menampilkan dua foto berdampingan dengan tanggal dan berat hari itu. Hapus dua kali ketuk (hard delete). Layar Photos menampilkan ruang yang terpakai. Foto ikut backup (base64). Detail di 13.12.
+
 ## 8.4 Progress Analytics
 
 Charts:
@@ -532,6 +540,8 @@ Diputuskan di v1.7: rata-rata per minggu Senin–Minggu, ditampilkan sebagai gar
 Target yang diperbarui tidak boleh menghapus histori.
 
 Diputuskan di v1.7: ditunda ke Phase 5 (Advanced dashboard), karena target weight masih open question #16.
+
+Diputuskan di v1.8: target weight diisi di halaman sendiri (Progress › Weight goal), dalam kg/lb, 20–400 kg, dan harus berbeda dari berat terbaru. Berat awal = berat terbaru saat target disimpan. Setiap simpan membuat target baru yang berlaku mulai hari itu (simpan lagi di hari yang sama menggantinya); target lama tetap tersimpan sebagai histori, dan tidak ada hapus target. Progress = (awal − sekarang) / (awal − target), dengan berat sekarang = log terbaru. Angka ditampilkan apa adanya (boleh negatif atau di atas 100 %), bar dibatasi 0–100 %, dan ≥ 100 % diberi tanda "target reached". Tampil di Progress dan di Progress overview Home.
 
 ## 8.7 Tracking Frequency
 
@@ -570,7 +580,7 @@ Cloud account dan cross-device sync masuk pengembangan lanjutan.
 
 - Theme.
 - Unit preferences.
-- Language (v1: English only).
+- Language (English / Bahasa Indonesia, v1.8).
 - Notification settings (post-MVP).
 - Profile management.
 - Data export.
@@ -596,11 +606,13 @@ Karena data hanya tersimpan di browser, export/import adalah mekanisme backup ut
 
 Diputuskan di v1.6: satu file JSON tanpa enkripsi (berisi versi format dan versi skema). Import mengganti seluruh data setelah validasi penuh dan konfirmasi, dalam satu transaksi. Tersedia juga "Delete all data". Detail di 13.10.
 
+Diputuskan di v1.8: format backup 2 (skema v5) menyertakan progress photos sebagai base64 dan weight goals, sehingga file bisa jauh lebih besar. Backup format 1 tetap bisa di-import.
+
 ---
 
 # 10. NOTIFICATION SYSTEM
 
-**Status: Post-MVP.**
+**Status: Post-MVP. Dipindah ke Phase 6 (v1.8)**, karena notifikasi saat app tertutup di iPhone butuh web push, dan web push butuh server, sedangkan MAFIT tanpa backend.
 
 Pada platform web, notifikasi di iPhone hanya tersedia untuk web app yang dipasang di Home Screen dan menggunakan mekanisme web push yang membutuhkan server. Pendekatan teknis dievaluasi ulang sebelum fase ini dimulai.
 
@@ -713,7 +725,7 @@ Entitas konseptual:
 ### User & Configuration
 
 - UserProfile
-- FitnessGoal
+- FitnessGoal (v1.8: goal nutrisi di profil; target berat disimpan sebagai WeightGoal dengan tanggal berlaku)
 - NutritionTarget
 - DailyTargetHistory
 - AppSettings
@@ -743,6 +755,7 @@ Entitas konseptual:
 - BodyMeasurement
 - BodyFatLog (v1.7: digabung ke BodyMeasurement)
 - ProgressPhoto
+- WeightGoal (v1.8)
 
 ### Data Management
 
@@ -935,6 +948,20 @@ Detail lengkap ada di `docs/phase-4-plan.md`.
 - Nutrition: grafik kalori per hari untuk 7 atau 30 hari dengan garis target yang berlaku per tanggal; hari tanpa entri kosong (bukan 0); rata-rata harian dari hari yang tercatat (termasuk hari ini) dan jumlah hari tercatat.
 - Skema v4 menambah tabel `bodyMeasurements` (satu record per tanggal). Format backup ikut v4; backup v3 tetap bisa di-import.
 
+
+## 13.12 Phase 5 Decisions (v1.8)
+
+Detail lengkap ada di `docs/phase-5-plan.md` dan `docs/phase-5-illustration-spike.md`.
+
+- Notifikasi dipindah ke Phase 6 (bagian 10).
+- Bahasa Indonesia: lihat 1.5. Kamus kedua bertipe `Messages`, sehingga kunci yang terlewat gagal saat build. Pilihan bahasa disimpan di setting `language`.
+- Progress photos: lihat 8.3. Gambar disimpan sebagai byte JPEG (ArrayBuffer) di IndexedDB, bukan Blob, karena ArrayBuffer tersimpan andal di semua browser.
+- Target weight dan goal progress: lihat 8.6. Pola tanggal berlaku sama dengan target nutrisi.
+- Progress overview: lihat 4.4. Dihitung dari data dua minggu terakhir dengan perhitungan Phase 4 (volume, kalori per hari, target per tanggal, rata-rata berat).
+- Panduan latihan: lihat 7.3. File statis di app (`public/guides/*.svg`, `src/data/exerciseGuides.ts`), tidak masuk database maupun backup. SVG diolah sekali dengan `scripts/everkinetic/prepare.mjs` (lapisan latar dihapus) dan diwarnai lewat CSS mask. Ilustrasi diberi label netral "Position 1 / Position 2". SVG ikut di-cache offline (sekitar 1 MB).
+- Skema v5 menambah tabel `progressPhotos` dan `weightGoals` (`&effectiveDate`). Format backup 2.
+- UX refinement (Phase 5) menunggu daftar masalah dari pemakaian nyata; tidak ada perbaikan yang dikarang.
+
 ---
 
 # 14. NON-FUNCTIONAL REQUIREMENTS
@@ -1028,15 +1055,16 @@ Detail lengkap ada di `docs/phase-4-plan.md`.
 
 ## Phase 5 — Complete Experience
 
-- Exercise illustrations.
+- Exercise illustrations (v1.8: Everkinetic, 52 latihan bawaan).
 - Progress photos.
-- Notifications (evaluasi web push).
+- ~~Notifications (evaluasi web push)~~ — dipindah ke Phase 6 (v1.8).
 - Advanced dashboard (termasuk Progress overview dan Fitness goal progress 8.6, v1.7).
 - Bahasa Indonesia.
-- UX refinement.
+- UX refinement (menunggu daftar dari pemakaian nyata).
 
 ## Phase 6 — Future
 
+- Notifications (dipindah dari Phase 5, v1.8; butuh server untuk web push).
 - Account system.
 - Cloud backup.
 - Cross-device synchronization.
@@ -1126,7 +1154,7 @@ Resolved di v1.2: onboarding flow (form singkat saat pertama dibuka: profil dan 
 Masih terbuka (dijawab sebelum modul terkait dimulai):
 
 1. Food database source and licensing — ditunda (v1.4): Phase 1 memakai custom food.
-2. Exercise illustration & guide source and licensing (Phase 5). Daftar nama latihan bawaan sudah ada (v1.5).
+2. ~~Exercise illustration & guide source and licensing~~ — resolved v1.8 (Everkinetic, CC BY-SA 4.0; 16 latihan bawaan belum punya panduan).
 3. ~~Backup file format, encryption, and recovery~~ — resolved v1.6 (JSON tanpa enkripsi, import mengganti seluruh data).
 4. ~~Calorie minimum, peringatan, besaran defisit/surplus~~ — resolved v1.4.
 5. ~~Estimated 1RM validation~~ — resolved v1.7 (Epley, 1–12 reps).
@@ -1140,12 +1168,12 @@ Masih terbuka (dijawab sebelum modul terkait dimulai):
 13. ~~Batas hari & awal minggu~~ — resolved v1.4 (tengah malam lokal, Senin).
 14. ~~Onboarding flow~~ — resolved v1.2.
 15. ~~Perilaku jika Sex tidak diisi~~ — resolved v1.2 (wajib diisi).
-16. ~~Relasi FitnessGoal & nutrition goal~~ — resolved v1.4 (sama). Target weight masih terbuka (dibahas bersama 8.6 di Phase 5, v1.7).
+16. ~~Relasi FitnessGoal & nutrition goal~~ — resolved v1.4 (sama). ~~Target weight~~ — resolved v1.8 (WeightGoal, lihat 8.6).
 17. Perbedaan NutritionTarget vs DailyTargetHistory masih terbuka. ~~BodyFatLog vs BodyMeasurement~~ — resolved v1.7 (satu tabel).
 18. MealTemplate: fitur ditambahkan atau entitas dihapus.
 19. ~~Definisi PR "Best reps"~~ — resolved v1.7 (lihat 6.8).
 20. ~~Progressive overload: hanya perbandingan atau juga saran beban~~ — resolved v1.7 (perbandingan saja).
-21. Isi "Progress overview" masih terbuka (Phase 5). ~~Daily nutrition chart~~ — resolved v1.7 (kalori per hari dengan target).
+21. ~~Isi "Progress overview"~~ — resolved v1.8 (lihat 4.4). ~~Daily nutrition chart~~ — resolved v1.7 (kalori per hari dengan target).
 22. ~~Fitur "hapus semua data" di Settings~~ — resolved v1.6 (ada, dua kali ketuk).
 23. ~~Presisi penyimpanan & pembulatan konversi kg/lb~~ — resolved v1.6 (simpan kg/cm tanpa pembulatan; lb 1 desimal, ft/in inci utuh).
 24. Minimum iOS/Safari version.
@@ -1208,6 +1236,13 @@ Product statement:
 ---
 
 # 22. CHANGELOG
+
+## v1.8 — 2026-11-27
+
+- Phase 5 (Complete Experience) dibangun: Bahasa Indonesia dan pilihan bahasa, progress photos, target weight dan goal progress, Progress overview di Home, panduan latihan dari Everkinetic dengan halaman Credits. UX refinement masih menunggu daftar dari pemakaian nyata.
+- Notifikasi dipindah ke Phase 6.
+- Keputusan Phase 5 dicatat (1.5, 4.2, 4.4, 7.3, 8.3, 8.6, 9.3, 9.5, 10, 12, 13.12, 15). Open questions #2, #16, #21 resolved.
+- Skema database v5 (`progressPhotos`, `weightGoals`); format backup 2.
 
 ## v1.7 — 2026-11-24
 
@@ -1273,4 +1308,4 @@ Product statement:
 
 - Draft awal.
 
-**Document Status: APPROVED — v1.7.**
+**Document Status: APPROVED — v1.8.**

@@ -1,6 +1,6 @@
 # Rencana Phase 5 — Complete Experience
 
-**Status:** DISETUJUI (2026-11-24) — semua saran Q1–Q8 dan usulan A–H.
+**Status:** DISETUJUI (2026-11-24) — semua saran Q1–Q8 dan usulan A–H. Langkah 1, 2, 3, 5, dan 6 selesai (PRD v1.8, 2026-11-27); langkah 4 menunggu daftar UX.
 
 ## 0. Cakupan dan temuan
 
