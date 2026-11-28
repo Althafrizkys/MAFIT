@@ -175,6 +175,8 @@ export const en = {
     title: 'My foods',
     new: 'New',
     newTitle: 'New food',
+    builtIn: 'Built-in',
+    builtInSource: 'Built-in foods: nutrition values from USDA FoodData Central, per 100 g or per piece. Values for local products may differ.',
     editTitle: 'Edit food',
     search: 'Search foods',
     noMatch: 'No foods match your search.',
@@ -609,7 +611,7 @@ export const en = {
   credits: {
     sectionLabel: 'About',
     title: 'Credits',
-    linkDescription: 'Exercise illustrations and guides',
+    linkDescription: 'Exercise guides and built-in foods',
     guidesHeading: 'Exercise illustrations and guides',
     guidesText: 'The exercise illustrations and the steps, tips and secondary muscles in "How to" are adapted from the Everkinetic open data project.',
     creator: 'Creator',
@@ -619,6 +621,10 @@ export const en = {
     changesText: 'Illustrations: background removed and lines recoloured to match the app theme. Text: edited (typos, unclear or incorrect steps, inches converted to cm, notes moved to tips) and translated into Indonesian.',
     shareAlike: 'The adapted illustrations and text are shared under the same license (CC BY-SA 4.0).',
     disclaimer: 'The material is provided as is, without warranty. MAFIT is not affiliated with or endorsed by Everkinetic.',
+    foodsHeading: 'Built-in foods',
+    foodsText: 'Nutrition values of the built-in foods come from USDA FoodData Central (SR Legacy). Names were translated and countable foods use the USDA weight of one piece.',
+    foodsLicense: 'Public domain (CC0 1.0)',
+    foodsNote: 'MAFIT is not affiliated with or endorsed by the U.S. Department of Agriculture.',
   },
   profile: {
     title: 'Profile',

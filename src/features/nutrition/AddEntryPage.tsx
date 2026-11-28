@@ -6,12 +6,13 @@ import { Page } from '../../components/layout/Page.tsx'
 import { Button } from '../../components/ui/Button.tsx'
 import { Card } from '../../components/ui/Card.tsx'
 import { EmptyState } from '../../components/ui/EmptyState.tsx'
+import { foodCatalog, matchesFood } from '../../data/foodCatalog.ts'
+import type { CatalogFood } from '../../data/foodCatalog.ts'
 import { inputClass } from '../../components/ui/Field.tsx'
 import { addEntry } from '../../db/foodEntries.ts'
 import { listActiveFoods } from '../../db/foods.ts'
 import { listActiveCategories } from '../../db/mealCategories.ts'
-import type { Food } from '../../db/types.ts'
-import { t } from '../../i18n/index.ts'
+import { getLocale, t } from '../../i18n/index.ts'
 import { todayString } from '../../lib/date.ts'
 import { resolveDateParam } from '../../lib/dateNav.ts'
 import { formatAmount } from '../../lib/number.ts'
@@ -26,11 +27,12 @@ export function AddEntryPage() {
   const backTo = nutritionDayPath(date, today)
 
   const data = useLiveQuery(async () => {
-    const [foods, categories] = await Promise.all([listActiveFoods(), listActiveCategories()])
-    return { foods, categories }
+    const [ownFoods, categories] = await Promise.all([listActiveFoods(), listActiveCategories()])
+    // Own and built-in foods in one list (docs/phase-6-plan.md, G6).
+    return { foods: foodCatalog(ownFoods, getLocale()), categories }
   })
   const [query, setQuery] = useState('')
-  const [food, setFood] = useState<Food | null>(null)
+  const [food, setFood] = useState<CatalogFood | null>(null)
   const [servings, setServings] = useState('1')
   const [categoryId, setCategoryId] = useState(params.get('category') ?? '')
   const [showError, setShowError] = useState(false)
@@ -103,60 +105,54 @@ export function AddEntryPage() {
     )
   }
 
-  const needle = query.trim().toLowerCase()
-  const visible = needle ? foods.filter((f) => f.name.toLowerCase().includes(needle)) : foods
+  const visible = foods.filter((f) => matchesFood(f, query))
 
   return (
     <Page title={t('entry.addTitle')} backTo={backTo}>
-      {foods.length === 0 ? (
-        <>
-          <EmptyState title={t('foods.emptyTitle')} description={t('foods.emptyDescription')} />
-          <Link to="/nutrition/foods/new" className="font-semibold text-accent-ink">
-            + {t('foods.newTitle')}
-          </Link>
-        </>
+      <input
+        type="search"
+        aria-label={t('foods.search')}
+        placeholder={t('foods.search')}
+        className={inputClass}
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+      />
+      {visible.length === 0 ? (
+        <p className="text-center text-secondary">{t('foods.noMatch')}</p>
       ) : (
-        <>
-          <input
-            type="search"
-            aria-label={t('foods.search')}
-            placeholder={t('foods.search')}
-            className={inputClass}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-          {visible.length === 0 ? (
-            <p className="text-center text-secondary">{t('foods.noMatch')}</p>
-          ) : (
-            <Card className="p-0!">
-              <ul className="divide-y divide-border">
-                {visible.map((item) => (
-                  <li key={item.id}>
-                    <button
-                      type="button"
-                      onClick={() => setFood(item)}
-                      className="flex min-h-14 w-full items-center justify-between gap-3 px-4 py-2 text-left"
-                    >
-                      <span className="min-w-0">
-                        <span className="block truncate font-semibold">{item.name}</span>
-                        <span className="block text-sm text-secondary">
-                          {formatAmount(item.servingSize)} {item.servingUnit}
+        <Card className="p-0!">
+          <ul className="divide-y divide-border">
+            {visible.map((item) => (
+              <li key={item.id}>
+                <button
+                  type="button"
+                  onClick={() => setFood(item)}
+                  className="flex min-h-14 w-full items-center justify-between gap-3 px-4 py-2 text-left"
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate font-semibold">{item.name}</span>
+                    <span className="block text-sm text-secondary">
+                      {formatAmount(item.servingSize)} {item.servingUnit}
+                      {item.builtIn && (
+                        <span className="ml-2 rounded-full border border-border px-1.5 py-0.5 text-xs">
+                          {t('foods.builtIn')}
                         </span>
-                      </span>
-                      <span className="shrink-0 font-semibold">
-                        {formatAmount(item.calories)} kcal
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          )}
-          <Link to="/nutrition/foods/new" className="font-semibold text-accent-ink">
-            + {t('foods.newTitle')}
-          </Link>
-        </>
+                      )}
+                    </span>
+                  </span>
+                  <span className="shrink-0 font-semibold">
+                    {formatAmount(item.calories)} kcal
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Card>
       )}
+      <Link to="/nutrition/foods/new" className="font-semibold text-accent-ink">
+        + {t('foods.newTitle')}
+      </Link>
+      <p className="text-xs text-secondary">{t('foods.builtInSource')}</p>
     </Page>
   )
 }

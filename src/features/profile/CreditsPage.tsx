@@ -4,6 +4,8 @@ import { t } from '../../i18n/index.ts'
 
 const SOURCE_URL = 'https://github.com/everkinetic/data'
 const LICENSE_URL = 'https://creativecommons.org/licenses/by-sa/4.0/'
+const USDA_URL = 'https://fdc.nal.usda.gov/'
+const USDA_CITATION = 'U.S. Department of Agriculture, Agricultural Research Service. FoodData Central, SR Legacy (2018).'
 
 function ExternalLink({ href, children }: { href: string; children: string }) {
   return (
@@ -45,6 +47,25 @@ export function CreditsPage() {
           </dl>
           <p className="text-secondary">{t('credits.shareAlike')}</p>
           <p className="text-secondary">{t('credits.disclaimer')}</p>
+        </Card>
+      </section>
+      <section>
+        <h2 className="mb-2 text-sm font-semibold text-secondary">{t('credits.foodsHeading')}</h2>
+        <Card className="flex flex-col gap-3 text-sm">
+          <p>{t('credits.foodsText')}</p>
+          <dl className="flex flex-col gap-2">
+            <div>
+              <dt className="text-secondary">{t('credits.source')}</dt>
+              <dd>
+                <ExternalLink href={USDA_URL}>{USDA_CITATION}</ExternalLink>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-secondary">{t('credits.license')}</dt>
+              <dd>{t('credits.foodsLicense')}</dd>
+            </div>
+          </dl>
+          <p className="text-secondary">{t('credits.foodsNote')}</p>
         </Card>
       </section>
     </Page>

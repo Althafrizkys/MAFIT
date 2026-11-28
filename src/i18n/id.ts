@@ -176,6 +176,8 @@ export const id: Messages = {
   foods: {
     title: 'Makananku',
     new: 'Baru',
+    builtIn: 'Bawaan',
+    builtInSource: 'Makanan bawaan: nilai gizi dari USDA FoodData Central, per 100 g atau per buah. Nilai untuk produk lokal bisa berbeda.',
     newTitle: 'Makanan baru',
     editTitle: 'Ubah makanan',
     search: 'Cari makanan',
@@ -611,7 +613,7 @@ export const id: Messages = {
   credits: {
     sectionLabel: 'Tentang',
     title: 'Atribusi',
-    linkDescription: 'Ilustrasi dan panduan latihan',
+    linkDescription: 'Panduan latihan dan makanan bawaan',
     guidesHeading: 'Ilustrasi dan panduan latihan',
     guidesText: 'Ilustrasi latihan serta langkah, tips, dan otot sekunder di "Cara melakukan" diadaptasi dari proyek data terbuka Everkinetic.',
     creator: 'Pembuat',
@@ -621,6 +623,10 @@ export const id: Messages = {
     changesText: 'Ilustrasi: latar dihapus dan warna garis disesuaikan dengan tema app. Teks: disunting (salah ketik, langkah yang kurang jelas atau keliru, inci diubah ke cm, catatan dipindah ke tips) dan diterjemahkan ke Bahasa Indonesia.',
     shareAlike: 'Ilustrasi dan teks hasil adaptasi dibagikan dengan lisensi yang sama (CC BY-SA 4.0).',
     disclaimer: 'Materi ini disediakan apa adanya, tanpa jaminan. MAFIT tidak berafiliasi dengan atau didukung oleh Everkinetic.',
+    foodsHeading: 'Makanan bawaan',
+    foodsText: 'Nilai gizi makanan bawaan berasal dari USDA FoodData Central (SR Legacy). Namanya diterjemahkan, dan makanan yang dihitung per buah memakai berat satu buah dari USDA.',
+    foodsLicense: 'Domain publik (CC0 1.0)',
+    foodsNote: 'MAFIT tidak berafiliasi dengan atau didukung oleh Departemen Pertanian Amerika Serikat (USDA).',
   },
   profile: {
     title: 'Profil',
