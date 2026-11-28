@@ -6,42 +6,42 @@ import { db } from '../db/db.ts'
 import { getLanguage, getUnits } from '../db/settings.ts'
 import { setLocale } from '../i18n/index.ts'
 import { HomePage } from '../features/home/HomePage.tsx'
-import { AddEntryPage } from '../features/nutrition/AddEntryPage.tsx'
-import { CategoriesPage } from '../features/nutrition/CategoriesPage.tsx'
-import { CategoryFormPage } from '../features/nutrition/CategoryFormPage.tsx'
-import { EditEntryPage } from '../features/nutrition/EditEntryPage.tsx'
-import { FoodFormPage } from '../features/nutrition/FoodFormPage.tsx'
-import { FoodsPage } from '../features/nutrition/FoodsPage.tsx'
-import { NutritionPage } from '../features/nutrition/NutritionPage.tsx'
 import { OnboardingPage } from '../features/onboarding/OnboardingPage.tsx'
-import { CreditsPage } from '../features/profile/CreditsPage.tsx'
-import { EditProfilePage } from '../features/profile/EditProfilePage.tsx'
-import { ProfilePage } from '../features/profile/ProfilePage.tsx'
-import {
-  EditMeasurementPage,
-  LogMeasurementPage,
-  MeasurementHistoryPage,
-} from '../features/progress/MeasurementPages.tsx'
-import {
-  AddPhotoPage,
-  ComparePhotosPage,
-  PhotoListPage,
-  PhotoViewPage,
-} from '../features/progress/photos/PhotoPages.tsx'
-import { GoalFormPage } from '../features/progress/GoalFormPage.tsx'
-import { ProgressPage } from '../features/progress/ProgressPage.tsx'
-import { EditWeightPage, LogWeightPage } from '../features/progress/WeightFormPages.tsx'
-import { TargetsPage } from '../features/nutrition/TargetsPage.tsx'
-import { TrainingPage } from '../features/training/TrainingPage.tsx'
-import { ExerciseDetailPage } from '../features/training/exercises/ExerciseDetailPage.tsx'
-import { ExerciseFormPage } from '../features/training/exercises/ExerciseFormPage.tsx'
-import { ExercisesPage } from '../features/training/exercises/ExercisesPage.tsx'
-import { HistoryPage } from '../features/training/history/HistoryPage.tsx'
-import { SessionDetailPage } from '../features/training/history/SessionDetailPage.tsx'
-import { RoutineEditorPage } from '../features/training/routines/RoutineEditorPage.tsx'
-import { RoutinesPage } from '../features/training/routines/RoutinesPage.tsx'
 import { UnitsContext } from '../lib/unitsContext.ts'
-import { SessionPage } from '../features/training/session/SessionPage.tsx'
+import { lazyPage } from './lazyPage.ts'
+
+// Every screen except Home loads on first visit (smaller first download).
+const AddEntryPage = lazyPage(() => import('../features/nutrition/AddEntryPage.tsx'), 'AddEntryPage')
+const CategoriesPage = lazyPage(() => import('../features/nutrition/CategoriesPage.tsx'), 'CategoriesPage')
+const CategoryFormPage = lazyPage(() => import('../features/nutrition/CategoryFormPage.tsx'), 'CategoryFormPage')
+const EditEntryPage = lazyPage(() => import('../features/nutrition/EditEntryPage.tsx'), 'EditEntryPage')
+const FoodFormPage = lazyPage(() => import('../features/nutrition/FoodFormPage.tsx'), 'FoodFormPage')
+const FoodsPage = lazyPage(() => import('../features/nutrition/FoodsPage.tsx'), 'FoodsPage')
+const NutritionPage = lazyPage(() => import('../features/nutrition/NutritionPage.tsx'), 'NutritionPage')
+const CreditsPage = lazyPage(() => import('../features/profile/CreditsPage.tsx'), 'CreditsPage')
+const EditProfilePage = lazyPage(() => import('../features/profile/EditProfilePage.tsx'), 'EditProfilePage')
+const ProfilePage = lazyPage(() => import('../features/profile/ProfilePage.tsx'), 'ProfilePage')
+const EditMeasurementPage = lazyPage(() => import('../features/progress/MeasurementPages.tsx'), 'EditMeasurementPage')
+const LogMeasurementPage = lazyPage(() => import('../features/progress/MeasurementPages.tsx'), 'LogMeasurementPage')
+const MeasurementHistoryPage = lazyPage(() => import('../features/progress/MeasurementPages.tsx'), 'MeasurementHistoryPage')
+const AddPhotoPage = lazyPage(() => import('../features/progress/photos/PhotoPages.tsx'), 'AddPhotoPage')
+const ComparePhotosPage = lazyPage(() => import('../features/progress/photos/PhotoPages.tsx'), 'ComparePhotosPage')
+const PhotoListPage = lazyPage(() => import('../features/progress/photos/PhotoPages.tsx'), 'PhotoListPage')
+const PhotoViewPage = lazyPage(() => import('../features/progress/photos/PhotoPages.tsx'), 'PhotoViewPage')
+const GoalFormPage = lazyPage(() => import('../features/progress/GoalFormPage.tsx'), 'GoalFormPage')
+const ProgressPage = lazyPage(() => import('../features/progress/ProgressPage.tsx'), 'ProgressPage')
+const EditWeightPage = lazyPage(() => import('../features/progress/WeightFormPages.tsx'), 'EditWeightPage')
+const LogWeightPage = lazyPage(() => import('../features/progress/WeightFormPages.tsx'), 'LogWeightPage')
+const TargetsPage = lazyPage(() => import('../features/nutrition/TargetsPage.tsx'), 'TargetsPage')
+const TrainingPage = lazyPage(() => import('../features/training/TrainingPage.tsx'), 'TrainingPage')
+const ExerciseDetailPage = lazyPage(() => import('../features/training/exercises/ExerciseDetailPage.tsx'), 'ExerciseDetailPage')
+const ExerciseFormPage = lazyPage(() => import('../features/training/exercises/ExerciseFormPage.tsx'), 'ExerciseFormPage')
+const ExercisesPage = lazyPage(() => import('../features/training/exercises/ExercisesPage.tsx'), 'ExercisesPage')
+const HistoryPage = lazyPage(() => import('../features/training/history/HistoryPage.tsx'), 'HistoryPage')
+const SessionDetailPage = lazyPage(() => import('../features/training/history/SessionDetailPage.tsx'), 'SessionDetailPage')
+const RoutineEditorPage = lazyPage(() => import('../features/training/routines/RoutineEditorPage.tsx'), 'RoutineEditorPage')
+const RoutinesPage = lazyPage(() => import('../features/training/routines/RoutinesPage.tsx'), 'RoutinesPage')
+const SessionPage = lazyPage(() => import('../features/training/session/SessionPage.tsx'), 'SessionPage')
 
 function App() {
   // undefined = still reading the database; 0 = first launch (no profile yet).
