@@ -64,6 +64,11 @@ export const id: Messages = {
     weightChange: 'Perubahan berat',
     goal: 'Target berat',
     noGoal: 'Belum ada target berat. Atur di tab Progres.',
+    backupTitle: 'Backup',
+    backupNever: 'Belum pernah backup.',
+    backupLast: 'Backup terakhir',
+    backupDaysAgo: 'hari yang lalu.',
+    backupHint: 'Datamu hanya tersimpan di perangkat ini. Export backup di Profil › Data.',
   },
   weekdayShort: {
     mon: 'Sen',

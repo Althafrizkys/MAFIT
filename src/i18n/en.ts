@@ -62,6 +62,11 @@ export const en = {
     weightChange: 'Weight change',
     goal: 'Weight goal',
     noGoal: 'No target weight yet. Set one on Progress.',
+    backupTitle: 'Backup',
+    backupNever: 'No backup yet.',
+    backupLast: 'Last backup',
+    backupDaysAgo: 'days ago.',
+    backupHint: 'Your data lives only on this device. Export a backup in Profile › Data.',
   },
   weekdayShort: {
     mon: 'Mon',

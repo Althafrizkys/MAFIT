@@ -9,7 +9,10 @@ import { ensureInitialTarget, getTargetForDate } from '../../db/nutritionTargets
 import { getActiveRoutine } from '../../db/routines.ts'
 import { getActiveSession, getLastFinishedSession } from '../../db/sessions.ts'
 import type { BodyWeightLog, Routine, WorkoutSession } from '../../db/types.ts'
+import { getLastExportAt } from '../../db/backup.ts'
 import { getWeightGoalForDate } from '../../db/weightGoals.ts'
+import { backupReminder } from '../../domain/backupReminder.ts'
+import type { BackupReminder } from '../../domain/backupReminder.ts'
 import { sumTotals } from '../../domain/dailyTotals.ts'
 import { overviewWeeks, progressOverview } from '../../domain/overview.ts'
 import { plannedDay, rotationSlots, weekSlots } from '../../domain/schedule.ts'
@@ -52,6 +55,7 @@ export function HomePage() {
       ]),
       getWeightGoalForDate(today),
     ])
+    const [lastExportAt, profile] = await Promise.all([getLastExportAt(), db.profile.get('me')])
     const [sessions, recentEntries, targets, weights] = recent
     return {
       session: session ?? null,
@@ -65,6 +69,10 @@ export function HomePage() {
         today,
       ),
       goal: goal ?? null,
+      // "Now" is read inside the query, not during render (docs/phase-6-plan.md, Q2).
+      backup: profile
+        ? backupReminder({ lastExportAt, profileCreatedAt: profile.createdAt, now: Date.now() })
+        : ({ due: false } as const),
     }
   }, [today])
 
@@ -72,6 +80,7 @@ export function HomePage() {
 
   return (
     <Page title={t('home.title')}>
+      {data.backup.due && <BackupReminderCard reminder={data.backup} />}
       <TodayWorkoutCard session={data.session} routine={data.routine} today={today} />
       <CardLink to="/nutrition" label={t('home.nutrition')}>
         <NutritionSummary totals={data.totals} target={data.target} />
@@ -295,6 +304,22 @@ function WeightCard({ log }: { log: BodyWeightLog | null }) {
       ) : (
         <Hint title={t('home.noWeight')} />
       )}
+    </CardLink>
+  )
+}
+
+/** Shown when the last backup is 7 or more days old (docs/phase-6-plan.md, Q2). */
+function BackupReminderCard({ reminder }: { reminder: Extract<BackupReminder, { due: true }> }) {
+  return (
+    <CardLink to="/profile" label={t('home.backupTitle')}>
+      <Hint
+        title={
+          reminder.neverExported
+            ? t('home.backupNever')
+            : `${t('home.backupLast')} ${reminder.daysSince} ${t('home.backupDaysAgo')}`
+        }
+        description={t('home.backupHint')}
+      />
     </CardLink>
   )
 }
