@@ -1,7 +1,7 @@
 # MAFIT — Product Requirements Document
 
-**Version:** 1.8  
-**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27)  
+**Version:** 1.9  
+**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29)  
 **Platform:** Web — Progressive Web App (PWA), mobile-first  
 **Primary Device:** iPhone (installed to Home Screen via Safari)  
 **Product Type:** Personal Fitness Management Application  
@@ -198,6 +198,8 @@ Informasi makanan:
 Database makanan bawaan diprioritaskan untuk **makanan yang umum dikonsumsi di Indonesia**.
 
 Sumber database makanan dan lisensinya masih perlu divalidasi.
+
+Diputuskan di v1.9: database bawaan berisi 125 bahan dasar yang umum di Indonesia, dengan nilai gizi dari USDA FoodData Central SR Legacy (domain publik, CC0). Takaran 100 g, atau per buah dengan berat porsi USDA untuk bahan yang dihitung per buah. Nama EN dan ID. Disimpan sebagai data statis di app (bukan di database, tidak masuk backup); entri memakai `foodId` "builtin:<key>" dengan snapshot gizi seperti biasa. Makanan bawaan tidak bisa diedit atau dihapus. Add food menampilkan makanan bawaan dan custom food dalam satu daftar dengan label "Built-in", dan pencarian mencocokkan nama dalam kedua bahasa. Masakan jadi (nasi goreng, rendang) dan data TKPI belum tersedia: TKPI tidak memiliki lisensi pakai ulang yang bisa ditemukan. Detail di 13.13 dan `docs/phase-6-food-data-spike.md`.
 
 ## 5.3 Custom Food
 
@@ -608,6 +610,8 @@ Diputuskan di v1.6: satu file JSON tanpa enkripsi (berisi versi format dan versi
 
 Diputuskan di v1.8: format backup 2 (skema v5) menyertakan progress photos sebagai base64 dan weight goals, sehingga file bisa jauh lebih besar. Backup format 1 tetap bisa di-import.
 
+Diputuskan di v1.9: tidak ada cloud backup selama MAFIT tanpa server. Home menampilkan pengingat bila backup terakhir 7 hari atau lebih (tanpa backup: dihitung dari tanggal profil dibuat), dengan arahan ke Profile › Data. Pengingat hilang setelah export.
+
 ---
 
 # 10. NOTIFICATION SYSTEM
@@ -962,6 +966,18 @@ Detail lengkap ada di `docs/phase-5-plan.md` dan `docs/phase-5-illustration-spik
 - Skema v5 menambah tabel `progressPhotos` dan `weightGoals` (`&effectiveDate`). Format backup 2.
 - UX refinement (Phase 5) menunggu daftar masalah dari pemakaian nyata; tidak ada perbaikan yang dikarang.
 
+
+## 13.13 Phase 6 Decisions (v1.9)
+
+Detail lengkap ada di `docs/phase-6-plan.md`, `docs/phase-6-food-data-spike.md`, dan `docs/phase-6-food-list.md`.
+
+- Tetap tanpa server untuk sekarang (13.2 tidak berubah). Account system, cloud backup, cross-device sync, dan notifikasi tetap di roadmap sebagai "butuh server"; dibuka lagi bila MAFIT dipakai di dua perangkat atau dibagikan ke teman.
+- Barcode scanning tidak dikerjakan: Safari iOS belum mendukung `BarcodeDetector` secara default (butuh library WebAssembly), cakupan produk Indonesia di Open Food Facts tipis, pencarian hanya online, dan barcode terkirim ke layanan luar (bertentangan dengan NFR privasi).
+- Database makanan bawaan: lihat 5.2. Data dibuat dengan `scripts/usda/extract.mjs` dari `scripts/usda/foods.json`; key makanan permanen.
+- Pengingat backup: lihat 9.5. Tanpa perubahan skema (memakai `lastExportAt` yang sudah ada).
+- Advanced analytics belum didefinisikan dan tidak dikerjakan sampai ada daftar kebutuhan.
+- Skema database dan format backup tidak berubah.
+
 ---
 
 # 14. NON-FUNCTIONAL REQUIREMENTS
@@ -1065,12 +1081,12 @@ Detail lengkap ada di `docs/phase-5-plan.md` dan `docs/phase-5-illustration-spik
 ## Phase 6 — Future
 
 - Notifications (dipindah dari Phase 5, v1.8; butuh server untuk web push).
-- Account system.
-- Cloud backup.
-- Cross-device synchronization.
-- Barcode scanning.
-- External food database.
-- Advanced analytics.
+- Account system (butuh server; ditunda, v1.9).
+- Cloud backup (butuh server; ditunda, v1.9. Pengganti: pengingat backup manual).
+- Cross-device synchronization (butuh server; ditunda, v1.9).
+- Barcode scanning (ditunda, v1.9; lihat 13.13).
+- External food database (v1.9: database bawaan dari USDA, lihat 5.2).
+- Advanced analytics (belum didefinisikan).
 
 Each phase requires testing and review.
 
@@ -1153,7 +1169,7 @@ Resolved di v1.2: onboarding flow (form singkat saat pertama dibuka: profil dan 
 
 Masih terbuka (dijawab sebelum modul terkait dimulai):
 
-1. Food database source and licensing — ditunda (v1.4): Phase 1 memakai custom food.
+1. ~~Food database source and licensing~~ — resolved v1.9 (USDA FoodData Central, CC0; TKPI tanpa lisensi yang ditemukan).
 2. ~~Exercise illustration & guide source and licensing~~ — resolved v1.8 (Everkinetic, CC BY-SA 4.0; 16 latihan bawaan belum punya panduan).
 3. ~~Backup file format, encryption, and recovery~~ — resolved v1.6 (JSON tanpa enkripsi, import mengganti seluruh data).
 4. ~~Calorie minimum, peringatan, besaran defisit/surplus~~ — resolved v1.4.
@@ -1169,7 +1185,7 @@ Masih terbuka (dijawab sebelum modul terkait dimulai):
 14. ~~Onboarding flow~~ — resolved v1.2.
 15. ~~Perilaku jika Sex tidak diisi~~ — resolved v1.2 (wajib diisi).
 16. ~~Relasi FitnessGoal & nutrition goal~~ — resolved v1.4 (sama). ~~Target weight~~ — resolved v1.8 (WeightGoal, lihat 8.6).
-17. Perbedaan NutritionTarget vs DailyTargetHistory masih terbuka. ~~BodyFatLog vs BodyMeasurement~~ — resolved v1.7 (satu tabel).
+17. ~~Perbedaan NutritionTarget vs DailyTargetHistory~~ — resolved v1.9 (satu entitas: target nutrisi dengan tanggal berlaku sudah menyimpan histori). ~~BodyFatLog vs BodyMeasurement~~ — resolved v1.7 (satu tabel).
 18. MealTemplate: fitur ditambahkan atau entitas dihapus.
 19. ~~Definisi PR "Best reps"~~ — resolved v1.7 (lihat 6.8).
 20. ~~Progressive overload: hanya perbandingan atau juga saran beban~~ — resolved v1.7 (perbandingan saja).
@@ -1236,6 +1252,14 @@ Product statement:
 ---
 
 # 22. CHANGELOG
+
+## v1.9 — 2026-11-29
+
+- Phase 6 direncanakan: tetap tanpa server; account, cloud backup, sync, notifikasi, dan barcode ditunda dengan alasan tercatat (13.13).
+- Database makanan bawaan dari USDA FoodData Central (125 bahan, CC0) dengan atribusi di Credits (5.2).
+- Pengingat backup di Home bila backup terakhir 7 hari atau lebih (9.5).
+- Open questions #1 dan #17 resolved.
+- Skema database dan format backup tidak berubah.
 
 ## v1.8 — 2026-11-27
 
@@ -1308,4 +1332,4 @@ Product statement:
 
 - Draft awal.
 
-**Document Status: APPROVED — v1.8.**
+**Document Status: APPROVED — v1.9.**

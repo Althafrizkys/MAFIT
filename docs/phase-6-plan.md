@@ -1,6 +1,6 @@
 # Rencana Phase 6 — Future
 
-**Status:** DISETUJUI (2026-11-28) — semua saran Q1–Q6. Q1 = tanpa server untuk sekarang. Pengingat backup (Q2) disetujui sebagai fitur; nilai N ditentukan saat rencana fitur (langkah 3).
+**Status:** DISETUJUI (2026-11-28) — semua saran Q1–Q6. Q1 = tanpa server untuk sekarang. Pengingat backup (Q2) dibangun dengan N = 7 hari (dipilih Claude atas izin pemilik app untuk bekerja tanpa persetujuan per langkah, 2026-11-29). Makanan bawaan USDA dibangun. PRD v1.9 mencatat keputusan Phase 6. Langkah 1 (UX refinement) dan advanced analytics masih menunggu daftar dari pemilik app.
 
 ## 0. Cakupan dan temuan
 
