@@ -20,7 +20,7 @@
     ["egg-fried", 173423, "eggs", "Egg, fried", "Telur ceplok", { "grams": 46, "en": "egg", "id": "butir" }],
     ["egg-raw", 171287, "eggs", "Egg, whole, raw", "Telur ayam, mentah", { "grams": 50, "en": "egg", "id": "butir" }],
     ["egg-white-raw", 172183, "eggs", "Egg white, raw", "Putih telur, mentah"],
-    ["duck-egg-raw", 172189, "eggs", "Duck egg, raw", "Telur bebek, mentah"],
+    ["duck-egg-raw", 172189, "eggs", "Duck egg, raw", "Telur bebek, mentah", { "grams": 70, "en": "egg", "id": "butir" }],
 
     ["chicken-breast-roasted", 171477, "meat", "Chicken breast, skinless, roasted", "Dada ayam tanpa kulit, matang"],
     ["chicken-thigh-roasted", 172388, "meat", "Chicken thigh, skinless, roasted", "Paha atas ayam tanpa kulit, matang"],
@@ -47,7 +47,7 @@
 
     ["tempeh-raw", 174272, "soyNuts", "Tempeh, uncooked", "Tempe, mentah"],
     ["tempeh-cooked", 172467, "soyNuts", "Tempeh, cooked", "Tempe, matang (tanpa minyak)"],
-    ["tofu-firm", 172475, "soyNuts", "Tofu, firm", "Tahu putih"],
+    ["tofu-regular", 172476, "soyNuts", "Tofu, regular", "Tahu putih"],
     ["tofu-fried", 172451, "soyNuts", "Tofu, fried", "Tahu goreng"],
     ["soy-milk", 172446, "soyNuts", "Soy milk, unfortified", "Susu kedelai"],
     ["edamame", 168411, "soyNuts", "Edamame, prepared", "Edamame, matang"],
@@ -79,7 +79,7 @@
     ["mushroom-oyster-raw", 168580, "vegetables", "Oyster mushrooms, raw", "Jamur tiram, mentah"],
     ["onion-raw", 170000, "vegetables", "Onion, raw", "Bawang bombai, mentah"],
     ["garlic-raw", 169230, "vegetables", "Garlic, raw", "Bawang putih, mentah"],
-    ["leek-raw", 169246, "vegetables", "Leek, raw", "Daun bawang (leek), mentah"],
+    ["spring-onion-raw", 170005, "vegetables", "Spring onion, raw", "Daun bawang, mentah"],
     ["chili-red-raw", 170106, "vegetables", "Red chili, raw", "Cabai merah, mentah"],
 
     ["banana", 173944, "fruits", "Banana", "Pisang", { "grams": 118, "en": "banana", "id": "buah" }],
@@ -108,7 +108,6 @@
     ["greek-yogurt-nonfat", 170894, "dairy", "Greek yogurt, plain, nonfat", "Greek yogurt plain tanpa lemak"],
     ["cheddar", 173414, "dairy", "Cheddar cheese", "Keju cheddar"],
     ["mozzarella", 170845, "dairy", "Mozzarella cheese", "Keju mozzarella"],
-    ["whey-isolate", 173177, "dairy", "Whey protein isolate powder", "Whey protein isolate (bubuk)"],
 
     ["palm-oil", 171015, "fatsSweets", "Palm oil", "Minyak sawit"],
     ["coconut-oil", 171412, "fatsSweets", "Coconut oil", "Minyak kelapa"],
@@ -120,7 +119,7 @@
     ["sugar-white", 169655, "fatsSweets", "Sugar, granulated", "Gula pasir"],
     ["sugar-brown", 168833, "fatsSweets", "Brown sugar", "Gula cokelat (brown sugar)"],
     ["honey", 169640, "fatsSweets", "Honey", "Madu"],
-    ["soy-sauce", 174278, "fatsSweets", "Soy sauce", "Kecap asin"],
+    ["soy-sauce", 174277, "fatsSweets", "Soy sauce", "Kecap asin"],
     ["oyster-sauce", 174529, "fatsSweets", "Oyster sauce", "Saus tiram"],
     ["ketchup", 168556, "fatsSweets", "Ketchup", "Saus tomat"],
 

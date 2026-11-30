@@ -254,27 +254,31 @@ const ENTRIES: Record<string, Entry> = {
   ],
 
   // ---- Back ----
+  // Steps rewritten for MAFIT: the source text was unclear (docs/phase-5-guide-text-review.md).
   deadlift: [
     '0099',
     'Barbell Dead Lifts',
     ['hamstrings', 'calves'],
     [
       s(
-        'Stand with your feet shoulder width apart and the bar over your feet.',
-        'Berdiri dengan kaki selebar bahu dan barbel berada di atas kaki.',
+        'Stand with your feet about hip width apart and the bar over the middle of your feet.',
+        'Berdiri dengan kaki kira-kira selebar pinggul dan barbel berada di atas bagian tengah kaki.',
       ),
       s(
-        'Keeping your back straight, bend at the hips with some bend in your knees.',
-        'Dengan punggung tetap lurus, tekuk pinggul dan sedikit tekuk lutut.',
-      ),
-      s('Grasp the bar with an overhand grip, about 40 cm apart.', 'Pegang barbel dengan pegangan overhand, jarak sekitar 40 cm.'),
-      s(
-        'Stand up straight, holding the bar at arm’s length.',
-        'Berdiri tegak sambil memegang barbel dengan lengan lurus.',
+        'Bend at your hips and knees and grasp the bar with an overhand grip just outside your legs.',
+        'Tekuk pinggul dan lutut, lalu pegang barbel dengan pegangan overhand tepat di luar kaki.',
       ),
       s(
-        'Bend over again, lowering the bar to just above the floor.',
-        'Membungkuk lagi, turunkan barbel sampai tepat di atas lantai.',
+        'Keep your back straight and draw your abs in before you lift.',
+        'Luruskan punggung dan kencangkan perut sebelum mengangkat.',
+      ),
+      s(
+        'Stand up by straightening your knees and hips together, keeping the bar close to your legs and your arms straight.',
+        'Berdiri dengan meluruskan lutut dan pinggul bersamaan, barbel tetap dekat ke kaki dan lengan lurus.',
+      ),
+      s(
+        'Lower the bar with control: push your hips back, then bend your knees, with your back straight.',
+        'Turunkan barbel dengan terkontrol: dorong pinggul ke belakang, lalu tekuk lutut, punggung tetap lurus.',
       ),
     ],
     [
@@ -294,8 +298,8 @@ const ENTRIES: Record<string, Entry> = {
         'Membungkuk di atas barbel dengan lutut ditekuk dan punggung lurus.',
       ),
       s(
-        'Grasp the bar and slowly pull it to your abs, keeping your elbows close to your sides.',
-        'Pegang barbel lalu tarik perlahan ke perut, siku tetap dekat ke badan.',
+        'Grasp the bar with a reverse grip (palms facing up) and slowly pull it to your abs, keeping your elbows close to your sides.',
+        'Pegang barbel dengan telapak tangan menghadap ke atas (reverse grip), lalu tarik perlahan ke perut, siku tetap dekat ke badan.',
       ),
       s('Pause for a moment at the top.', 'Tahan sebentar di atas.'),
       s('Lower the bar to the starting position.', 'Turunkan barbel ke posisi awal.'),

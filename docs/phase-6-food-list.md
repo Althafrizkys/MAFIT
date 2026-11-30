@@ -1,10 +1,10 @@
-# Daftar makanan bawaan (USDA) — untuk ditinjau
+# Daftar makanan bawaan (USDA)
 
-**Status:** DITINJAU pemilik app (2026-11-29, docs/phase-6-plan.md, G2). Dihasilkan dari `src/data/builtInFoods.ts`.
+**Status:** DITINJAU pemilik app (2026-11-29, docs/phase-6-plan.md, G2); dikoreksi 2026-11-30 dengan persetujuan pemilik app. Dihasilkan dari `src/data/builtInFoods.ts`.
+
+Koreksi 2026-11-30: tahu putih memakai tahu biasa (bukan firm), daun bawang memakai spring onion (bukan leek), kecap asin memakai shoyu (bukan tamari), telur bebek per butir, dan whey protein isolate dihapus karena datanya tidak wajar untuk isolate.
 
 Nilai per takaran. Takaran 100 g kecuali tertulis per buah/lembar/butir (berat satu buah dari USDA). Untuk mengubah nama atau takaran, edit `scripts/usda/foods.json` lalu jalankan ulang `scripts/usda/extract.mjs`.
-
-Yang perlu kamu cek: nama Indonesia, apakah bahannya relevan, dan bahan penting yang belum ada.
 
 ## Nasi, umbi, roti, mi (14)
 
@@ -33,7 +33,7 @@ Yang perlu kamu cek: nama Indonesia, apakah bahannya relevan, dan bahan penting 
 | Telur ceplok | Egg, fried | 1 butir (46 g) | 90 | 6.3 | 0.4 | 6.8 | 173423 |
 | Telur ayam, mentah | Egg, whole, raw | 1 butir (50 g) | 72 | 6.3 | 0.4 | 4.8 | 171287 |
 | Putih telur, mentah | Egg white, raw | 100 g | 52 | 10.9 | 0.7 | 0.2 | 172183 |
-| Telur bebek, mentah | Duck egg, raw | 100 g | 185 | 12.8 | 1.5 | 13.8 | 172189 |
+| Telur bebek, mentah | Duck egg, raw | 1 butir (70 g) | 130 | 9 | 1 | 9.6 | 172189 |
 
 ## Daging dan ayam (9)
 
@@ -72,7 +72,7 @@ Yang perlu kamu cek: nama Indonesia, apakah bahannya relevan, dan bahan penting 
 |---|---|---|---|---|---|---|---|
 | Tempe, mentah | Tempeh, uncooked | 100 g | 192 | 20.3 | 7.6 | 10.8 | 174272 |
 | Tempe, matang (tanpa minyak) | Tempeh, cooked | 100 g | 195 | 19.9 | 7.6 | 11.4 | 172467 |
-| Tahu putih | Tofu, firm | 100 g | 144 | 17.3 | 2.8 | 8.7 | 172475 |
+| Tahu putih | Tofu, regular | 100 g | 76 | 8.1 | 1.9 | 4.8 | 172476 |
 | Tahu goreng | Tofu, fried | 100 g | 270 | 18.8 | 8.9 | 20.2 | 172451 |
 | Susu kedelai | Soy milk, unfortified | 100 g | 54 | 3.3 | 6.3 | 1.8 | 172446 |
 | Edamame, matang | Edamame, prepared | 100 g | 121 | 11.9 | 8.9 | 5.2 | 168411 |
@@ -108,7 +108,7 @@ Yang perlu kamu cek: nama Indonesia, apakah bahannya relevan, dan bahan penting 
 | Jamur tiram, mentah | Oyster mushrooms, raw | 100 g | 33 | 3.3 | 6.1 | 0.4 | 168580 |
 | Bawang bombai, mentah | Onion, raw | 100 g | 40 | 1.1 | 9.3 | 0.1 | 170000 |
 | Bawang putih, mentah | Garlic, raw | 100 g | 149 | 6.4 | 33.1 | 0.5 | 169230 |
-| Daun bawang (leek), mentah | Leek, raw | 100 g | 61 | 1.5 | 14.2 | 0.3 | 169246 |
+| Daun bawang, mentah | Spring onion, raw | 100 g | 32 | 1.8 | 7.3 | 0.2 | 170005 |
 | Cabai merah, mentah | Red chili, raw | 100 g | 40 | 1.9 | 8.8 | 0.4 | 170106 |
 
 ## Buah (17)
@@ -133,7 +133,7 @@ Yang perlu kamu cek: nama Indonesia, apakah bahannya relevan, dan bahan penting 
 | Kurma (medjool) | Dates (medjool) | 1 butir (24 g) | 66 | 0.4 | 18 | 0 | 168191 |
 | Daging kelapa, mentah | Coconut meat, raw | 100 g | 354 | 3.3 | 15.2 | 33.5 | 170169 |
 
-## Susu dan olahannya (9)
+## Susu dan olahannya (8)
 
 | Nama (ID) | Nama (EN) | Takaran | kcal | P | K | L | USDA |
 |---|---|---|---|---|---|---|---|
@@ -145,7 +145,6 @@ Yang perlu kamu cek: nama Indonesia, apakah bahannya relevan, dan bahan penting 
 | Greek yogurt plain tanpa lemak | Greek yogurt, plain, nonfat | 100 g | 59 | 10.2 | 3.6 | 0.4 | 170894 |
 | Keju cheddar | Cheddar cheese | 100 g | 403 | 22.9 | 3.4 | 33.3 | 173414 |
 | Keju mozzarella | Mozzarella cheese | 100 g | 299 | 22.2 | 2.4 | 22.1 | 170845 |
-| Whey protein isolate (bubuk) | Whey protein isolate powder | 100 g | 359 | 58.1 | 29.1 | 1.2 | 173177 |
 
 ## Minyak, gula, bumbu (13)
 
@@ -161,7 +160,7 @@ Yang perlu kamu cek: nama Indonesia, apakah bahannya relevan, dan bahan penting 
 | Gula pasir | Sugar, granulated | 100 g | 387 | 0 | 100 | 0 | 169655 |
 | Gula cokelat (brown sugar) | Brown sugar | 100 g | 380 | 0.1 | 98.1 | 0 | 168833 |
 | Madu | Honey | 100 g | 304 | 0.3 | 82.4 | 0 | 169640 |
-| Kecap asin | Soy sauce | 100 g | 60 | 10.5 | 5.6 | 0.1 | 174278 |
+| Kecap asin | Soy sauce | 100 g | 53 | 8.1 | 4.9 | 0.6 | 174277 |
 | Saus tiram | Oyster sauce | 100 g | 51 | 1.4 | 10.9 | 0.3 | 174529 |
 | Saus tomat | Ketchup | 100 g | 101 | 1 | 27.4 | 0.1 | 168556 |
 
@@ -181,4 +180,4 @@ Yang perlu kamu cek: nama Indonesia, apakah bahannya relevan, dan bahan penting 
 | Es krim vanila | Vanilla ice cream | 100 g | 207 | 3.5 | 23.6 | 11 | 167575 |
 | Granola | Granola | 100 g | 489 | 13.7 | 53.9 | 24.3 | 171646 |
 
-Total: 125 makanan. P = protein, K = karbohidrat, L = lemak (gram).
+Total: 124 makanan. P = protein, K = karbohidrat, L = lemak (gram).
