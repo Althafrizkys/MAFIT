@@ -8,6 +8,11 @@ export const id: Messages = {
     back: 'Kembali',
     cancel: 'Batal',
   },
+  screenError: {
+    title: 'Layar ini gagal dibuka',
+    description: 'Datamu aman. Muat ulang app untuk mencoba lagi. Kalau sedang offline, sambungkan internet dulu.',
+    reload: 'Muat ulang app',
+  },
   nav: {
     home: 'Beranda',
     nutrition: 'Nutrisi',

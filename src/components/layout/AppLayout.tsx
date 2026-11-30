@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useRef } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { WorkoutBackground } from '../../features/training/session/WorkoutBackground.tsx'
+import { ScreenErrorBoundary } from './ScreenErrorBoundary.tsx'
 import { TabBar } from './TabBar.tsx'
 
 export function AppLayout() {
@@ -23,9 +24,11 @@ export function AppLayout() {
     <div className="fixed inset-0 flex flex-col bg-bg">
       <div ref={scrollRef} className="flex-1 overflow-y-auto overscroll-contain pb-6">
         {/* Screens load on first visit (src/app/lazyPage.ts); the tab bar stays meanwhile. */}
-        <Suspense fallback={null}>
-          <Outlet />
-        </Suspense>
+        <ScreenErrorBoundary resetKey={pathname}>
+          <Suspense fallback={null}>
+            <Outlet />
+          </Suspense>
+        </ScreenErrorBoundary>
       </div>
       <TabBar />
       <WorkoutBackground />

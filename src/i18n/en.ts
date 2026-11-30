@@ -6,6 +6,11 @@ export const en = {
     back: 'Back',
     cancel: 'Cancel',
   },
+  screenError: {
+    title: 'This screen could not open',
+    description: 'Your data is safe. Reload the app to try again. If you are offline, connect to the internet first.',
+    reload: 'Reload app',
+  },
   nav: {
     home: 'Home',
     nutrition: 'Nutrition',
