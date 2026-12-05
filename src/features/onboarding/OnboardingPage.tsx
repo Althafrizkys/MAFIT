@@ -149,6 +149,7 @@ export function OnboardingPage() {
               options={GOAL_OPTIONS()}
               value={form.fitnessGoal}
               onChange={(v) => update('fitnessGoal', v)}
+              columns={2}
             />
           </Field>
 

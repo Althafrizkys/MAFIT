@@ -3,11 +3,13 @@ import type { ReactNode } from 'react'
 import { Card } from '../../../components/ui/Card.tsx'
 import { inputClass } from '../../../components/ui/Field.tsx'
 import type { Exercise } from '../../../db/types.ts'
-import { MUSCLE_GROUPS } from '../../../domain/exercises.ts'
-import type { MuscleGroup } from '../../../domain/exercises.ts'
+import { EQUIPMENT, MUSCLE_GROUPS } from '../../../domain/exercises.ts'
+import type { Equipment, MuscleGroup } from '../../../domain/exercises.ts'
 import { t } from '../../../i18n/index.ts'
+import { filterExercises, NO_FILTER } from './exerciseFilter.ts'
+import type { ExerciseFilter } from './exerciseFilter.ts'
 
-/** Search box + muscle filter above a list of exercises; each row is rendered by the caller. */
+/** Search box + muscle and equipment filters (PRD 7.4) above a list of exercises; each row is rendered by the caller. */
 export function ExerciseFilterList({
   exercises,
   renderRow,
@@ -15,35 +17,45 @@ export function ExerciseFilterList({
   exercises: Exercise[]
   renderRow: (exercise: Exercise) => ReactNode
 }) {
-  const [query, setQuery] = useState('')
-  const [muscle, setMuscle] = useState<MuscleGroup | ''>('')
+  const [filter, setFilter] = useState<ExerciseFilter>(NO_FILTER)
+  const update = (patch: Partial<ExerciseFilter>) => setFilter((current) => ({ ...current, ...patch }))
 
-  const needle = query.trim().toLowerCase()
-  const visible = exercises.filter(
-    (e) => (muscle === '' || e.muscleGroup === muscle) && (needle === '' || e.name.toLowerCase().includes(needle)),
-  )
+  const visible = filterExercises(exercises, filter)
 
   return (
     <>
-      <div className="grid grid-cols-[1fr_auto] gap-2">
+      <div className="grid grid-cols-2 gap-2">
         <input
           type="search"
           aria-label={t('exercises.search')}
           placeholder={t('exercises.search')}
-          className={inputClass}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          className={`${inputClass} col-span-2`}
+          value={filter.query}
+          onChange={(e) => update({ query: e.target.value })}
         />
         <select
           aria-label={t('exercises.muscleFilter')}
           className={inputClass}
-          value={muscle}
-          onChange={(e) => setMuscle(e.target.value as MuscleGroup | '')}
+          value={filter.muscleGroup}
+          onChange={(e) => update({ muscleGroup: e.target.value as MuscleGroup | '' })}
         >
           <option value="">{t('exercises.allMuscles')}</option>
           {MUSCLE_GROUPS.map((group) => (
             <option key={group} value={group}>
               {t(`muscle.${group}`)}
+            </option>
+          ))}
+        </select>
+        <select
+          aria-label={t('exercises.equipmentFilter')}
+          className={inputClass}
+          value={filter.equipment}
+          onChange={(e) => update({ equipment: e.target.value as Equipment | '' })}
+        >
+          <option value="">{t('exercises.allEquipment')}</option>
+          {EQUIPMENT.map((item) => (
+            <option key={item} value={item}>
+              {t(`equipment.${item}`)}
             </option>
           ))}
         </select>

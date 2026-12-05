@@ -227,8 +227,9 @@ function ScheduleCard({ routine, today }: { routine: Routine | null; today: stri
               <span className={`text-xs ${slot.isCurrent ? 'font-bold text-fg' : 'text-secondary'}`}>
                 {t(`weekdayShort.${WEEKDAY_KEYS[weekday]!}`)}
               </span>
+              {/* Never split a word: a word too long for the column ends in "…" instead. */}
               <span
-                className={`line-clamp-2 w-full text-xs break-words ${slot.isRest ? 'text-secondary' : 'font-semibold'}`}
+                className={`line-clamp-2 w-full text-xs text-ellipsis ${slot.isRest ? 'text-secondary' : 'font-semibold'}`}
               >
                 {slot.day?.name ?? t('home.rest')}
               </span>

@@ -58,4 +58,12 @@ describe('formatSigned', () => {
     expect(formatSigned(0, (v) => `${v} kg`)).toBe('±0 kg')
     expect(formatSigned(1e-12, String)).toBe('±0')
   })
+
+  it('writes ±0 when the formatted value rounds to zero, never −0', () => {
+    const kg = (v: number) => `${Number(v.toFixed(1))} kg`
+    expect(formatSigned(-0.04, kg)).toBe('±0 kg')
+    expect(formatSigned(0.04, kg)).toBe('±0 kg')
+    expect(formatSigned(-0.06, kg)).toBe('−0.1 kg')
+    expect(formatSigned(0.4, (v) => `${Math.round(v)} kg`)).toBe('±0 kg')
+  })
 })

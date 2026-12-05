@@ -50,7 +50,8 @@ export const id: Messages = {
     resumeWorkout: 'Lanjutkan latihan',
     logWeight: 'Catat berat',
     schedule: 'Jadwal latihan',
-    rest: 'Istirahat',
+    // Short on purpose: the weekly strip column is narrow (docs/ux-refinement-plan.md, Q1).
+    rest: 'Libur',
     today: 'Hari ini',
     next: 'Berikutnya',
     noSchedule: 'Belum ada program aktif.',
@@ -254,6 +255,8 @@ export const id: Messages = {
     search: 'Cari gerakan',
     muscleFilter: 'Kelompok otot',
     allMuscles: 'Semua otot',
+    equipmentFilter: 'Alat',
+    allEquipment: 'Semua alat',
     noMatch: 'Tidak ada gerakan yang cocok.',
     customTag: 'Buatan sendiri',
     hiddenTag: 'Disembunyikan',

@@ -143,7 +143,7 @@ function TargetsView({
 
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5 pb-4">
         <Field label={t('targets.goal')}>
-          <Segmented label={t('targets.goal')} options={GOAL_OPTIONS()} value={goal} onChange={chooseGoal} />
+          <Segmented label={t('targets.goal')} options={GOAL_OPTIONS()} value={goal} onChange={chooseGoal} columns={2} />
         </Field>
         <p className="-mt-3 text-sm text-secondary">
           {t(GOAL_NOTES[goal])} {t('targets.maintenanceIs')} {Math.round(recommendation.tdee)} kcal.

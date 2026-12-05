@@ -149,7 +149,13 @@ export function AddPhotoPage() {
         />
       </Field>
       <Field label={t('photos.labelTitle')}>
-        <Segmented label={t('photos.labelTitle')} options={labelOptions()} value={label} onChange={setLabel} />
+        <Segmented
+          label={t('photos.labelTitle')}
+          options={labelOptions()}
+          value={label}
+          onChange={setLabel}
+          columns={2}
+        />
       </Field>
       <label
         className={`flex min-h-12 cursor-pointer items-center justify-center rounded-control border border-border font-semibold ${

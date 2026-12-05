@@ -252,6 +252,8 @@ export const en = {
     search: 'Search exercises',
     muscleFilter: 'Muscle group',
     allMuscles: 'All muscles',
+    equipmentFilter: 'Equipment',
+    allEquipment: 'All equipment',
     noMatch: 'No exercises match.',
     customTag: 'Custom',
     hiddenTag: 'Hidden',
