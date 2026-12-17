@@ -1,7 +1,7 @@
 # MAFIT — Product Requirements Document
 
-**Version:** 1.14  
-**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29; v1.10, v1.11, v1.12, v1.13, dan v1.14 updates 2026-12-18)  
+**Version:** 1.15  
+**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29; v1.10 sampai v1.15 updates 2026-12-18)  
 **Platform:** Web — Progressive Web App (PWA), mobile-first  
 **Primary Device:** iPhone (installed to Home Screen via Safari)  
 **Product Type:** Personal Fitness Management Application  
@@ -462,7 +462,7 @@ Detail exercise dapat memiliki:
 
 Ilustrasi dan animasi dikembangkan bertahap sesuai ketersediaan aset dan lisensi.
 
-Diputuskan di v1.8: sumber panduan = Everkinetic (`github.com/everkinetic/data`, CC BY-SA 4.0). 52 dari 68 latihan bawaan mendapat panduan (43 cocok, 9 varian dengan catatan): dua ilustrasi posisi, langkah, tips, dan otot sekunder (memenuhi sebagian 7.1). Ilustrasi line art diwarnai mengikuti tema; teks disunting dan diterjemahkan. Atribusi di Profile › Credits. Sejak v1.13 kedua ilustrasi tampil sebagai satu gambar yang bisa diputar (13.17). Sejak v1.14 ke-68 latihan bawaan punya panduan: 58 dengan ilustrasi, 10 berupa teks saja (13.18); animasi gerakan penuh, visualisasi otot target, common mistakes, dan alternative exercises belum ada. Latihan buatan sendiri tidak punya panduan. Detail di 13.12 dan `docs/phase-5-illustration-spike.md`.
+Diputuskan di v1.8: sumber panduan = Everkinetic (`github.com/everkinetic/data`, CC BY-SA 4.0). 52 dari 68 latihan bawaan mendapat panduan (43 cocok, 9 varian dengan catatan): dua ilustrasi posisi, langkah, tips, dan otot sekunder (memenuhi sebagian 7.1). Ilustrasi line art diwarnai mengikuti tema; teks disunting dan diterjemahkan. Atribusi di Profile › Credits. Sejak v1.13 kedua ilustrasi tampil sebagai satu gambar yang bisa diputar (13.17). Sejak v1.14 ke-68 latihan bawaan punya panduan (13.18), dan sejak v1.15 semuanya bergambar: 10 ilustrasi dibuat dengan AI (13.19); animasi gerakan penuh, visualisasi otot target, common mistakes, dan alternative exercises belum ada. Latihan buatan sendiri tidak punya panduan. Detail di 13.12 dan `docs/phase-5-illustration-spike.md`.
 
 ## 7.4 Filtering
 
@@ -1054,9 +1054,20 @@ Keputusan pemilik app (2026-12-18), untuk 16 latihan bawaan yang tidak ada di Ev
 
 - **3 ilustrasi baru dari wger** (CC BY-SA 3.0, gambar garis, bukan video): Pec Deck (gambar "Butterfly" oleh Everkinetic), Machine Shoulder Press (gambar wger.de), dan Hanging Leg Raise (gambar "Leg Raises, Lying" oleh Everkinetic, ditandai varian). Latar dibuat transparan agar garis mengikuti warna tema; posisi awal ditampilkan lebih dulu. File: `public/guides/wger-<id>-1.png` dan `-2.png`.
 - **3 varian dari gambar Everkinetic yang sudah ada:** Cable Lateral Raise (Lateral Dumbbell Raises), Machine Row (Seated Cable Rows), Bodyweight Squat (Squats using Dumbbells). Catatan di atas gambar: "Ilustrasi menunjukkan varian", karena langkahnya menjelaskan latihan aslinya.
-- **10 latihan berupa teks saja** (tanpa gambar): One-Arm Dumbbell Row, Arnold Press, Face Pull, Wrist Curl, Bulgarian Split Squat, Hip Thrust, Glute Bridge, Russian Twist, Kettlebell Swing, Power Clean.
+- **10 latihan berupa teks saja** (tanpa gambar): One-Arm Dumbbell Row, Arnold Press, Face Pull, Wrist Curl, Bulgarian Split Squat, Hip Thrust, Glute Bridge, Russian Twist, Kettlebell Swing, Power Clean. Sejak v1.15 kesepuluhnya bergambar AI (13.19).
 - Langkah, tips, dan otot sekunder ke-16 latihan ini ditulis untuk MAFIT (en dan id), bukan dari Everkinetic. Baris atribusi di bawah panduan menyesuaikan sumbernya; latihan teks saja tidak punya baris atribusi. Profile › Credits mendapat bagian "Ilustrasi dari wger".
 - Kode: `src/data/mafitGuides.ts`, `src/data/guideImages.ts`, `src/data/exerciseGuides.ts`, `ExerciseGuideSection.tsx`, `CreditsPage.tsx`. Gambar PNG ikut disimpan untuk offline. Tanpa dependency baru, tanpa perubahan skema database dan format backup.
+
+## 13.19 Ilustrasi AI untuk 10 Latihan (v1.15)
+
+Keputusan pemilik app (2026-12-18), sesudah tes gambar AI untuk Glute Bridge dan Hip Thrust:
+
+- Ke-10 latihan yang tadinya teks saja (13.18) mendapat dua ilustrasi gambar garis buatan AI, bergaya mirip Everkinetic (kepala botak, tanpa baju, celana pendek, tanpa alas kaki, garis hitam tanpa arsiran).
+- Dibuat dengan generator gambar Figma (akun kampus pemilik app) dari teks saja, tanpa gambar Everkinetic sebagai contoh. Kedua posisi digambar dalam satu gambar agar orang dan alatnya sama, lalu dipotong, disejajarkan pada titik tumpu (kaki atau bangku), dan latarnya dibuat transparan. Kalau gambar AI-nya sendiri tidak konsisten (Bulgarian Split Squat, Hip Thrust, Glute Bridge), posisinya diambil di tengah sehingga kaki dan alat sama-sama sedikit bergeser.
+- Canva dicoba lebih dulu (dengan gambar Everkinetic sebagai contoh), tapi kuota kredit AI-nya habis; hasil Canva tidak dipakai.
+- Baris atribusi: "Ilustrasi dibuat dengan AI untuk MAFIT." Profile › Credits menyebutkannya. Status hak cipta gambar buatan AI tidak diverifikasi.
+- Player menyesuaikan bentuk gambar: bingkai tetap setinggi ±15,5rem, gambar yang melebar (misalnya Glute Bridge) memakai lebar kartu. Ilustrasi Everkinetic tetap seukuran sebelumnya; gambar wger ikut memakai bentuk aslinya.
+- File: `public/guides/ai-<kunci latihan>-1.png` dan `-2.png` (±900 KB untuk 20 file, ikut disimpan untuk offline). Kode: `src/data/mafitGuides.ts`, `src/data/guideImages.ts`, `src/data/exerciseGuides.ts`, `ExerciseGuideSection.tsx`. Tanpa dependency baru, tanpa perubahan skema database dan format backup.
 
 ---
 
@@ -1332,6 +1343,10 @@ Product statement:
 ---
 
 # 22. CHANGELOG
+
+## v1.15 — 2026-12-18
+
+- 10 latihan yang tadinya teks saja mendapat ilustrasi buatan AI yang bisa diputar; semua 68 latihan bawaan kini bergambar. Bingkai gambar mengikuti bentuk ilustrasi (7.3, 13.19).
 
 ## v1.14 — 2026-12-18
 

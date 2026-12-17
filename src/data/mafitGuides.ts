@@ -8,41 +8,53 @@
 //   position put first. The changed files in public/guides are shared under the same license.
 // - Cable Lateral Raise, Machine Row, Bodyweight Squat: Everkinetic drawings of a similar
 //   exercise, shown as a variant (see ./exerciseGuides.ts for their license).
-// Ten exercises have no illustration yet.
+// - The other ten: drawn with AI for MAFIT (Figma's image generator, text prompts only),
+//   both positions in one picture, then split, aligned and made transparent (PRD 13.19).
 import type { MuscleGroup } from '../domain/exercises.ts'
 import type { ExerciseGuide, GuideText } from './exerciseGuides.ts'
-import { everkineticImages, wgerImages } from './guideImages.ts'
+import { EVERKINETIC_ASPECT, aiImages, everkineticImages, wgerImages } from './guideImages.ts'
 
 const s = (en: string, id: string): GuideText => ({ en, id })
 
-type Picture = Pick<ExerciseGuide, 'imageCredit' | 'sourceTitle' | 'variant'> & { images: readonly [string, string] }
+type Picture = Pick<ExerciseGuide, 'imageCredit' | 'imageAspect' | 'sourceTitle' | 'variant'> & {
+  images: readonly [string, string]
+}
 
-const wger = (id: number, sourceTitle: string, variant = false): Picture => ({
+/** wger drawings, with the size of the PNG files. */
+const wger = (id: number, sourceTitle: string, [width, height]: [number, number], variant = false): Picture => ({
   images: wgerImages(id),
   imageCredit: 'wger',
+  imageAspect: width / height,
   sourceTitle,
   variant,
+})
+
+/** AI drawings made for MAFIT, with the size of the PNG files. */
+const ai = (key: string, width: number, height: number): Picture => ({
+  images: aiImages(key),
+  imageCredit: 'ai',
+  imageAspect: width / height,
+  sourceTitle: '',
+  variant: false,
 })
 
 /** An Everkinetic drawing of a similar exercise: always a variant. */
 const similar = (id: string, sourceTitle: string): Picture => ({
   images: everkineticImages(id),
   imageCredit: 'everkinetic',
+  imageAspect: EVERKINETIC_ASPECT,
   sourceTitle,
   variant: true,
 })
 
 const guide = (
-  picture: Picture | null,
+  picture: Picture,
   secondaryMuscles: MuscleGroup[],
   steps: GuideText[],
   tips: GuideText[] = [],
 ): ExerciseGuide => ({
-  images: picture?.images ?? null,
-  imageCredit: picture?.imageCredit ?? null,
+  ...picture,
   textCredit: 'mafit',
-  sourceTitle: picture?.sourceTitle ?? '',
-  variant: picture?.variant ?? false,
   secondaryMuscles,
   steps,
   tips,
@@ -56,7 +68,7 @@ const HIPS_UP = s(
 
 export const MAFIT_GUIDES: Readonly<Record<string, ExerciseGuide>> = {
   'pec-deck': guide(
-    wger(98, 'Butterfly'),
+    wger(98, 'Butterfly', [617, 899]),
     ['shoulders'],
     [
       s(
@@ -79,7 +91,7 @@ export const MAFIT_GUIDES: Readonly<Record<string, ExerciseGuide>> = {
     [s('Keep your back against the pad and do not let the weights slam.', 'Jaga punggung tetap menempel dan jangan biarkan beban terbanting.')],
   ),
   'machine-shoulder-press': guide(
-    wger(53, 'Shoulder Press, on Machine'),
+    wger(53, 'Shoulder Press, on Machine', [607, 887]),
     ['triceps'],
     [
       s(
@@ -96,7 +108,7 @@ export const MAFIT_GUIDES: Readonly<Record<string, ExerciseGuide>> = {
     [s('Keep your lower back against the pad; do not arch it.', 'Jaga punggung bawah tetap menempel di sandaran; jangan melengkung.')],
   ),
   'hanging-leg-raise': guide(
-    wger(125, 'Leg Raises, Lying', true),
+    wger(125, 'Leg Raises, Lying', [800, 675], true),
     ['forearms'],
     [
       s(
@@ -171,7 +183,7 @@ export const MAFIT_GUIDES: Readonly<Record<string, ExerciseGuide>> = {
     ],
   ),
   'one-arm-dumbbell-row': guide(
-    null,
+    ai('one-arm-dumbbell-row', 658, 635),
     ['biceps'],
     [
       s(
@@ -192,7 +204,7 @@ export const MAFIT_GUIDES: Readonly<Record<string, ExerciseGuide>> = {
     [s('Do not twist your body to lift the weight.', 'Jangan memutar badan untuk mengangkat beban.')],
   ),
   'arnold-press': guide(
-    null,
+    ai('arnold-press', 347, 760),
     ['triceps'],
     [
       s(
@@ -215,7 +227,7 @@ export const MAFIT_GUIDES: Readonly<Record<string, ExerciseGuide>> = {
     [s('Move smoothly and do not arch your lower back.', 'Bergerak mulus dan jangan melengkungkan punggung bawah.')],
   ),
   'face-pull': guide(
-    null,
+    ai('face-pull', 635, 760),
     ['back'],
     [
       s(
@@ -235,7 +247,7 @@ export const MAFIT_GUIDES: Readonly<Record<string, ExerciseGuide>> = {
     [s('Use a light weight and keep your upper arms at shoulder height.', 'Pakai beban ringan dan jaga lengan atas setinggi bahu.')],
   ),
   'wrist-curl': guide(
-    null,
+    ai('wrist-curl', 610, 760),
     [],
     [
       s(
@@ -253,7 +265,7 @@ export const MAFIT_GUIDES: Readonly<Record<string, ExerciseGuide>> = {
     [s('Only your wrist moves.', 'Hanya pergelangan yang bergerak.')],
   ),
   'bulgarian-split-squat': guide(
-    null,
+    ai('bulgarian-split-squat', 593, 760),
     ['glutes', 'hamstrings'],
     [
       s(
@@ -275,7 +287,7 @@ export const MAFIT_GUIDES: Readonly<Record<string, ExerciseGuide>> = {
     ],
   ),
   'hip-thrust': guide(
-    null,
+    ai('hip-thrust', 764, 456),
     ['hamstrings', 'quads'],
     [
       s(
@@ -297,7 +309,7 @@ export const MAFIT_GUIDES: Readonly<Record<string, ExerciseGuide>> = {
     ],
   ),
   'glute-bridge': guide(
-    null,
+    ai('glute-bridge', 736, 322),
     ['hamstrings'],
     [
       s(
@@ -311,7 +323,7 @@ export const MAFIT_GUIDES: Readonly<Record<string, ExerciseGuide>> = {
     [s('Push through your heels, not your toes.', 'Dorong lewat tumit, bukan ujung kaki.')],
   ),
   'russian-twist': guide(
-    null,
+    ai('russian-twist', 691, 760),
     [],
     [
       s(
@@ -328,7 +340,7 @@ export const MAFIT_GUIDES: Readonly<Record<string, ExerciseGuide>> = {
     [s('Turn from your torso, not just your arms.', 'Putar dari badan, bukan hanya lengan.')],
   ),
   'kettlebell-swing': guide(
-    null,
+    ai('kettlebell-swing', 531, 760),
     ['glutes', 'hamstrings', 'core'],
     [
       s(
@@ -356,7 +368,7 @@ export const MAFIT_GUIDES: Readonly<Record<string, ExerciseGuide>> = {
     ],
   ),
   'power-clean': guide(
-    null,
+    ai('power-clean', 600, 760),
     ['quads', 'glutes', 'back'],
     [
       s(
