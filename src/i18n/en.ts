@@ -326,6 +326,7 @@ export const en = {
     attribution: 'Illustrations and text adapted from Everkinetic, CC BY-SA 4.0.',
     attributionImages: 'Illustrations adapted from Everkinetic, CC BY-SA 4.0.',
     attributionWger: 'Illustrations adapted from wger.de, CC BY-SA 3.0.',
+    attributionAi: 'Illustrations made with AI for MAFIT.',
     creditsLink: 'Credits',
   },
   muscle: {
@@ -642,7 +643,7 @@ export const en = {
     title: 'Credits',
     linkDescription: 'Exercise guides and built-in foods',
     guidesHeading: 'Exercise illustrations and guides',
-    guidesText: 'Most exercise illustrations, and the steps, tips and secondary muscles in "How to", are adapted from the Everkinetic open data project. The guides for the 16 built-in exercises Everkinetic does not cover were written for MAFIT.',
+    guidesText: 'Most exercise illustrations, and the steps, tips and secondary muscles in "How to", are adapted from the Everkinetic open data project. The guides for the 16 built-in exercises Everkinetic does not cover were written for MAFIT, and 10 of their illustrations were made with AI (Figma) for MAFIT.',
     creator: 'Creator',
     source: 'Source',
     license: 'License',

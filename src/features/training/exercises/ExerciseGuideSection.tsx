@@ -10,17 +10,20 @@ import { getLocale, t } from '../../../i18n/index.ts'
 /** How long each position shows while the movement plays (PRD 13.17). */
 const POSITION_MS = 900
 
+/** Height of the picture, in rem; wide pictures get less when the card is too narrow (PRD 13.19). */
+const PICTURE_REM = 15.5
+
 /**
- * A line drawing coloured with the theme's text colour: the SVG is used as a mask
+ * A line drawing coloured with the theme's text colour: the image is used as a mask
  * (docs/phase-5-plan.md, I3), so it reads well in dark and light themes. Both
  * positions sit in the same grid cell; only one is visible at a time.
  */
-function Drawing({ url, visible }: { url: string; visible: boolean }) {
+function Drawing({ url, aspect, visible }: { url: string; aspect: number; visible: boolean }) {
   const mask = `url(${url}) center / contain no-repeat`
-  const style: CSSProperties = { WebkitMask: mask, mask }
+  const style: CSSProperties = { WebkitMask: mask, mask, aspectRatio: aspect }
   return (
     <div
-      className={`col-start-1 row-start-1 aspect-[216/300] w-full bg-fg transition-opacity duration-200 motion-reduce:transition-none ${visible ? 'opacity-100' : 'opacity-0'}`}
+      className={`col-start-1 row-start-1 w-full bg-fg transition-opacity duration-200 motion-reduce:transition-none ${visible ? 'opacity-100' : 'opacity-0'}`}
       style={style}
     />
   )
@@ -30,7 +33,7 @@ function Drawing({ url, visible }: { url: string; visible: boolean }) {
  * The two positions as one picture that plays like a GIF: tap to swap between them
  * every POSITION_MS, tap again to stop on the starting position (PRD 7.3, 13.17).
  */
-function MovementPlayer({ urls }: { urls: readonly [string, string] }) {
+function MovementPlayer({ urls, aspect }: { urls: readonly [string, string]; aspect: number }) {
   const [playing, setPlaying] = useState(false)
   const [showSecond, setShowSecond] = useState(false)
 
@@ -54,9 +57,9 @@ function MovementPlayer({ urls }: { urls: readonly [string, string] }) {
       aria-label={playing ? t('guide.pause') : t('guide.play')}
       className="relative flex w-full flex-col items-center gap-2 rounded-[1.25rem] bg-tint px-4 pt-4 pb-3"
     >
-      <div aria-hidden="true" className="grid w-3/5">
-        <Drawing url={urls[0]} visible={!showSecond} />
-        <Drawing url={urls[1]} visible={showSecond} />
+      <div aria-hidden="true" className="grid" style={{ width: `min(100%, ${PICTURE_REM * aspect}rem)` }}>
+        <Drawing url={urls[0]} aspect={aspect} visible={!showSecond} />
+        <Drawing url={urls[1]} aspect={aspect} visible={showSecond} />
       </div>
       <span
         aria-hidden="true"
@@ -87,7 +90,7 @@ export function ExerciseGuideSection({ guide }: { guide: ExerciseGuide }) {
             {t(variantNote)} <span className="font-semibold text-fg">{guide.sourceTitle}</span>
           </p>
         )}
-        {guide.images && <MovementPlayer urls={guide.images} />}
+        {guide.images && <MovementPlayer urls={guide.images} aspect={guide.imageAspect} />}
         <ol className="flex list-decimal flex-col gap-2 pl-5 text-sm">
           {guide.steps.map((step, i) => (
             <li key={i}>{step[locale]}</li>

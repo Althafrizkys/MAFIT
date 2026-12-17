@@ -12,7 +12,7 @@
 // Keyed by the built-in exercise key (src/db/builtInExercises.ts). Own exercises have no guide.
 import type { MuscleGroup } from '../domain/exercises.ts'
 import type { Locale, MessageKey } from '../i18n/index.ts'
-import { everkineticImages } from './guideImages.ts'
+import { EVERKINETIC_ASPECT, everkineticImages } from './guideImages.ts'
 import { MAFIT_GUIDES } from './mafitGuides.ts'
 
 export type GuideText = Record<Locale, string>
@@ -21,7 +21,9 @@ export type ExerciseGuide = {
   /** The two positions in public/guides (start first), or null for a guide with text only. */
   images: readonly [string, string] | null
   /** Who drew the illustrations, for the attribution line; null without illustrations. */
-  imageCredit: 'everkinetic' | 'wger' | null
+  imageCredit: 'everkinetic' | 'wger' | 'ai' | null
+  /** Width / height of the illustrations, so the player frame fits them. */
+  imageAspect: number
   /** Everkinetic text is adapted from their data; MAFIT text was written for the app. */
   textCredit: 'everkinetic' | 'mafit'
   /** Title of the exercise the illustration shows, at its source. Empty without illustrations. */
@@ -1065,6 +1067,7 @@ const EVERKINETIC_GUIDES: Record<string, ExerciseGuide> = Object.fromEntries(
     {
       images: everkineticImages(everkineticId),
       imageCredit: 'everkinetic',
+      imageAspect: EVERKINETIC_ASPECT,
       textCredit: 'everkinetic',
       sourceTitle,
       variant,
@@ -1084,6 +1087,7 @@ export function guideFor(builtInKey: string | null): ExerciseGuide | undefined {
 
 /** The attribution line under a guide, or null when there is nothing to credit. */
 export function guideAttribution(guide: ExerciseGuide): MessageKey | null {
+  if (guide.imageCredit === 'ai') return 'guide.attributionAi'
   if (guide.imageCredit === 'wger') return 'guide.attributionWger'
   if (guide.imageCredit === 'everkinetic') {
     return guide.textCredit === 'everkinetic' ? 'guide.attribution' : 'guide.attributionImages'

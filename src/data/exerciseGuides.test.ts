@@ -16,10 +16,10 @@ describe('exercise guides', () => {
     for (const exercise of BUILT_IN_EXERCISES) expect(guideFor(exercise.key), exercise.key).toBeDefined()
   })
 
-  it('illustrates 58 exercises, 13 of them with a variant, and leaves 10 as text only', () => {
-    expect(entries.filter(([, g]) => g.images !== null)).toHaveLength(58)
+  it('illustrates every guide, 13 with a variant and 10 with AI drawings (PRD 13.19)', () => {
+    expect(entries.filter(([, g]) => g.images === null)).toHaveLength(0)
     expect(entries.filter(([, g]) => g.variant)).toHaveLength(13)
-    expect(entries.filter(([, g]) => g.images === null).map(([key]) => key).sort()).toEqual([
+    expect(entries.filter(([, g]) => g.imageCredit === 'ai').map(([key]) => key).sort()).toEqual([
       'arnold-press',
       'bulgarian-split-squat',
       'face-pull',
@@ -31,6 +31,15 @@ describe('exercise guides', () => {
       'russian-twist',
       'wrist-curl',
     ])
+  })
+
+  it('knows the shape of every illustration', () => {
+    for (const [key, guide] of entries) {
+      expect(guide.imageAspect, key).toBeGreaterThan(0.3)
+      expect(guide.imageAspect, key).toBeLessThan(3)
+    }
+    expect(guideFor('bench-press')?.imageAspect).toBe(216 / 300)
+    expect(guideFor('glute-bridge')?.imageAspect).toBeGreaterThan(1)
   })
 
   it('only refers to built-in exercises', () => {
@@ -48,8 +57,10 @@ describe('exercise guides', () => {
   it('names a source and a credit for every illustration, and none without one', () => {
     for (const [key, guide] of entries) {
       expect(guide.imageCredit === null, key).toBe(guide.images === null)
-      if (guide.images !== null) expect(guide.sourceTitle.trim(), key).not.toBe('')
-      if (guide.images === null) expect(guide.variant, key).toBe(false)
+      // Drawings taken from a source name the exercise they show there; AI drawings have none.
+      const fromSource = guide.imageCredit === 'everkinetic' || guide.imageCredit === 'wger'
+      expect(guide.sourceTitle.trim() !== '', key).toBe(fromSource)
+      if (!fromSource) expect(guide.variant, key).toBe(false)
     }
   })
 
@@ -79,11 +90,11 @@ describe('exercise guides', () => {
     expect(guideFor('pec-deck')?.images).toEqual(['/guides/wger-98-1.png', '/guides/wger-98-2.png'])
   })
 
-  it('credits Everkinetic, wger or nobody, matching where the pictures and text come from', () => {
+  it('credits Everkinetic, wger or AI, matching where the pictures and text come from', () => {
     expect(guideAttribution(guideFor('bench-press')!)).toBe('guide.attribution')
     expect(guideAttribution(guideFor('cable-lateral-raise')!)).toBe('guide.attributionImages')
     expect(guideAttribution(guideFor('pec-deck')!)).toBe('guide.attributionWger')
-    expect(guideAttribution(guideFor('hip-thrust')!)).toBeNull()
+    expect(guideAttribution(guideFor('hip-thrust')!)).toBe('guide.attributionAi')
   })
 
   it('says whether only the picture or the whole guide shows a variant', () => {
