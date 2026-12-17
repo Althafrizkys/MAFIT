@@ -289,6 +289,7 @@ export const id: Messages = {
     },
   },
   sessionDetail: {
+    edit: 'Ubah',
     vsLast: 'vs.',
     topWeight: 'Beban teratas',
     firstTime: 'Pertama kali melakukan gerakan ini.',
@@ -416,6 +417,9 @@ export const id: Messages = {
   },
   session: {
     emptyWorkoutTitle: 'Latihan',
+    sameAsLast: 'Sama seperti terakhir',
+    editNote: 'Mengoreksi latihan yang sudah selesai. Perubahan langsung tersimpan.',
+    editDone: 'Selesai',
     started: 'Mulai',
     emptyTitle: 'Belum ada gerakan',
     emptyDescription: 'Tambahkan gerakan yang kamu lakukan di latihan ini.',

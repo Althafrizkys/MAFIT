@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { SessionExercise, WorkoutSession } from '../db/types.ts'
 import {
   addSet,
+  copyLastSets,
   moveExercise,
   newSet,
   removeExercise,
@@ -81,5 +82,38 @@ describe('session sets', () => {
   it('moves and removes exercises', () => {
     expect(moveExercise(session(), 'b', -1).exercises.map((e) => e.id)).toEqual(['b', 'a'])
     expect(removeExercise(session(), 'a').exercises.map((e) => e.id)).toEqual(['b'])
+  })
+})
+
+describe('copyLastSets', () => {
+  const last = [
+    { weightKg: 62.5, reps: 8 },
+    { weightKg: 62.5, reps: 7 },
+  ]
+  let n = 0
+  const newId = () => `new-${++n}`
+
+  it('replaces the sets with last time, not done', () => {
+    const result = copyLastSets(session(), 'a', last, newId)
+    const sets = result.exercises.find((e) => e.id === 'a')!.sets
+    expect(sets.map((s) => [s.weightKg, s.reps, s.done, s.isWarmup])).toEqual([
+      [62.5, 8, false, false],
+      [62.5, 7, false, false],
+    ])
+    expect(new Set(sets.map((s) => s.id)).size).toBe(2)
+  })
+
+  it('leaves other exercises alone', () => {
+    const before = session()
+    const result = copyLastSets(before, 'a', last, newId)
+    expect(result.exercises.filter((e) => e.id !== 'a')).toEqual(before.exercises.filter((e) => e.id !== 'a'))
+  })
+
+  it('does nothing once a set is done, or without history', () => {
+    const done = updateSet(session(), 'a', 'a-1', { done: true })
+    expect(copyLastSets(done, 'a', last, newId)).toBe(done)
+    const s = session()
+    expect(copyLastSets(s, 'a', [], newId)).toBe(s)
+    expect(copyLastSets(s, 'missing', last, newId)).toBe(s)
   })
 })

@@ -74,6 +74,25 @@ export function toggleSetDone(
     : next
 }
 
+/**
+ * "Same as last time" (docs/ux-refinement-plan-batch-3.md, Q1): replaces the exercise's sets
+ * with last time's working sets, weight and reps only, not done. Once a set of the exercise
+ * is done nothing changes, so finished work is never overwritten.
+ */
+export function copyLastSets(
+  session: WorkoutSession,
+  exerciseId: string,
+  lastSets: readonly Pick<SessionSet, 'weightKg' | 'reps'>[],
+  newId: () => string,
+): WorkoutSession {
+  const exercise = session.exercises.find((e) => e.id === exerciseId)
+  if (!exercise || lastSets.length === 0 || exercise.sets.some((set) => set.done)) return session
+  return mapExercise(session, exerciseId, (e) => ({
+    ...e,
+    sets: lastSets.map((set) => newSet(newId(), set)),
+  }))
+}
+
 export function addExercise(session: WorkoutSession, exercise: SessionExercise): WorkoutSession {
   return { ...session, exercises: [...session.exercises, exercise] }
 }

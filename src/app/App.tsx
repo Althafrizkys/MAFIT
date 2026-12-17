@@ -43,6 +43,7 @@ const SessionDetailPage = lazyPage(() => import('../features/training/history/Se
 const RoutineEditorPage = lazyPage(() => import('../features/training/routines/RoutineEditorPage.tsx'), 'RoutineEditorPage')
 const RoutinesPage = lazyPage(() => import('../features/training/routines/RoutinesPage.tsx'), 'RoutinesPage')
 const SessionPage = lazyPage(() => import('../features/training/session/SessionPage.tsx'), 'SessionPage')
+const EditSessionPage = lazyPage(() => import('../features/training/session/SessionPage.tsx'), 'EditSessionPage')
 
 function App() {
   // undefined = still reading the database; 0 = first launch (no profile yet).
@@ -87,6 +88,7 @@ function App() {
             <Route path="training/exercises/:exerciseId/edit" element={<ExerciseFormPage />} />
             <Route path="training/history" element={<HistoryPage />} />
             <Route path="training/history/:sessionId" element={<SessionDetailPage />} />
+            <Route path="training/history/:sessionId/edit" element={<EditSessionPage />} />
             <Route path="progress" element={<ProgressPage />} />
             <Route path="progress/log" element={<LogWeightPage />} />
             <Route path="progress/goal" element={<GoalFormPage />} />

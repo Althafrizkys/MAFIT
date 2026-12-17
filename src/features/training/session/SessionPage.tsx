@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
-import { Navigate, useNavigate } from 'react-router'
+import { Navigate, useNavigate, useParams } from 'react-router'
 import { Page } from '../../../components/layout/Page.tsx'
 import { Button } from '../../../components/ui/Button.tsx'
 import { Card } from '../../../components/ui/Card.tsx'
@@ -18,11 +18,13 @@ import {
   updateSession,
 } from '../../../db/sessions.ts'
 import type { LastPerformance } from '../../../db/sessions.ts'
+import { db } from '../../../db/db.ts'
 import { SETTING_WORKOUT_WAKE_LOCK, getSetting, setSetting } from '../../../db/settings.ts'
 import type { SessionExercise, SessionSet, WorkoutSession } from '../../../db/types.ts'
 import {
   addExercise,
   addSet,
+  copyLastSets,
   moveExercise,
   removeExercise,
   removeSet,
@@ -32,7 +34,7 @@ import {
 import { countUndoneSets, setLabels, workoutTotals } from '../../../domain/workout.ts'
 import { t } from '../../../i18n/index.ts'
 import { unlockAudio } from '../../../lib/beep.ts'
-import { formatClockTime, formatElapsed } from '../../../lib/time.ts'
+import { formatClockTime, formatElapsed, formatLongDate } from '../../../lib/time.ts'
 import { displayWeight, kgToLb, toKg } from '../../../lib/units.ts'
 import { useUnits } from '../../../lib/unitsContext.ts'
 import { useNow } from '../../../lib/useNow.ts'
@@ -60,14 +62,35 @@ export function SessionPage() {
   return <SessionView session={data.session} last={data.last} wakeLock={data.wakeLock} />
 }
 
+const NO_LAST = new Map<string, LastPerformance | null>()
+
+/**
+ * Corrects a finished workout with the same editor (docs/ux-refinement-plan-batch-3.md, Q2).
+ * Date and times stay; records and volume follow because they are computed from history.
+ */
+export function EditSessionPage() {
+  const { sessionId } = useParams()
+  const session = useLiveQuery(
+    async () => (sessionId ? ((await db.workoutSessions.get(sessionId)) ?? null) : null),
+    [sessionId],
+  )
+  if (session === undefined) return null
+  if (session === null) return <Navigate to="/training/history" replace />
+  if (session.status === 'active') return <Navigate to="/training/session" replace />
+  return <SessionView session={session} last={NO_LAST} wakeLock={false} editing />
+}
+
 function SessionView({
   session,
   last,
   wakeLock,
+  editing = false,
 }: {
   session: WorkoutSession
   last: Map<string, LastPerformance | null>
   wakeLock: boolean
+  /** A finished workout: no timers, no Finish or Discard, no "Last time". */
+  editing?: boolean
 }) {
   const navigate = useNavigate()
   const [picking, setPicking] = useState(false)
@@ -84,6 +107,7 @@ function SessionView({
   const undone = countUndoneSets(session.exercises)
   const totals = workoutTotals(session.exercises)
   const needsConfirm = undone > 0 || totals.sets === 0
+  const detailPath = `/training/history/${session.id}`
 
   async function leave(action: () => Promise<void>, to: string) {
     setBusy(true)
@@ -98,11 +122,19 @@ function SessionView({
   }
 
   return (
-    <Page title={session.title} backTo="/training">
-      <p className="-mt-3 text-sm text-secondary">
-        {session.routineName ? `${session.routineName} · ` : ''}
-        {t('session.started')} {formatClockTime(session.startedAt)} · <ElapsedTime startedAt={session.startedAt} />
-      </p>
+    <Page title={session.title} backTo={editing ? detailPath : '/training'}>
+      {editing ? (
+        <p className="-mt-3 text-sm text-secondary">
+          {session.routineName ? `${session.routineName} · ` : ''}
+          {formatLongDate(session.date)} · {formatClockTime(session.startedAt)}
+          <span className="block">{t('session.editNote')}</span>
+        </p>
+      ) : (
+        <p className="-mt-3 text-sm text-secondary">
+          {session.routineName ? `${session.routineName} · ` : ''}
+          {t('session.started')} {formatClockTime(session.startedAt)} · <ElapsedTime startedAt={session.startedAt} />
+        </p>
+      )}
 
       {session.exercises.length === 0 && (
         <EmptyState title={t('session.emptyTitle')} description={t('session.emptyDescription')} />
@@ -115,6 +147,7 @@ function SessionView({
           index={index}
           count={session.exercises.length}
           last={last.get(exercise.exerciseId) ?? null}
+          editing={editing}
           save={save}
         />
       ))}
@@ -123,7 +156,7 @@ function SessionView({
         + {t('session.addExercise')}
       </Button>
 
-      {isWakeLockSupported() && (
+      {!editing && isWakeLockSupported() && (
         <button
           type="button"
           role="switch"
@@ -151,41 +184,49 @@ function SessionView({
         </p>
       )}
 
-      <Button
-        disabled={busy}
-        className="min-h-12 disabled:opacity-60"
-        onClick={() => {
-          if (needsConfirm && !finishArmed) {
-            setFinishArmed(true)
-            return
-          }
-          void leave(() => finishSession(session.id), `/training/history/${session.id}`)
-        }}
-      >
-        {finishArmed ? t('session.confirmFinish') : t('session.finish')}
-      </Button>
-      {finishArmed && (
-        <p className="-mt-2 text-sm text-secondary">
-          {totals.sets === 0 ? t('session.finishNoSets') : `${t('session.finishUndone')}: ${undone}.`}{' '}
-          {t('session.tapAgainToFinish')}
-        </p>
+      {editing ? (
+        <Button className="min-h-12" onClick={() => navigate(detailPath)}>
+          {t('session.editDone')}
+        </Button>
+      ) : (
+        <>
+          <Button
+            disabled={busy}
+            className="min-h-12 disabled:opacity-60"
+            onClick={() => {
+              if (needsConfirm && !finishArmed) {
+                setFinishArmed(true)
+                return
+              }
+              void leave(() => finishSession(session.id), `/training/history/${session.id}`)
+            }}
+          >
+            {finishArmed ? t('session.confirmFinish') : t('session.finish')}
+          </Button>
+          {finishArmed && (
+            <p className="-mt-2 text-sm text-secondary">
+              {totals.sets === 0 ? t('session.finishNoSets') : `${t('session.finishUndone')}: ${undone}.`}{' '}
+              {t('session.tapAgainToFinish')}
+            </p>
+          )}
+
+          <ConfirmButton
+            label={t('session.discard')}
+            confirmLabel={t('session.confirmDiscard')}
+            note={t('session.discardNote')}
+            disabled={busy}
+            onConfirm={() => void leave(() => discardSession(session.id), '/training')}
+            className="min-h-12"
+          />
+
+          <RestTimerBar session={session} save={save} />
+        </>
       )}
-
-      <ConfirmButton
-        label={t('session.discard')}
-        confirmLabel={t('session.confirmDiscard')}
-        note={t('session.discardNote')}
-        disabled={busy}
-        onConfirm={() => void leave(() => discardSession(session.id), '/training')}
-        className="min-h-12"
-      />
-
-      <RestTimerBar session={session} save={save} />
 
       {picking && (
         <ExercisePicker
           title={t('session.addExercise')}
-          returnTo="/training/session"
+          returnTo={editing ? `${detailPath}/edit` : '/training/session'}
           onClose={() => setPicking(false)}
           onPick={(picked) => {
             const exercise = toSessionExercise(picked)
@@ -208,12 +249,14 @@ function ExerciseCard({
   index,
   count,
   last,
+  editing,
   save,
 }: {
   exercise: SessionExercise
   index: number
   count: number
   last: LastPerformance | null
+  editing: boolean
   save: Save
 }) {
   const [openSetId, setOpenSetId] = useState<string | null>(null)
@@ -232,9 +275,11 @@ function ExerciseCard({
               {t('session.target')}: {formatTarget(exercise.targetSets, exercise.targetReps, exercise.targetWeightKg, unit)}
             </p>
           )}
-          <p className="text-sm text-secondary">
-            {t('session.last')}: {last ? formatLastPerformance(exercise.type, last, unit) : t('session.noHistory')}
-          </p>
+          {!editing && (
+            <p className="text-sm text-secondary">
+              {t('session.last')}: {last ? formatLastPerformance(exercise.type, last, unit) : t('session.noHistory')}
+            </p>
+          )}
         </div>
         <IconButton
           label={`${t('session.moveUp')}: ${exercise.name}`}
@@ -251,6 +296,16 @@ function ExerciseCard({
           ↓
         </IconButton>
       </div>
+
+      {/* Same as last time (batch 3, Q1): only before any set is done, so work is never overwritten. */}
+      {!editing && last && last.sets.length > 0 && !exercise.sets.some((set) => set.done) && (
+        <Button
+          variant="secondary"
+          onClick={() => save((s) => copyLastSets(s, exercise.id, last.sets, () => crypto.randomUUID()))}
+        >
+          {t('session.sameAsLast')}
+        </Button>
+      )}
 
       {exercise.sets.length > 0 && (
         <div className="grid grid-cols-[2.75rem_1fr_1fr_2.75rem] gap-2 text-center text-xs font-semibold text-secondary">
@@ -270,6 +325,7 @@ function ExerciseCard({
           weightLabel={weightHeader}
           open={openSetId === set.id}
           onToggleOpen={() => setOpenSetId((current) => (current === set.id ? null : set.id))}
+          editing={editing}
           save={save}
         />
       ))}
@@ -305,6 +361,7 @@ function SetRow({
   weightLabel,
   open,
   onToggleOpen,
+  editing,
   save,
 }: {
   exercise: SessionExercise
@@ -313,6 +370,7 @@ function SetRow({
   weightLabel: string
   open: boolean
   onToggleOpen: () => void
+  editing: boolean
   save: Save
 }) {
   const unit = useUnits().weight
@@ -352,6 +410,11 @@ function SetRow({
           aria-pressed={set.done}
           aria-label={`${name}: ${t('session.markDone')}`}
           onClick={() => {
+            // Correcting a finished workout never starts a rest timer.
+            if (editing) {
+              save((s) => updateSet(s, exercise.id, set.id, { done: !set.done }))
+              return
+            }
             unlockAudio()
             const at = Date.now()
             save((s) => toggleSetDone(s, exercise.id, set.id, at))

@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
-import { Navigate, useNavigate, useParams } from 'react-router'
+import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { Page } from '../../../components/layout/Page.tsx'
 import { Card } from '../../../components/ui/Card.tsx'
 import { ConfirmButton } from '../../../components/ui/ConfirmButton.tsx'
@@ -93,7 +93,18 @@ function SessionDetail({ session }: { session: WorkoutSession }) {
   ]
 
   return (
-    <Page title={session.title} backTo={HISTORY}>
+    <Page
+      title={session.title}
+      backTo={HISTORY}
+      action={
+        <Link
+          to={`${HISTORY}/${session.id}/edit`}
+          className="inline-flex min-h-11 shrink-0 items-center rounded-control border border-border px-4 font-semibold"
+        >
+          {t('sessionDetail.edit')}
+        </Link>
+      }
+    >
       <p className="-mt-3 text-sm text-secondary">
         {session.routineName ? `${session.routineName} · ` : ''}
         {formatLongDate(session.date)} · {formatClockTime(session.startedAt)}
