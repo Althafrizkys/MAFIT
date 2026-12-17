@@ -66,3 +66,21 @@ export function validateFood(form: FoodForm): FoodValidation {
   if (Object.keys(errors).length > 0) return { ok: false, errors }
   return { ok: true, value: { name, servingSize, servingUnit, ...numbers } }
 }
+
+const ADD_ENTRY = '/nutrition/add'
+
+/**
+ * Where the food form returns to when it was opened from Add food: only that screen is
+ * allowed, so a crafted link cannot send the app elsewhere (batch 2, finding 8).
+ */
+export function safeFoodReturnTo(value: string | null): string | null {
+  return value && (value === ADD_ENTRY || value.startsWith(`${ADD_ENTRY}?`)) ? value : null
+}
+
+/** The Add food path with `food` set, so the new food opens straight away. */
+export function withFoodParam(path: string, foodId: string): string {
+  const [pathname, query = ''] = path.split('?')
+  const params = new URLSearchParams(query)
+  params.set('food', foodId)
+  return `${pathname}?${params.toString()}`
+}

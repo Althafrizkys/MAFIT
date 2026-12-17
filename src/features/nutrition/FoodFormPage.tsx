@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useId, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Navigate, useNavigate, useParams } from 'react-router'
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
 import { Page } from '../../components/layout/Page.tsx'
 import { Button } from '../../components/ui/Button.tsx'
 import { Field, inputClass } from '../../components/ui/Field.tsx'
@@ -12,12 +12,14 @@ import { t } from '../../i18n/index.ts'
 import type { MessageKey } from '../../i18n/index.ts'
 import { macroCalories } from '../../domain/nutrition.ts'
 import { parseDecimal } from '../../lib/number.ts'
-import { EMPTY_FOOD_FORM, foodToForm, validateFood } from './foodForm.ts'
+import { EMPTY_FOOD_FORM, foodToForm, safeFoodReturnTo, validateFood, withFoodParam } from './foodForm.ts'
 import type { FoodField, FoodForm } from './foodForm.ts'
 
 /** Route wrapper: loads the food when editing, then renders the form once. */
 export function FoodFormPage() {
   const { foodId } = useParams()
+  // Opened from Add food: return there with the new food chosen (batch 2, finding 8).
+  const returnTo = safeFoodReturnTo(useSearchParams()[0].get('returnTo'))
   const food = useLiveQuery(
     async () => (foodId ? ((await db.foods.get(foodId)) ?? null) : null),
     [foodId],
@@ -27,7 +29,7 @@ export function FoodFormPage() {
   if (foodId && (food === null || food.deletedAt !== null)) {
     return <Navigate to="/nutrition/foods" replace />
   }
-  return <FoodFormView key={foodId ?? 'new'} food={food} />
+  return <FoodFormView key={foodId ?? 'new'} food={food} returnTo={returnTo} />
 }
 
 const NUMBER_FIELDS: { field: FoodField; labelKey: MessageKey }[] = [
@@ -37,7 +39,7 @@ const NUMBER_FIELDS: { field: FoodField; labelKey: MessageKey }[] = [
   { field: 'fat', labelKey: 'foods.fat' },
 ]
 
-function FoodFormView({ food }: { food: Food | null }) {
+function FoodFormView({ food, returnTo }: { food: Food | null; returnTo: string | null }) {
   const navigate = useNavigate()
   const id = useId()
   const [form, setForm] = useState<FoodForm>(food ? foodToForm(food) : EMPTY_FOOD_FORM)
@@ -50,12 +52,13 @@ function FoodFormView({ food }: { food: Food | null }) {
     setForm((current) => ({ ...current, [field]: value }))
   }
 
-  async function run(action: () => Promise<unknown>) {
+  async function run(action: () => Promise<string | void>) {
     setSaving(true)
     setFailed(false)
     try {
-      await action()
-      navigate('/nutrition/foods', { replace: true })
+      const savedId = await action()
+      const to = returnTo && savedId ? withFoodParam(returnTo, savedId) : (returnTo ?? '/nutrition/foods')
+      navigate(to, { replace: true })
     } catch {
       setFailed(true)
       setSaving(false)
@@ -71,7 +74,7 @@ function FoodFormView({ food }: { food: Food | null }) {
       return
     }
     setErrors({})
-    void run(() => (food ? updateFood(food.id, result.value) : createFood(result.value)))
+    void run(() => (food ? updateFood(food.id, result.value).then(() => food.id) : createFood(result.value)))
   }
 
   // Labels often round, so this is information only, never an error.
@@ -82,7 +85,7 @@ function FoodFormView({ food }: { food: Food | null }) {
   })
 
   return (
-    <Page title={food ? t('foods.editTitle') : t('foods.newTitle')} backTo="/nutrition/foods">
+    <Page title={food ? t('foods.editTitle') : t('foods.newTitle')} backTo={returnTo ?? '/nutrition/foods'}>
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5 pb-4">
         <Field label={t('foods.name')} htmlFor={`${id}-name`} error={errors.name}>
           <input

@@ -10,9 +10,8 @@ import { listActiveCategories } from '../../db/mealCategories.ts'
 import type { FoodEntry, MealCategory } from '../../db/types.ts'
 import { t } from '../../i18n/index.ts'
 import { todayString } from '../../lib/date.ts'
-import { formatAmount } from '../../lib/number.ts'
 import { EntryFields } from './EntryFields.tsx'
-import { nutritionDayPath, parseServings } from './entryForm.ts'
+import { amountText, nutritionDayPath, parseAmount } from './entryForm.ts'
 
 export function EditEntryPage() {
   const { entryId } = useParams()
@@ -36,7 +35,8 @@ export function EditEntryPage() {
 function EditEntryView({ entry, categories }: { entry: FoodEntry; categories: MealCategory[] }) {
   const navigate = useNavigate()
   const backTo = nutritionDayPath(entry.date, todayString())
-  const [servings, setServings] = useState(formatAmount(entry.servings))
+  const [initialAmount] = useState(() => amountText(entry.servings, entry.snapshot))
+  const [amount, setAmount] = useState(initialAmount)
   const [categoryId, setCategoryId] = useState(entry.categoryId)
   const [showError, setShowError] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -58,7 +58,8 @@ function EditEntryView({ entry, categories }: { entry: FoodEntry; categories: Me
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
     if (saving) return
-    const parsed = parseServings(servings)
+    // Unchanged text keeps the stored servings exactly (the shown amount is rounded).
+    const parsed = amount.trim() === initialAmount ? entry.servings : parseAmount(amount, entry.snapshot)
     if (parsed === null) {
       setShowError(true)
       return
@@ -71,8 +72,8 @@ function EditEntryView({ entry, categories }: { entry: FoodEntry; categories: Me
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5 pb-4">
         <EntryFields
           nutrition={entry.snapshot}
-          servings={servings}
-          onServingsChange={setServings}
+          amount={amount}
+          onAmountChange={setAmount}
           categoryId={categoryId}
           onCategoryChange={setCategoryId}
           categories={categories}

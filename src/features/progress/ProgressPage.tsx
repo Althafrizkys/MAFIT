@@ -10,15 +10,18 @@ import { getWeightGoalForDate } from '../../db/weightGoals.ts'
 import { t } from '../../i18n/index.ts'
 import { todayString } from '../../lib/date.ts'
 import { formatLongDate } from '../../lib/time.ts'
-import { formatWeight, formatWeightValue } from '../../lib/units.ts'
+import { formatWeightValue } from '../../lib/units.ts'
 import { useUnits } from '../../lib/unitsContext.ts'
 import { GoalSection } from './GoalSection.tsx'
 import { MeasurementsSection } from './MeasurementsSection.tsx'
 import { PhotosSection } from './photos/PhotosSection.tsx'
+import { RECENT_WEIGHT_COUNT, WEIGHT_HISTORY, WeightList } from './WeightList.tsx'
 import { WeightTrend } from './WeightTrend.tsx'
 
 const primaryLinkClass =
   'inline-flex min-h-12 items-center justify-center rounded-control bg-accent px-4 font-semibold text-accent-fg'
+const secondaryLinkClass =
+  'flex min-h-11 items-center justify-center rounded-control border border-border px-4 font-semibold'
 
 // Charts and weekly averages come in Phase 4 (docs/phase-3-plan.md, decision A).
 export function ProgressPage() {
@@ -62,28 +65,14 @@ export function ProgressPage() {
       <PhotosSection photos={photos} />
 
       {logs.length > 0 && (
-        <section>
-          <h2 className="mb-2 text-sm font-semibold text-secondary">{t('progress.history')}</h2>
-          <Card className="p-0!">
-            <ul className="divide-y divide-border">
-              {logs.map((log) => (
-                <li key={log.id}>
-                  <Link
-                    to={`/progress/weights/${log.id}`}
-                    className="flex min-h-12 items-center justify-between gap-3 px-4 py-2"
-                  >
-                    <span className="text-secondary">{formatLongDate(log.date)}</span>
-                    <span className="flex items-center gap-3">
-                      <span className="font-semibold">{formatWeight(log.weightKg, unit)}</span>
-                      <span aria-hidden="true" className="text-xl text-secondary">
-                        ›
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </Card>
+        <section className="flex flex-col gap-2">
+          <h2 className="text-sm font-semibold text-secondary">{t('progress.history')}</h2>
+          <WeightList logs={logs.slice(0, RECENT_WEIGHT_COUNT)} />
+          {logs.length > RECENT_WEIGHT_COUNT && (
+            <Link to={WEIGHT_HISTORY} className={secondaryLinkClass}>
+              {t('progress.seeAll')} ({logs.length})
+            </Link>
+          )}
         </section>
       )}
     </Page>

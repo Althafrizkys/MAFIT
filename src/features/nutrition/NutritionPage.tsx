@@ -13,7 +13,8 @@ import { dateLocale, t } from '../../i18n/index.ts'
 import type { MessageKey } from '../../i18n/index.ts'
 import { todayString } from '../../lib/date.ts'
 import { addDays, parseLocalDate, resolveDateParam } from '../../lib/dateNav.ts'
-import { formatAmount, formatKcal } from '../../lib/number.ts'
+import { formatKcal } from '../../lib/number.ts'
+import { entryAmountLabel } from './entryForm.ts'
 import { CaloriesChart } from './CaloriesChart.tsx'
 import { NutritionSummary } from './NutritionSummary.tsx'
 
@@ -72,25 +73,53 @@ export function NutritionPage() {
 
   return (
     <Page title={t('nutrition.title')}>
-      <div className="flex items-center justify-between rounded-control border border-border bg-surface">
-        <button
-          type="button"
-          aria-label={t('nutrition.previousDay')}
-          onClick={() => goTo(addDays(date, -1))}
-          className="flex size-11 items-center justify-center text-xl"
-        >
-          ‹
-        </button>
-        <span className="font-semibold">{dateLabel(date, today)}</span>
-        <button
-          type="button"
-          aria-label={t('nutrition.nextDay')}
-          disabled={date >= today}
-          onClick={() => goTo(addDays(date, 1))}
-          className="flex size-11 items-center justify-center text-xl disabled:opacity-30"
-        >
-          ›
-        </button>
+      <div className="flex gap-2">
+        <div className="flex flex-1 items-center justify-between rounded-control border border-border bg-surface">
+          <button
+            type="button"
+            aria-label={t('nutrition.previousDay')}
+            onClick={() => goTo(addDays(date, -1))}
+            className="flex size-11 items-center justify-center text-xl"
+          >
+            ‹
+          </button>
+          {/* Tapping the date opens the system date picker (batch 2, Q3). */}
+          <label className="relative flex min-h-11 flex-1 items-center justify-center">
+            <span aria-hidden="true" className="font-semibold">
+              {dateLabel(date, today)}
+            </span>
+            <input
+              type="date"
+              value={date}
+              max={today}
+              aria-label={`${t('nutrition.pickDate')}: ${dateLabel(date, today)}`}
+              onClick={(e) => e.currentTarget.showPicker?.()}
+              onChange={(e) => {
+                const picked = e.target.value
+                if (picked) goTo(picked > today ? today : picked)
+              }}
+              className="absolute inset-0 size-full cursor-pointer opacity-0"
+            />
+          </label>
+          <button
+            type="button"
+            aria-label={t('nutrition.nextDay')}
+            disabled={date >= today}
+            onClick={() => goTo(addDays(date, 1))}
+            className="flex size-11 items-center justify-center text-xl disabled:opacity-30"
+          >
+            ›
+          </button>
+        </div>
+        {date !== today && (
+          <button
+            type="button"
+            onClick={() => goTo(today)}
+            className="min-h-11 shrink-0 rounded-control border border-border bg-surface px-3 font-semibold"
+          >
+            {t('nutrition.today')}
+          </button>
+        )}
       </div>
 
       <Card className="flex flex-col gap-4">
@@ -169,8 +198,7 @@ function CategorySection({
                   <span className="min-w-0">
                     <span className="block truncate font-semibold">{entry.snapshot.foodName}</span>
                     <span className="block text-sm text-secondary">
-                      {formatAmount(entry.servings)} × {formatAmount(entry.snapshot.servingSize)}{' '}
-                      {entry.snapshot.servingUnit}
+                      {entryAmountLabel(entry.servings, entry.snapshot)}
                     </span>
                   </span>
                   <span className="shrink-0 font-semibold">{formatKcal(entryTotals(entry).calories)}</span>

@@ -5,6 +5,7 @@ export const en = {
   common: {
     back: 'Back',
     cancel: 'Cancel',
+    allowedRange: 'Allowed range',
   },
   screenError: {
     title: 'This screen could not open',
@@ -88,6 +89,7 @@ export const en = {
     yesterday: 'Yesterday',
     previousDay: 'Previous day',
     nextDay: 'Next day',
+    pickDate: 'Choose date',
     kcalLeft: 'kcal left',
     kcalOver: 'kcal over',
     eaten: 'Eaten',
@@ -145,6 +147,9 @@ export const en = {
   entry: {
     addTitle: 'Add food',
     servings: 'Servings',
+    amount: 'Amount',
+    recent: 'Recent',
+    allFoods: 'All foods',
     category: 'Category',
     add: 'Add to log',
     save: 'Save',
@@ -157,6 +162,7 @@ export const en = {
     noCategoriesDescription: 'Create a category first, e.g. Breakfast.',
     error: {
       servings: 'Enter a number above 0 (up to 100).',
+      amount: 'Enter an amount above 0 (up to 100 servings).',
     },
   },
   categories: {
@@ -504,6 +510,7 @@ export const en = {
     latestWeight: 'Latest weight',
     logWeight: 'Log weight',
     history: 'Weight history',
+    seeAll: 'See all',
     emptyTitle: 'No weight logged yet',
     emptyDescription: 'Log your weight to see it here.',
   },

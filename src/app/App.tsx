@@ -32,6 +32,7 @@ const GoalFormPage = lazyPage(() => import('../features/progress/GoalFormPage.ts
 const ProgressPage = lazyPage(() => import('../features/progress/ProgressPage.tsx'), 'ProgressPage')
 const EditWeightPage = lazyPage(() => import('../features/progress/WeightFormPages.tsx'), 'EditWeightPage')
 const LogWeightPage = lazyPage(() => import('../features/progress/WeightFormPages.tsx'), 'LogWeightPage')
+const WeightHistoryPage = lazyPage(() => import('../features/progress/WeightFormPages.tsx'), 'WeightHistoryPage')
 const TargetsPage = lazyPage(() => import('../features/nutrition/TargetsPage.tsx'), 'TargetsPage')
 const TrainingPage = lazyPage(() => import('../features/training/TrainingPage.tsx'), 'TrainingPage')
 const ExerciseDetailPage = lazyPage(() => import('../features/training/exercises/ExerciseDetailPage.tsx'), 'ExerciseDetailPage')
@@ -89,6 +90,7 @@ function App() {
             <Route path="progress" element={<ProgressPage />} />
             <Route path="progress/log" element={<LogWeightPage />} />
             <Route path="progress/goal" element={<GoalFormPage />} />
+            <Route path="progress/weights" element={<WeightHistoryPage />} />
             <Route path="progress/weights/:logId" element={<EditWeightPage />} />
             <Route path="progress/measurements" element={<MeasurementHistoryPage />} />
             <Route path="progress/photos" element={<PhotoListPage />} />
