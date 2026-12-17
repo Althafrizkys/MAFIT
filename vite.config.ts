@@ -14,7 +14,7 @@ export default defineConfig({
       workbox: {
         // App files (the plugin's default) plus the exercise illustrations, so guides
         // work offline (docs/phase-5-plan.md, I8; about 1 MB).
-        globPatterns: ['**/*.{js,wasm,css,html}', 'guides/*.svg'],
+        globPatterns: ['**/*.{js,wasm,css,html}', 'guides/*.{svg,png}'],
       },
       manifest: {
         name: 'MAFIT',
