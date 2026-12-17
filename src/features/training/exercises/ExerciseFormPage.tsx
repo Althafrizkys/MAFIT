@@ -1,4 +1,4 @@
-import { useLiveQuery } from 'dexie-react-hooks'
+import { useLiveRecord } from '../../../lib/useLiveRecord.ts'
 import { useId, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
@@ -37,10 +37,7 @@ export function ExerciseFormPage() {
   const [params] = useSearchParams()
   // Editing an existing exercise returns to its detail page (Phase 4, decision E).
   const returnTo = safeReturnTo(params.get('returnTo'), exerciseId ? `${LIBRARY}/${exerciseId}` : LIBRARY)
-  const exercise = useLiveQuery(
-    async () => (exerciseId ? ((await db.exercises.get(exerciseId)) ?? null) : null),
-    [exerciseId],
-  )
+  const exercise = useLiveRecord(exerciseId, (id) => db.exercises.get(id))
 
   if (exercise === undefined) return null
   if (exerciseId && (exercise === null || (exercise.builtInKey === null && exercise.deletedAt !== null))) {

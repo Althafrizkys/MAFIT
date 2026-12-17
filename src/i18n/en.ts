@@ -415,6 +415,9 @@ export const en = {
   session: {
     emptyWorkoutTitle: 'Workout',
     sameAsLast: 'Same as last time',
+    earlierDayTitle: 'This workout started on an earlier day',
+    earlierDayNote: 'Finish it if you trained, or discard it, before starting today\'s workout.',
+    earlierDayAction: 'Go to Finish',
     editNote: 'Correcting a finished workout. Changes are saved right away.',
     editDone: 'Done',
     started: 'Started',

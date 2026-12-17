@@ -13,9 +13,8 @@ import type { Exercise, Routine, RoutineDay } from '../../db/types.ts'
 import { plannedDay, weekdayIndex } from '../../domain/schedule.ts'
 import { t } from '../../i18n/index.ts'
 import { todayString } from '../../lib/date.ts'
-import { formatClockTime } from '../../lib/time.ts'
 import { useUnits } from '../../lib/unitsContext.ts'
-import { formatTarget } from './format.ts'
+import { formatStarted, formatTarget } from './format.ts'
 import { WEEKDAY_KEYS } from './routines/weekdays.ts'
 
 const primaryLinkClass =
@@ -65,7 +64,7 @@ export function TrainingPage() {
             <p className="text-sm font-semibold text-secondary">{t('training.inProgress')}</p>
             <p className="text-xl font-bold">{session.title}</p>
             <p className="text-sm text-secondary">
-              {t('session.started')} {formatClockTime(session.startedAt)}
+              {formatStarted(session, today)}
             </p>
           </div>
           <Link to="/training/session" className={primaryLinkClass}>

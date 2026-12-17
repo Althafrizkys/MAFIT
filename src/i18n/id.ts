@@ -418,6 +418,9 @@ export const id: Messages = {
   session: {
     emptyWorkoutTitle: 'Latihan',
     sameAsLast: 'Sama seperti terakhir',
+    earlierDayTitle: 'Latihan ini dimulai di hari sebelumnya',
+    earlierDayNote: 'Selesaikan bila kamu sudah berlatih, atau buang, sebelum memulai latihan hari ini.',
+    earlierDayAction: 'Ke tombol Selesaikan',
     editNote: 'Mengoreksi latihan yang sudah selesai. Perubahan langsung tersimpan.',
     editDone: 'Selesai',
     started: 'Mulai',

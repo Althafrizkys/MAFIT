@@ -20,11 +20,12 @@ import { workoutTotals } from '../../domain/workout.ts'
 import { t } from '../../i18n/index.ts'
 import { todayString } from '../../lib/date.ts'
 import { parseLocalDate } from '../../lib/dateNav.ts'
-import { formatClockTime, formatDuration, formatLongDate } from '../../lib/time.ts'
+import { formatDuration, formatLongDate } from '../../lib/time.ts'
 import { formatVolume, formatWeightValue } from '../../lib/units.ts'
 import { useUnits } from '../../lib/unitsContext.ts'
 import { NutritionSummary } from '../nutrition/NutritionSummary.tsx'
 import { ProgressOverviewContent } from './ProgressOverview.tsx'
+import { formatStarted } from '../training/format.ts'
 import { WEEKDAY_KEYS } from '../training/routines/weekdays.ts'
 
 // Home dashboard (PRD 4.2; docs/phase-3-plan.md, decisions F–K). It only shows and
@@ -138,7 +139,7 @@ function TodayWorkoutCard({
         <span className="flex flex-col">
           <span className="text-xl font-bold">{session.title}</span>
           <span className="text-sm text-secondary">
-            {t('session.started')} {formatClockTime(session.startedAt)}
+            {formatStarted(session, today)}
           </span>
         </span>
       </CardLink>
