@@ -286,6 +286,7 @@ export const en = {
     },
   },
   sessionDetail: {
+    edit: 'Edit',
     vsLast: 'vs.',
     topWeight: 'Top weight',
     firstTime: 'First time with this exercise.',
@@ -413,6 +414,9 @@ export const en = {
   },
   session: {
     emptyWorkoutTitle: 'Workout',
+    sameAsLast: 'Same as last time',
+    editNote: 'Correcting a finished workout. Changes are saved right away.',
+    editDone: 'Done',
     started: 'Started',
     emptyTitle: 'No exercises yet',
     emptyDescription: 'Add the exercises you do in this workout.',
