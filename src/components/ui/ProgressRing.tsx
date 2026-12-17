@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 export function ProgressRing({
   value,
   max,
-  size = 128,
+  size = 120,
   children,
 }: {
   value: number
@@ -12,7 +12,7 @@ export function ProgressRing({
   size?: number
   children?: ReactNode
 }) {
-  const stroke = 10
+  const stroke = 12
   const radius = (size - stroke) / 2
   const circumference = 2 * Math.PI * radius
   const fraction = max > 0 ? Math.min(value / max, 1) : 0

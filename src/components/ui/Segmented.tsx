@@ -15,7 +15,7 @@ export function Segmented<T extends string>({ label, options, value, onChange, c
     <div
       role="radiogroup"
       aria-label={label}
-      className={`${columns === 2 ? 'grid grid-cols-2' : 'flex flex-wrap'} gap-1 rounded-control border border-border bg-surface p-1`}
+      className={`${columns === 2 ? 'grid grid-cols-2' : 'flex flex-wrap'} gap-1 glass rounded-control p-1`}
     >
       {options.map((option) => {
         const selected = option.value === value
@@ -26,7 +26,7 @@ export function Segmented<T extends string>({ label, options, value, onChange, c
             role="radio"
             aria-checked={selected}
             onClick={() => onChange(option.value)}
-            className={`min-h-11 flex-1 rounded-[0.625rem] px-3 text-sm font-semibold ${
+            className={`min-h-11 flex-1 rounded-[0.75rem] px-3 text-sm font-semibold ${
               selected ? 'bg-accent text-accent-fg' : 'text-secondary'
             }`}
           >

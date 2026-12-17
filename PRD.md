@@ -1,7 +1,7 @@
 # MAFIT — Product Requirements Document
 
-**Version:** 1.10  
-**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29; v1.10 update 2026-12-18)  
+**Version:** 1.11  
+**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29; v1.10 dan v1.11 updates 2026-12-18)  
 **Platform:** Web — Progressive Web App (PWA), mobile-first  
 **Primary Device:** iPhone (installed to Home Screen via Safari)  
 **Product Type:** Personal Fitness Management Application  
@@ -89,6 +89,8 @@ Brand palette: Obsidian Lime.
 
 Light theme harus memiliki warna tersendiri dengan kontras yang baik. Nilai warna light theme ditentukan pada tahap design system (Phase 0) dan memerlukan approval.
 
+Diputuskan di v1.11 (Glass UI, 13.15): latar tema light `#EEF0EA` (sebelumnya `#F4F5F0`), teks sekunder `#A3AAA4` (dark) dan `#3F4541` (light), `accent-ink` light `#437000` (sebelumnya `#4A7A00`). Palet brand di atas tidak berubah.
+
 ## 2.3 Design Principles
 
 - Premium minimalist.
@@ -100,6 +102,7 @@ Light theme harus memiliki warna tersendiri dengan kontras yang baik. Nilai warn
 - Clear information hierarchy.
 - Accessible contrast.
 - Mobile-first layout (dioptimalkan untuk layar iPhone).
+- Glass (v1.11): kaca transparan di atas latar cahaya lime lembut. Blur asli hanya untuk navigasi yang melayang.
 
 ## 2.4 Theme
 
@@ -1012,6 +1015,21 @@ Tampilan:
 
 Skema database dan format backup tidak berubah.
 
+## 13.15 Glass UI Decisions (v1.11)
+
+Detail di `docs/glass-ui-design.md`. Pemilik app memilih Opsi 2 "Liquid Glass" dari tiga mockup (2026-12-18).
+
+- Latar: lapisan cahaya lime lembut yang diam di belakang layar (gradasi statis, tanpa blur dan animasi, tidak ada cahaya di 15% bawah layar).
+- Kartu, tombol secondary, input, dan segmented control memakai kaca transparan tanpa blur. Tombol primary dan pilihan aktif tetap lime padat.
+- Blur asli hanya di tab bar dan panel rest timer.
+- Tab bar: kapsul kaca yang melayang di atas konten, lima tab sama lebar, dengan lensa kaca yang bergeser ke tab aktif (tanpa animasi saat Reduce Motion). Panel rest timer melayang tepat di atas tab bar.
+- Home: tanggal di atas judul; kartu latihan berupa satu baris dengan ikon lime; aksi cepat berikon; Berat terbaru dan Latihan terakhir berdampingan (Latihan terakhir hanya menampilkan durasi dan jumlah set, reps dan volume ada di detail sesi); hari ini di jadwal mingguan diisi lime.
+- Judul halaman 34 px, seperti judul besar iOS.
+- Kontras: teks utama, sekunder, dan `accent-ink` minimal 4,5 : 1 di latar paling ekstrem (kaca di atas pusat cahaya), diukur di browser. Karena itu cahaya tema dark 14% (mockup 30%), cahaya kedua tema light berwarna lime, dan `accent-ink` light menjadi `#437000` (2.2).
+- Reduce Transparency dan Increase Contrast: permukaan padat tanpa cahaya. Dukungan Safari iOS untuk Reduce Transparency belum dipastikan.
+
+Skema database, format backup, dan dependency tidak berubah.
+
 ---
 
 # 14. NON-FUNCTIONAL REQUIREMENTS
@@ -1286,6 +1304,12 @@ Product statement:
 ---
 
 # 22. CHANGELOG
+
+## v1.11 — 2026-12-18
+
+- Tampilan baru "Liquid Glass" (13.15): latar cahaya lime, kartu kaca, tab bar kapsul melayang dengan lensa, dan Home yang ditata ulang.
+- Warna light theme dan teks sekunder disesuaikan untuk kontras (2.2). Prinsip desain Glass ditambahkan (2.3).
+- Skema database, format backup, dan dependency tidak berubah.
 
 ## v1.10 — 2026-12-18
 

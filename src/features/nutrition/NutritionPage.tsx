@@ -74,7 +74,7 @@ export function NutritionPage() {
   return (
     <Page title={t('nutrition.title')}>
       <div className="flex gap-2">
-        <div className="flex flex-1 items-center justify-between rounded-control border border-border bg-surface">
+        <div className="flex flex-1 items-center justify-between glass rounded-control">
           <button
             type="button"
             aria-label={t('nutrition.previousDay')}
@@ -115,7 +115,7 @@ export function NutritionPage() {
           <button
             type="button"
             onClick={() => goTo(today)}
-            className="min-h-11 shrink-0 rounded-control border border-border bg-surface px-3 font-semibold"
+            className="min-h-11 shrink-0 glass rounded-control px-3 font-semibold"
           >
             {t('nutrition.today')}
           </button>

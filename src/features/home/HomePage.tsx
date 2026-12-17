@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
+import { ChevronIcon, PlayIcon, PlusIcon, ScaleIcon, TrainingIcon } from '../../components/layout/icons.tsx'
 import { Page } from '../../components/layout/Page.tsx'
 import { db } from '../../db/db.ts'
 import { listEntriesForDate } from '../../db/foodEntries.ts'
@@ -20,8 +21,8 @@ import { workoutTotals } from '../../domain/workout.ts'
 import { t } from '../../i18n/index.ts'
 import { todayString } from '../../lib/date.ts'
 import { parseLocalDate } from '../../lib/dateNav.ts'
-import { formatDuration, formatLongDate } from '../../lib/time.ts'
-import { formatVolume, formatWeightValue } from '../../lib/units.ts'
+import { formatDayMonth, formatDuration, formatLongDate } from '../../lib/time.ts'
+import { formatWeightValue } from '../../lib/units.ts'
 import { useUnits } from '../../lib/unitsContext.ts'
 import { NutritionSummary } from '../nutrition/NutritionSummary.tsx'
 import { ProgressOverviewContent } from './ProgressOverview.tsx'
@@ -80,16 +81,19 @@ export function HomePage() {
   if (data === undefined) return null
 
   return (
-    <Page title={t('home.title')}>
+    <Page title={t('home.title')} eyebrow={formatDayMonth(today)}>
       {data.backup.due && <BackupReminderCard reminder={data.backup} />}
       <TodayWorkoutCard session={data.session} routine={data.routine} today={today} />
       <CardLink to="/nutrition" label={t('home.nutrition')}>
         <NutritionSummary totals={data.totals} target={data.target} />
       </CardLink>
       <QuickActions hasActiveSession={data.session !== null} />
+      {/* Side by side (docs/glass-ui-design.md, 4.6). */}
+      <div className="grid grid-cols-2 gap-3">
+        <WeightCard log={data.latestWeight} />
+        <LastWorkoutCard session={data.lastWorkout} />
+      </div>
       <ScheduleCard routine={data.routine} today={today} />
-      <LastWorkoutCard session={data.lastWorkout} />
-      <WeightCard log={data.latestWeight} />
       <CardLink to="/progress" label={t('home.overview')}>
         <ProgressOverviewContent overview={data.overview} goal={data.goal} latest={data.latestWeight} />
       </CardLink>
@@ -102,15 +106,31 @@ function CardLink({ to, label, children }: { to: string; label: string; children
   return (
     <Link
       to={to}
-      className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4 transition-opacity active:opacity-80"
+      className="glass flex min-w-0 flex-col gap-3 rounded-card p-4 transition-opacity active:opacity-80"
     >
-      <span className="flex items-center justify-between gap-3">
-        <span className="text-sm font-semibold text-secondary">{label}</span>
-        <span aria-hidden="true" className="text-xl leading-none text-secondary">
-          ›
-        </span>
+      <span className="flex items-center justify-between gap-2 text-secondary">
+        <span className="text-sm font-semibold">{label}</span>
+        <ChevronIcon size={16} />
       </span>
       {children}
+    </Link>
+  )
+}
+
+/** Today's workout: one row with a lime icon tile, as in the mockup (docs/glass-ui-design.md, 4.6). */
+function WorkoutRowLink({ to, label, children }: { to: string; label: string; children: ReactNode }) {
+  return (
+    <Link to={to} className="glass flex items-center gap-3.5 rounded-card p-4 transition-opacity active:opacity-80">
+      <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-accent text-accent-fg">
+        <TrainingIcon size={26} />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-sm font-semibold text-secondary">{label}</span>
+        {children}
+      </span>
+      <span className="text-secondary">
+        <ChevronIcon />
+      </span>
     </Link>
   )
 }
@@ -135,64 +155,58 @@ function TodayWorkoutCard({
 }) {
   if (session) {
     return (
-      <CardLink to="/training/session" label={t('training.inProgress')}>
-        <span className="flex flex-col">
-          <span className="text-xl font-bold">{session.title}</span>
-          <span className="text-sm text-secondary">
-            {formatStarted(session, today)}
-          </span>
-        </span>
-      </CardLink>
+      <WorkoutRowLink to="/training/session" label={t('training.inProgress')}>
+        <span className="truncate text-xl font-bold">{session.title}</span>
+        <span className="text-sm text-secondary">{formatStarted(session, today)}</span>
+      </WorkoutRowLink>
     )
   }
 
   if (!routine) {
     return (
-      <CardLink to="/training" label={t('home.todayWorkout')}>
+      <WorkoutRowLink to="/training" label={t('home.todayWorkout')}>
         <Hint title={t('home.noRoutine')} description={t('home.noRoutineHint')} />
-      </CardLink>
+      </WorkoutRowLink>
     )
   }
 
   const planned = plannedDay(routine, today)
   const label = routine.scheduleMode === 'rotation' ? t('home.nextWorkout') : t('home.todayWorkout')
   return (
-    <CardLink to="/training" label={label}>
-      <span className="flex flex-col">
-        <span className="text-sm text-secondary">{routine.name}</span>
-        {planned.kind === 'empty' && <span className="font-semibold">{t('home.noDays')}</span>}
-        {planned.kind === 'rest' && <span className="text-xl font-bold">{t('home.restDay')}</span>}
-        {planned.kind === 'workout' && (
-          <>
-            <span className="text-xl font-bold">{planned.day.name}</span>
-            <span className="text-sm text-secondary">
-              {t('home.exercises')}: {planned.day.exercises.length}
-            </span>
-          </>
-        )}
+    <WorkoutRowLink to="/training" label={label}>
+      {planned.kind === 'empty' && <span className="font-semibold">{t('home.noDays')}</span>}
+      {planned.kind === 'rest' && <span className="text-xl font-bold">{t('home.restDay')}</span>}
+      {planned.kind === 'workout' && <span className="truncate text-xl font-bold">{planned.day.name}</span>}
+      <span className="truncate text-sm text-secondary">
+        {routine.name}
+        {planned.kind === 'workout' && ` · ${t('home.exercises')}: ${planned.day.exercises.length}`}
       </span>
-    </CardLink>
+    </WorkoutRowLink>
   )
 }
 
 function QuickActions({ hasActiveSession }: { hasActiveSession: boolean }) {
   const actions = [
-    { to: '/nutrition/add', label: t('home.addFood') },
+    { to: '/nutrition/add', label: t('home.addFood'), icon: <PlusIcon /> },
     hasActiveSession
-      ? { to: '/training/session', label: t('home.resumeWorkout') }
-      : { to: '/training', label: t('home.startWorkout') },
-    { to: '/progress/log', label: t('home.logWeight') },
+      ? { to: '/training/session', label: t('home.resumeWorkout'), icon: <PlayIcon /> }
+      : { to: '/training', label: t('home.startWorkout'), icon: <PlayIcon /> },
+    { to: '/progress/log', label: t('home.logWeight'), icon: <ScaleIcon /> },
   ]
   return (
     <section>
-      <h2 className="mb-2 text-sm font-semibold text-secondary">{t('home.quickActions')}</h2>
-      <div className="grid grid-cols-3 gap-2">
+      {/* Kept for screen readers; the icons and labels speak for themselves on screen. */}
+      <h2 className="sr-only">{t('home.quickActions')}</h2>
+      <div className="grid grid-cols-3 gap-2.5">
         {actions.map((action) => (
           <Link
             key={action.to}
             to={action.to}
-            className="flex min-h-14 items-center justify-center rounded-control border border-border bg-surface px-2 text-center text-sm font-semibold text-accent-ink transition-opacity active:opacity-80"
+            className="glass flex flex-col items-center gap-2 rounded-[1.5rem] px-1.5 py-3.5 text-center text-sm font-semibold transition-opacity active:opacity-80"
           >
+            <span className="flex size-10 items-center justify-center rounded-full bg-tint text-accent-ink">
+              {action.icon}
+            </span>
             {action.label}
           </Link>
         ))}
@@ -221,16 +235,18 @@ function ScheduleCard({ routine, today }: { routine: Routine | null; today: stri
             <li
               key={WEEKDAY_KEYS[weekday]}
               aria-current={slot.isCurrent ? 'date' : undefined}
-              className={`flex min-w-0 flex-col items-center gap-1 rounded-control border px-0.5 py-2 text-center ${
-                slot.isCurrent ? 'border-accent-ink' : 'border-transparent'
+              className={`flex min-w-0 flex-col items-center gap-1 rounded-control px-0.5 py-2 text-center ${
+                slot.isCurrent ? 'bg-accent text-accent-fg' : ''
               }`}
             >
-              <span className={`text-xs ${slot.isCurrent ? 'font-bold text-fg' : 'text-secondary'}`}>
+              <span className={`text-xs ${slot.isCurrent ? 'font-bold' : 'text-secondary'}`}>
                 {t(`weekdayShort.${WEEKDAY_KEYS[weekday]!}`)}
               </span>
               {/* Never split a word: a word too long for the column ends in "…" instead. */}
               <span
-                className={`line-clamp-2 w-full text-xs text-ellipsis ${slot.isRest ? 'text-secondary' : 'font-semibold'}`}
+                className={`line-clamp-2 w-full text-xs text-ellipsis ${
+                  slot.isCurrent ? 'font-bold' : slot.isRest ? 'text-secondary' : 'font-semibold'
+                }`}
               >
                 {slot.day?.name ?? t('home.rest')}
               </span>
@@ -258,7 +274,6 @@ function ScheduleCard({ routine, today }: { routine: Routine | null; today: stri
 }
 
 function LastWorkoutCard({ session }: { session: WorkoutSession | null }) {
-  const unit = useUnits().weight
   if (!session) {
     return (
       <CardLink to="/training/history" label={t('home.lastWorkout')}>
@@ -267,20 +282,20 @@ function LastWorkoutCard({ session }: { session: WorkoutSession | null }) {
     )
   }
 
+  // Half-width card: duration and sets only; reps and volume are on the detail screen
+  // (docs/glass-ui-design.md, 4.6).
   const totals = workoutTotals(session.exercises)
   const stats = [
     { label: t('history.duration'), value: formatDuration((session.endedAt ?? session.startedAt) - session.startedAt) },
     { label: t('history.sets'), value: String(totals.sets) },
-    { label: t('history.reps'), value: String(totals.reps) },
-    { label: t('history.volume'), value: formatVolume(totals.volumeKg, unit) },
   ]
   return (
     <CardLink to={`/training/history/${session.id}`} label={t('home.lastWorkout')}>
-      <span className="flex flex-col">
-        <span className="text-lg font-bold">{session.title}</span>
-        <span className="text-sm text-secondary">{formatLongDate(session.date)}</span>
+      <span className="flex min-w-0 flex-col">
+        <span className="line-clamp-2 text-lg leading-snug font-bold break-words">{session.title}</span>
+        <span className="text-xs text-secondary">{formatLongDate(session.date)}</span>
       </span>
-      <dl className="grid grid-cols-4 gap-2">
+      <dl className="grid grid-cols-2 gap-2">
         {stats.map((stat) => (
           <div key={stat.label}>
             <dt className="text-xs text-secondary">{stat.label}</dt>
@@ -301,7 +316,7 @@ function WeightCard({ log }: { log: BodyWeightLog | null }) {
           <span className="text-2xl font-bold">
             {formatWeightValue(log.weightKg, unit)} <span className="text-base font-semibold">{unit}</span>
           </span>
-          <span className="text-sm text-secondary">{formatLongDate(log.date)}</span>
+          <span className="text-xs text-secondary">{formatLongDate(log.date)}</span>
         </span>
       ) : (
         <Hint title={t('home.noWeight')} />
