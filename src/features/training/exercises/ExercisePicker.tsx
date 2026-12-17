@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router'
+import { GlassBackdrop } from '../../../components/layout/GlassBackdrop.tsx'
 import { Button } from '../../../components/ui/Button.tsx'
 import { listExercises } from '../../../db/exercises.ts'
 import type { Exercise } from '../../../db/types.ts'
@@ -33,6 +34,7 @@ export function ExercisePicker({
       }}
       className="fixed inset-0 z-40 overflow-y-auto overscroll-contain bg-bg"
     >
+      <GlassBackdrop />
       <div className="mx-auto flex max-w-md flex-col gap-4 px-5 pt-[calc(env(safe-area-inset-top)+1.25rem)] pb-[calc(env(safe-area-inset-bottom)+1.5rem)]">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-2xl font-bold">{title}</h2>

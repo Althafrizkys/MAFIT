@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import type { FormEvent } from 'react'
+import { GlassBackdrop } from '../../components/layout/GlassBackdrop.tsx'
 import { Button } from '../../components/ui/Button.tsx'
 import { Field, inputClass } from '../../components/ui/Field.tsx'
 import { Segmented } from '../../components/ui/Segmented.tsx'
@@ -69,6 +70,7 @@ export function OnboardingPage() {
 
   return (
     <div className="fixed inset-0 overflow-y-auto overscroll-contain">
+      <GlassBackdrop />
       <main className="mx-auto max-w-md px-5 pt-[calc(env(safe-area-inset-top)+1.25rem)] pb-[calc(env(safe-area-inset-bottom)+2rem)]">
         <h1 className="mb-2 text-2xl font-bold">{t('onboarding.title')}</h1>
         <p className="mb-6 text-secondary">{t('onboarding.intro')}</p>
