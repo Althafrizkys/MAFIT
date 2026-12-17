@@ -185,12 +185,12 @@ function TargetsView({
               {t('targets.carbsFill')}: {Math.round(check.carbGrams)} g
             </p>
             {check.belowBmr && (
-              <p role="alert" className="rounded-control border border-border bg-surface p-3 text-fg">
+              <p role="alert" className="glass rounded-control p-3 text-fg">
                 ⚠ {t('targets.warning.belowBmr')} ({Math.round(recommendation.bmr)} kcal)
               </p>
             )}
             {check.overBudgetKcal > 0 && (
-              <p role="alert" className="rounded-control border border-border bg-surface p-3 text-fg">
+              <p role="alert" className="glass rounded-control p-3 text-fg">
                 ⚠ {t('targets.warning.overBudget')} {Math.round(check.overBudgetKcal)} kcal.
               </p>
             )}

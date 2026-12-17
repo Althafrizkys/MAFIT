@@ -19,7 +19,10 @@ import { useNow } from '../../../lib/useNow.ts'
 
 const STEP_MS = 15_000
 
-/** Rest timer pinned to the bottom of the workout screen. "Rest over" is handled by WorkoutBackground. */
+/**
+ * Rest timer pinned to the bottom of the workout screen, as a floating glass panel just
+ * above the tab bar (docs/glass-ui-design.md, 4.5). "Rest over" is handled by WorkoutBackground.
+ */
 export function RestTimerBar({
   session,
   save,
@@ -39,7 +42,7 @@ export function RestTimerBar({
 
   if (!timer) {
     return (
-      <div className="sticky bottom-0 z-10 -mx-5 border-t border-border bg-surface px-5 py-3">
+      <div className="glass-chrome sticky bottom-[calc(var(--tabbar-height)+var(--tabbar-bottom)+0.5rem)] z-10 rounded-[1.5rem] px-4 py-3">
         <Button
           variant="secondary"
           className="min-h-12 w-full"
@@ -63,7 +66,7 @@ export function RestTimerBar({
   return (
     <section
       aria-label={t('rest.title')}
-      className="sticky bottom-0 z-10 -mx-5 flex flex-col gap-2 border-t border-border bg-surface px-5 py-3"
+      className="glass-chrome sticky bottom-[calc(var(--tabbar-height)+var(--tabbar-bottom)+0.5rem)] z-10 flex flex-col gap-2 rounded-[1.5rem] px-4 py-3"
     >
       <div className="flex items-baseline justify-between gap-3">
         <span className="font-semibold">{paused ? t('rest.paused') : t('rest.title')}</span>

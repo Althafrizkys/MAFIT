@@ -147,7 +147,7 @@ function SessionView({
       )}
 
       {fromEarlierDay && (
-        <div role="status" className="flex flex-col gap-1 rounded-control border border-border bg-surface p-3 text-sm">
+        <div role="status" className="flex flex-col gap-1 glass rounded-control p-3 text-sm">
           <p className="font-semibold">⚠ {t('session.earlierDayTitle')}</p>
           <p className="text-secondary">{t('session.earlierDayNote')}</p>
           <button
@@ -186,7 +186,7 @@ function SessionView({
           role="switch"
           aria-checked={wakeLock}
           onClick={() => void setSetting(SETTING_WORKOUT_WAKE_LOCK, wakeLock ? 'off' : 'on')}
-          className="flex min-h-14 items-center justify-between gap-3 rounded-control border border-border bg-surface px-4 py-2 text-left"
+          className="flex min-h-14 items-center justify-between gap-3 glass rounded-control px-4 py-2 text-left"
         >
           <span>
             <span className="block font-semibold">{t('session.keepScreenOn')}</span>

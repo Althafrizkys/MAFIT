@@ -8,7 +8,7 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 const variantClasses: Record<Variant, string> = {
   primary: 'bg-accent text-accent-fg',
-  secondary: 'border border-border bg-surface text-fg',
+  secondary: 'glass text-fg',
 }
 
 export function Button({ variant = 'primary', className = '', ...props }: ButtonProps) {
