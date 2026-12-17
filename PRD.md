@@ -1,7 +1,7 @@
 # MAFIT — Product Requirements Document
 
-**Version:** 1.12  
-**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29; v1.10, v1.11, dan v1.12 updates 2026-12-18)  
+**Version:** 1.13  
+**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29; v1.10, v1.11, v1.12, dan v1.13 updates 2026-12-18)  
 **Platform:** Web — Progressive Web App (PWA), mobile-first  
 **Primary Device:** iPhone (installed to Home Screen via Safari)  
 **Product Type:** Personal Fitness Management Application  
@@ -462,7 +462,7 @@ Detail exercise dapat memiliki:
 
 Ilustrasi dan animasi dikembangkan bertahap sesuai ketersediaan aset dan lisensi.
 
-Diputuskan di v1.8: sumber panduan = Everkinetic (`github.com/everkinetic/data`, CC BY-SA 4.0). 52 dari 68 latihan bawaan mendapat panduan (43 cocok, 9 varian dengan catatan): dua ilustrasi posisi, langkah, tips, dan otot sekunder (memenuhi sebagian 7.1). Ilustrasi line art diwarnai mengikuti tema; teks disunting dan diterjemahkan. Atribusi di Profile › Credits. Animasi, visualisasi otot target, common mistakes, dan alternative exercises belum ada. Latihan buatan sendiri tidak punya panduan. Detail di 13.12 dan `docs/phase-5-illustration-spike.md`.
+Diputuskan di v1.8: sumber panduan = Everkinetic (`github.com/everkinetic/data`, CC BY-SA 4.0). 52 dari 68 latihan bawaan mendapat panduan (43 cocok, 9 varian dengan catatan): dua ilustrasi posisi, langkah, tips, dan otot sekunder (memenuhi sebagian 7.1). Ilustrasi line art diwarnai mengikuti tema; teks disunting dan diterjemahkan. Atribusi di Profile › Credits. Sejak v1.13 kedua ilustrasi tampil sebagai satu gambar yang bisa diputar (13.17); animasi gerakan penuh, visualisasi otot target, common mistakes, dan alternative exercises belum ada. Latihan buatan sendiri tidak punya panduan. Detail di 13.12 dan `docs/phase-5-illustration-spike.md`.
 
 ## 7.4 Filtering
 
@@ -1039,6 +1039,15 @@ Temuan dari pemakaian nyata: setelah rilis baru, app di Home Screen iPhone masih
 - Kode: `src/lib/autoUpdate.ts`, dipasang di `src/main.tsx`. Tanpa dependency baru, tanpa perubahan skema database dan format backup.
 - Versi yang berisi fitur ini sendiri masih perlu dua kali buka di iPhone untuk pertama kali; sesudah itu rilis berikutnya masuk otomatis.
 
+## 13.17 Ilustrasi yang Bisa Diputar (v1.13)
+
+Keputusan pemilik app (2026-12-18), sesudah membandingkan contoh di halaman demo:
+
+- Dua ilustrasi Everkinetic (posisi awal dan akhir) di halaman detail latihan diganti satu gambar yang bisa diputar. Diam di posisi 1 dengan tombol play; diketuk, posisi 1 dan 2 bergantian tiap 0,9 detik dengan transisi 200 ms; diketuk lagi, berhenti di posisi 1. Dua titik di bawah gambar menunjukkan posisi yang tampil. Dengan "kurangi gerakan" transisinya dimatikan, pergantian posisi tetap berjalan karena dimulai oleh pengguna.
+- Berlaku untuk 52 latihan bawaan yang sudah punya panduan. 16 latihan bawaan lain dan latihan buatan sendiri tetap tanpa ilustrasi.
+- Sumber lain yang dibahas dan tidak dipakai untuk sekarang: video wger (gaya dan sudut kamera tidak cocok, pemilik app tidak suka), GIF 3D berbayar seperti GymVisual, dan model 3D beranimasi (CGTrader US$49, RenderHub US$349). Tidak ada sumber gratis yang sudah punya animasi latihan gym; bisa dibahas lagi nanti.
+- Kode: `src/features/training/exercises/ExerciseGuideSection.tsx`; label "Position 1/2" diganti label tombol putar/hentikan (en dan id). Tanpa file gambar baru, tanpa dependency baru, tanpa perubahan skema database dan format backup.
+
 ---
 
 # 14. NON-FUNCTIONAL REQUIREMENTS
@@ -1313,6 +1322,10 @@ Product statement:
 ---
 
 # 22. CHANGELOG
+
+## v1.13 — 2026-12-18
+
+- Ilustrasi panduan latihan bisa diputar: posisi awal dan akhir bergantian seperti GIF saat diketuk (7.3, 13.17).
 
 ## v1.12 — 2026-12-18
 

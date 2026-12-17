@@ -318,8 +318,8 @@ export const en = {
   guide: {
     title: 'How to',
     variantNote: 'The illustration and steps show a variant:',
-    position1: 'Position 1',
-    position2: 'Position 2',
+    play: 'Play movement',
+    pause: 'Stop movement',
     tips: 'Tips',
     secondaryMuscles: 'Secondary muscles',
     attribution: 'Illustrations and text adapted from Everkinetic, CC BY-SA 4.0.',

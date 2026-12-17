@@ -321,8 +321,8 @@ export const id: Messages = {
   guide: {
     title: 'Cara melakukan',
     variantNote: 'Ilustrasi dan langkahnya menunjukkan varian:',
-    position1: 'Posisi 1',
-    position2: 'Posisi 2',
+    play: 'Putar gerakan',
+    pause: 'Hentikan gerakan',
     tips: 'Tips',
     secondaryMuscles: 'Otot sekunder',
     attribution: 'Ilustrasi dan teks diadaptasi dari Everkinetic, CC BY-SA 4.0.',
