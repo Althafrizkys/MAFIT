@@ -47,3 +47,8 @@ export async function listEntriesForDate(date: string): Promise<FoodEntry[]> {
   const entries = await db.foodEntries.where('date').equals(date).toArray()
   return entries.sort((a, b) => a.createdAt - b.createdAt)
 }
+
+/** Entries on or after a date, in no particular order (for the "Recent" foods list). */
+export async function listEntriesSince(date: string): Promise<FoodEntry[]> {
+  return db.foodEntries.where('date').aboveOrEqual(date).toArray()
+}

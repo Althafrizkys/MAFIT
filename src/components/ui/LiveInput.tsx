@@ -1,8 +1,9 @@
-import { useRef } from 'react'
+import { useId, useRef, useState } from 'react'
 import type { InputHTMLAttributes } from 'react'
 import { parseNumberInput } from '../../lib/number.ts'
 import type { NumberRule } from '../../lib/number.ts'
 import { inputClass } from './Field.tsx'
+import { t } from '../../i18n/index.ts'
 
 type BaseProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'defaultValue' | 'onChange' | 'onBlur'>
 
@@ -11,7 +12,8 @@ const display = (value: number | null) => (value === null ? '' : String(value))
 /**
  * A number field that saves as you type (every valid value is committed right away).
  * It is uncontrolled, so a slow save can never swallow keystrokes. An invalid value is
- * not saved; on leaving the field it is put back to the last saved value.
+ * not saved: while it is in the field the allowed range shows under it, and on leaving
+ * the field it is put back to the last saved value.
  * Give it a `key` that changes only when the record changes (e.g. the row id).
  */
 export function LiveNumberInput({
@@ -22,23 +24,37 @@ export function LiveNumberInput({
   ...rest
 }: BaseProps & { value: number | null; rule: NumberRule; onCommit: (value: number | null) => void }) {
   const committed = useRef(value)
+  const [invalid, setInvalid] = useState(false)
+  const errorId = useId()
   return (
-    <input
-      {...rest}
-      inputMode={rule.integer ? 'numeric' : 'decimal'}
-      defaultValue={display(value)}
-      onChange={(e) => {
-        const parsed = parseNumberInput(e.target.value, rule)
-        if (parsed.ok && parsed.value !== committed.current) {
-          committed.current = parsed.value
-          onCommit(parsed.value)
-        }
-      }}
-      onBlur={(e) => {
-        if (!parseNumberInput(e.target.value, rule).ok) e.target.value = display(committed.current)
-      }}
-      className={`${inputClass} ${className}`}
-    />
+    <span className="flex min-w-0 flex-col gap-1">
+      <input
+        {...rest}
+        inputMode={rule.integer ? 'numeric' : 'decimal'}
+        defaultValue={display(value)}
+        aria-invalid={invalid || undefined}
+        aria-describedby={invalid ? errorId : undefined}
+        onChange={(e) => {
+          const parsed = parseNumberInput(e.target.value, rule)
+          setInvalid(!parsed.ok)
+          if (parsed.ok && parsed.value !== committed.current) {
+            committed.current = parsed.value
+            onCommit(parsed.value)
+          }
+        }}
+        onBlur={(e) => {
+          if (!parseNumberInput(e.target.value, rule).ok) e.target.value = display(committed.current)
+          setInvalid(false)
+        }}
+        className={`${inputClass} ${className}`}
+      />
+      {invalid && (
+        <span id={errorId} className="text-center text-xs font-semibold text-fg">
+          ⚠ <span className="sr-only">{t('common.allowedRange')} </span>
+          {rule.min}–{rule.max}
+        </span>
+      )}
+    </span>
   )
 }
 

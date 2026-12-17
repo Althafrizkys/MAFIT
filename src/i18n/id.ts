@@ -7,6 +7,7 @@ export const id: Messages = {
   common: {
     back: 'Kembali',
     cancel: 'Batal',
+    allowedRange: 'Rentang yang diizinkan',
   },
   screenError: {
     title: 'Layar ini gagal dibuka',
@@ -91,6 +92,7 @@ export const id: Messages = {
     yesterday: 'Kemarin',
     previousDay: 'Hari sebelumnya',
     nextDay: 'Hari berikutnya',
+    pickDate: 'Pilih tanggal',
     kcalLeft: 'kcal tersisa',
     kcalOver: 'kcal berlebih',
     eaten: 'Dimakan',
@@ -148,6 +150,9 @@ export const id: Messages = {
   entry: {
     addTitle: 'Tambah makanan',
     servings: 'Porsi',
+    amount: 'Jumlah',
+    recent: 'Terakhir dipakai',
+    allFoods: 'Semua makanan',
     category: 'Kategori',
     add: 'Tambahkan ke catatan',
     save: 'Simpan',
@@ -160,6 +165,7 @@ export const id: Messages = {
     noCategoriesDescription: 'Buat kategori dulu, misalnya Sarapan.',
     error: {
       servings: 'Isi angka lebih dari 0 (maksimal 100).',
+      amount: 'Isi jumlah lebih dari 0 (maksimal 100 porsi).',
     },
   },
   categories: {
@@ -507,6 +513,7 @@ export const id: Messages = {
     latestWeight: 'Berat terbaru',
     logWeight: 'Catat berat',
     history: 'Riwayat berat',
+    seeAll: 'Lihat semua',
     emptyTitle: 'Belum ada berat yang dicatat',
     emptyDescription: 'Catat beratmu untuk melihatnya di sini.',
   },

@@ -32,7 +32,7 @@ export function ProgressRing({
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="var(--accent)"
+          stroke="var(--accent-ink)"
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={circumference}
@@ -51,7 +51,7 @@ export function ProgressBar({ value, max }: { value: number; max: number }) {
   const percent = max > 0 ? Math.min(value / max, 1) * 100 : 0
   return (
     <div aria-hidden="true" className="h-2 w-full overflow-hidden rounded-full bg-border">
-      <div className="h-full rounded-full bg-accent" style={{ width: `${percent}%` }} />
+      <div className="h-full rounded-full bg-accent-ink" style={{ width: `${percent}%` }} />
     </div>
   )
 }

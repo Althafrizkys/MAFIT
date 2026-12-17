@@ -1,12 +1,13 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useId, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Navigate, useNavigate, useParams } from 'react-router'
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
 import { Page } from '../../components/layout/Page.tsx'
+import { EmptyState } from '../../components/ui/EmptyState.tsx'
 import { Button } from '../../components/ui/Button.tsx'
 import { ConfirmButton } from '../../components/ui/ConfirmButton.tsx'
 import { Field, inputClass } from '../../components/ui/Field.tsx'
-import { deleteWeight, getWeightLogForDate, logWeight, updateWeight } from '../../db/bodyWeight.ts'
+import { deleteWeight, getWeightLogForDate, listWeightLogs, logWeight, updateWeight } from '../../db/bodyWeight.ts'
 import { db } from '../../db/db.ts'
 import type { BodyWeightLog } from '../../db/types.ts'
 import { t } from '../../i18n/index.ts'
@@ -15,6 +16,7 @@ import { isValidDateString, todayString } from '../../lib/date.ts'
 import { formatWeight, formatWeightValue } from '../../lib/units.ts'
 import { useUnits } from '../../lib/unitsContext.ts'
 import { formatLongDate } from '../../lib/time.ts'
+import { WEIGHT_HISTORY, WeightList } from './WeightList.tsx'
 import { parseWeightKg, validateWeightForm, weightErrorKey } from './weightForm.ts'
 import type { WeightFormErrors } from './weightForm.ts'
 
@@ -104,19 +106,36 @@ export function LogWeightPage() {
 }
 
 /** Edit: the weight only, the date stays (decision C). */
+/** Every weight log, newest first (batch 2, Q5: Progress shows only the latest few). */
+export function WeightHistoryPage() {
+  const logs = useLiveQuery(listWeightLogs)
+  if (logs === undefined) return null
+  return (
+    <Page title={t('progress.history')} backTo={BACK_TO}>
+      {logs.length === 0 ? (
+        <EmptyState title={t('progress.emptyTitle')} description={t('progress.emptyDescription')} />
+      ) : (
+        <WeightList logs={logs} fromHistory />
+      )}
+    </Page>
+  )
+}
+
 export function EditWeightPage() {
   const { logId } = useParams()
+  // Opened from the full history: go back there, not to Progress.
+  const backTo = useSearchParams()[0].get('from') === 'history' ? WEIGHT_HISTORY : BACK_TO
   const data = useLiveQuery(async () => {
     const log = logId ? await db.bodyWeightLogs.get(logId) : undefined
     return log ? { log, count: await db.bodyWeightLogs.count() } : null
   }, [logId])
 
   if (data === undefined) return null
-  if (data === null) return <Navigate to={BACK_TO} replace />
-  return <EditWeightView key={data.log.id} log={data.log} isOnlyLog={data.count <= 1} />
+  if (data === null) return <Navigate to={backTo} replace />
+  return <EditWeightView key={data.log.id} log={data.log} isOnlyLog={data.count <= 1} backTo={backTo} />
 }
 
-function EditWeightView({ log, isOnlyLog }: { log: BodyWeightLog; isOnlyLog: boolean }) {
+function EditWeightView({ log, isOnlyLog, backTo }: { log: BodyWeightLog; isOnlyLog: boolean; backTo: string }) {
   const navigate = useNavigate()
   const id = useId()
   const unit = useUnits().weight
@@ -132,7 +151,7 @@ function EditWeightView({ log, isOnlyLog }: { log: BodyWeightLog; isOnlyLog: boo
     setFailed(null)
     try {
       if (await action()) {
-        navigate(BACK_TO, { replace: true })
+        navigate(backTo, { replace: true })
         return
       }
     } catch {
@@ -157,7 +176,7 @@ function EditWeightView({ log, isOnlyLog }: { log: BodyWeightLog; isOnlyLog: boo
   }
 
   return (
-    <Page title={t('weight.editTitle')} backTo={BACK_TO}>
+    <Page title={t('weight.editTitle')} backTo={backTo}>
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5 pb-4">
         <div className="flex flex-col gap-1.5">
           <p className="text-sm font-semibold text-secondary">{t('weight.date')}</p>
