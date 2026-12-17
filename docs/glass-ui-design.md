@@ -1,6 +1,8 @@
 # Glass UI — Opsi 2 "Liquid Glass"
 
-**Status:** DRAF (2026-12-18), menunggu persetujuan pemilik app. Belum ada kode yang diubah.
+**Status:** DISETUJUI (2026-12-18). Dibangun 2026-12-18 (rencana: `docs/glass-ui-plan.md`): test, lint, build, dan cek browser lulus. Menunggu review pemilik app dan cek di iPhone.
+
+**Hasil pengukuran saat dibangun (berbeda dari tabel 4.1):** sesuai aturan 4.1, `--glow-1` dark diturunkan dari 30% ke 14%, karena teks sekunder hanya 2,85 : 1 di pusat cahaya. Di tema light, `accent-ink` `#4A7A00` sudah di bawah 4,5 : 1 di latar `#EEF0EA` yang baru, bahkan tanpa cahaya (4,49). Karena itu `accent-ink` light menjadi `#437000`, dan `--glow-2` light diganti lime 45% (hijau gelapnya menurunkan kontras ke 3,67). Kontras terendah sekarang 4,5 : 1 ke atas di kedua tema. Ruang untuk tab bar dipasang di kotak dalam, bukan padding scroller, supaya posisi panel rest timer tidak bergantung pada cara browser menangani padding.
 
 Mockup yang dipilih (layar Beranda, tema gelap dan terang lewat Tweaks → mode): [kanvas MAFIT — 3 opsi desain glass](https://claude.ai/artifact/SJR6HHuoDQSyF5JgCrBvw3), artboard "Opsi 2 — Liquid Glass".
 
