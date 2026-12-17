@@ -1,4 +1,4 @@
-import { useLiveQuery } from 'dexie-react-hooks'
+import { useLiveRecord } from '../../lib/useLiveRecord.ts'
 import { useId, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router'
@@ -15,10 +15,7 @@ import type { CategoryForm } from './categoryForm.ts'
 
 export function CategoryFormPage() {
   const { categoryId } = useParams()
-  const category = useLiveQuery(
-    async () => (categoryId ? ((await db.mealCategories.get(categoryId)) ?? null) : null),
-    [categoryId],
-  )
+  const category = useLiveRecord(categoryId, (id) => db.mealCategories.get(id))
 
   if (category === undefined) return null
   if (categoryId && (category === null || category.deletedAt !== null)) {

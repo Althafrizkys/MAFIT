@@ -1,4 +1,3 @@
-import { useLiveQuery } from 'dexie-react-hooks'
 import { useId, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
@@ -12,6 +11,7 @@ import { t } from '../../i18n/index.ts'
 import type { MessageKey } from '../../i18n/index.ts'
 import { macroCalories } from '../../domain/nutrition.ts'
 import { parseDecimal } from '../../lib/number.ts'
+import { useLiveRecord } from '../../lib/useLiveRecord.ts'
 import { EMPTY_FOOD_FORM, foodToForm, safeFoodReturnTo, validateFood, withFoodParam } from './foodForm.ts'
 import type { FoodField, FoodForm } from './foodForm.ts'
 
@@ -20,10 +20,7 @@ export function FoodFormPage() {
   const { foodId } = useParams()
   // Opened from Add food: return there with the new food chosen (batch 2, finding 8).
   const returnTo = safeFoodReturnTo(useSearchParams()[0].get('returnTo'))
-  const food = useLiveQuery(
-    async () => (foodId ? ((await db.foods.get(foodId)) ?? null) : null),
-    [foodId],
-  )
+  const food = useLiveRecord(foodId, (id) => db.foods.get(id))
 
   if (food === undefined) return null
   if (foodId && (food === null || food.deletedAt !== null)) {

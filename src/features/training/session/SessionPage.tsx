@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router'
 import { Page } from '../../../components/layout/Page.tsx'
 import { Button } from '../../../components/ui/Button.tsx'
@@ -34,13 +34,14 @@ import {
 import { countUndoneSets, setLabels, workoutTotals } from '../../../domain/workout.ts'
 import { t } from '../../../i18n/index.ts'
 import { unlockAudio } from '../../../lib/beep.ts'
+import { todayString } from '../../../lib/date.ts'
 import { formatClockTime, formatElapsed, formatLongDate } from '../../../lib/time.ts'
 import { displayWeight, kgToLb, toKg } from '../../../lib/units.ts'
 import { useUnits } from '../../../lib/unitsContext.ts'
 import { useNow } from '../../../lib/useNow.ts'
 import { isWakeLockSupported } from '../../../lib/wakeLock.ts'
 import { ExercisePicker } from '../exercises/ExercisePicker.tsx'
-import { formatLastPerformance, formatTarget } from '../format.ts'
+import { formatLastPerformance, formatStarted, formatTarget, isFromEarlierDay } from '../format.ts'
 import { RestTimerBar } from './RestTimerBar.tsx'
 
 type Save = (update: (session: WorkoutSession) => WorkoutSession) => void
@@ -108,6 +109,9 @@ function SessionView({
   const totals = workoutTotals(session.exercises)
   const needsConfirm = undone > 0 || totals.sets === 0
   const detailPath = `/training/history/${session.id}`
+  // Finish was forgotten on an earlier day: say so instead of showing an elapsed time of days.
+  const fromEarlierDay = !editing && isFromEarlierDay(session, todayString())
+  const finishId = useId()
 
   async function leave(action: () => Promise<void>, to: string) {
     setBusy(true)
@@ -132,8 +136,28 @@ function SessionView({
       ) : (
         <p className="-mt-3 text-sm text-secondary">
           {session.routineName ? `${session.routineName} · ` : ''}
-          {t('session.started')} {formatClockTime(session.startedAt)} · <ElapsedTime startedAt={session.startedAt} />
+          {formatStarted(session, todayString())}
+          {!fromEarlierDay && (
+            <>
+              {' · '}
+              <ElapsedTime startedAt={session.startedAt} />
+            </>
+          )}
         </p>
+      )}
+
+      {fromEarlierDay && (
+        <div role="status" className="flex flex-col gap-1 rounded-control border border-border bg-surface p-3 text-sm">
+          <p className="font-semibold">⚠ {t('session.earlierDayTitle')}</p>
+          <p className="text-secondary">{t('session.earlierDayNote')}</p>
+          <button
+            type="button"
+            onClick={() => document.getElementById(finishId)?.scrollIntoView({ block: 'center' })}
+            className="-ml-1 inline-flex min-h-11 items-center self-start px-1 font-semibold text-accent-ink"
+          >
+            {t('session.earlierDayAction')} ↓
+          </button>
+        </div>
       )}
 
       {session.exercises.length === 0 && (
@@ -191,6 +215,7 @@ function SessionView({
       ) : (
         <>
           <Button
+            id={finishId}
             disabled={busy}
             className="min-h-12 disabled:opacity-60"
             onClick={() => {
