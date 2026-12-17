@@ -1,0 +1,387 @@
+// Guides for the 16 built-in exercises Everkinetic has no guide for (PRD 13.18).
+//
+// The steps and tips were written for MAFIT. Illustrations, where there are any:
+// - Pec Deck, Hanging Leg Raise (a variant: lying): drawings by Everkinetic, and
+//   Machine Shoulder Press: drawing by wger.de, all from the wger exercise database
+//   (https://wger.de), licensed CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/).
+//   Changes: background made transparent so the lines take the theme colour, start
+//   position put first. The changed files in public/guides are shared under the same license.
+// - Cable Lateral Raise, Machine Row, Bodyweight Squat: Everkinetic drawings of a similar
+//   exercise, shown as a variant (see ./exerciseGuides.ts for their license).
+// Ten exercises have no illustration yet.
+import type { MuscleGroup } from '../domain/exercises.ts'
+import type { ExerciseGuide, GuideText } from './exerciseGuides.ts'
+import { everkineticImages, wgerImages } from './guideImages.ts'
+
+const s = (en: string, id: string): GuideText => ({ en, id })
+
+type Picture = Pick<ExerciseGuide, 'imageCredit' | 'sourceTitle' | 'variant'> & { images: readonly [string, string] }
+
+const wger = (id: number, sourceTitle: string, variant = false): Picture => ({
+  images: wgerImages(id),
+  imageCredit: 'wger',
+  sourceTitle,
+  variant,
+})
+
+/** An Everkinetic drawing of a similar exercise: always a variant. */
+const similar = (id: string, sourceTitle: string): Picture => ({
+  images: everkineticImages(id),
+  imageCredit: 'everkinetic',
+  sourceTitle,
+  variant: true,
+})
+
+const guide = (
+  picture: Picture | null,
+  secondaryMuscles: MuscleGroup[],
+  steps: GuideText[],
+  tips: GuideText[] = [],
+): ExerciseGuide => ({
+  images: picture?.images ?? null,
+  imageCredit: picture?.imageCredit ?? null,
+  textCredit: 'mafit',
+  sourceTitle: picture?.sourceTitle ?? '',
+  variant: picture?.variant ?? false,
+  secondaryMuscles,
+  steps,
+  tips,
+})
+
+const SWITCH_SIDES = s('Finish all reps, then switch sides.', 'Selesaikan semua repetisi, lalu ganti sisi.')
+const HIPS_UP = s(
+  'Drive through your heels to lift your hips until your body is straight from shoulders to knees.',
+  'Dorong lewat tumit untuk mengangkat pinggul sampai badan lurus dari bahu hingga lutut.',
+)
+
+export const MAFIT_GUIDES: Readonly<Record<string, ExerciseGuide>> = {
+  'pec-deck': guide(
+    wger(98, 'Butterfly'),
+    ['shoulders'],
+    [
+      s(
+        'Adjust the seat so the handles are at chest height, then sit with your back flat against the pad.',
+        'Atur tinggi kursi supaya pegangan sejajar dada, lalu duduk dengan punggung menempel di sandaran.',
+      ),
+      s(
+        'Grip the handles, or rest your forearms on the pads, with your elbows slightly bent.',
+        'Pegang pegangan, atau tempelkan lengan bawah di bantalan, dengan siku sedikit ditekuk.',
+      ),
+      s(
+        'Bring the handles together in front of your chest and squeeze your chest.',
+        'Satukan pegangan di depan dada sambil mengencangkan otot dada.',
+      ),
+      s(
+        'Pause, then slowly let your arms open until you feel a stretch across your chest.',
+        'Tahan sebentar, lalu buka lengan perlahan sampai dada terasa meregang.',
+      ),
+    ],
+    [s('Keep your back against the pad and do not let the weights slam.', 'Jaga punggung tetap menempel dan jangan biarkan beban terbanting.')],
+  ),
+  'machine-shoulder-press': guide(
+    wger(53, 'Shoulder Press, on Machine'),
+    ['triceps'],
+    [
+      s(
+        'Adjust the seat so the handles are at about shoulder height. Sit with your back flat against the pad.',
+        'Atur kursi supaya pegangan kira-kira setinggi bahu. Duduk dengan punggung menempel di sandaran.',
+      ),
+      s('Grip the handles with your palms facing forward.', 'Pegang pegangan dengan telapak menghadap ke depan.'),
+      s(
+        'Press the handles up until your arms are extended, without locking your elbows.',
+        'Dorong pegangan ke atas sampai lengan lurus, tanpa mengunci siku.',
+      ),
+      s('Lower the handles slowly back to shoulder height.', 'Turunkan pegangan perlahan kembali setinggi bahu.'),
+    ],
+    [s('Keep your lower back against the pad; do not arch it.', 'Jaga punggung bawah tetap menempel di sandaran; jangan melengkung.')],
+  ),
+  'hanging-leg-raise': guide(
+    wger(125, 'Leg Raises, Lying', true),
+    ['forearms'],
+    [
+      s(
+        'Hang from a pull-up bar with an overhand grip, arms straight and legs together.',
+        'Bergantung di palang pull-up dengan pegangan overhand, lengan lurus dan kaki rapat.',
+      ),
+      s(
+        'Brace your abs and raise your legs in front of you until they are at least parallel to the floor.',
+        'Kencangkan perut dan angkat kaki ke depan sampai minimal sejajar lantai.',
+      ),
+      s(
+        'Pause, then lower your legs slowly back to the starting position.',
+        'Tahan sebentar, lalu turunkan kaki perlahan ke posisi awal.',
+      ),
+    ],
+    [s('Do not swing. Bend your knees to make it easier.', 'Jangan mengayun. Tekuk lutut untuk versi yang lebih ringan.')],
+  ),
+  'cable-lateral-raise': guide(
+    similar('0018', 'Lateral Dumbbell Raises'),
+    ['forearms'],
+    [
+      s(
+        'Stand side-on to a low pulley and hold the handle in the hand farther from the machine.',
+        'Berdiri menyamping dari pulley rendah dan pegang handle dengan tangan yang jauh dari mesin.',
+      ),
+      s(
+        'With a slight bend in your elbow, raise your arm out to the side until it is at shoulder height.',
+        'Dengan siku sedikit ditekuk, angkat lengan ke samping sampai setinggi bahu.',
+      ),
+      s('Pause, then lower your arm slowly.', 'Tahan sebentar, lalu turunkan lengan perlahan.'),
+      SWITCH_SIDES,
+    ],
+    [s('Keep your body still; do not lean away to lift the weight.', 'Jaga badan tetap diam; jangan memiringkan badan untuk mengangkat beban.')],
+  ),
+  'machine-row': guide(
+    similar('0025', 'Seated Cable Rows'),
+    ['biceps'],
+    [
+      s(
+        'Adjust the seat so the handles are at chest height and rest your chest against the pad.',
+        'Atur kursi supaya pegangan setinggi dada dan tempelkan dada di bantalan.',
+      ),
+      s('Grip the handles with your arms extended.', 'Pegang pegangan dengan lengan lurus.'),
+      s(
+        'Pull the handles towards your body, squeezing your shoulder blades together.',
+        'Tarik pegangan ke arah badan sambil merapatkan tulang belikat.',
+      ),
+      s('Pause, then slowly extend your arms.', 'Tahan sebentar, lalu luruskan lengan perlahan.'),
+    ],
+    [s('Keep your chest on the pad and lead with your elbows.', 'Jaga dada tetap menempel di bantalan dan tarik dengan siku.')],
+  ),
+  'bodyweight-squat': guide(
+    similar('0130', 'Squats using Dumbbells'),
+    ['glutes', 'hamstrings'],
+    [
+      s(
+        'Stand with your feet shoulder width apart, toes pointing slightly out.',
+        'Berdiri dengan kaki selebar bahu, ujung kaki sedikit menghadap keluar.',
+      ),
+      s(
+        'Push your hips back and bend your knees to lower yourself, keeping your chest up.',
+        'Dorong pinggul ke belakang dan tekuk lutut untuk turun, dada tetap tegak.',
+      ),
+      s('Go down until your thighs are at least parallel to the floor.', 'Turun sampai paha minimal sejajar lantai.'),
+      s('Push through your heels to stand back up.', 'Dorong lewat tumit untuk kembali berdiri.'),
+    ],
+    [
+      s(
+        'Keep your knees in line with your toes and your heels on the floor.',
+        'Jaga lutut searah ujung kaki dan tumit tetap menempel di lantai.',
+      ),
+    ],
+  ),
+  'one-arm-dumbbell-row': guide(
+    null,
+    ['biceps'],
+    [
+      s(
+        'Place one knee and the hand on the same side on a flat bench, with your back flat and parallel to the floor.',
+        'Letakkan satu lutut dan tangan di sisi yang sama di atas bench datar, punggung lurus sejajar lantai.',
+      ),
+      s(
+        'Hold a dumbbell in the other hand, arm hanging straight down.',
+        'Pegang dumbel dengan tangan lainnya, lengan menggantung lurus ke bawah.',
+      ),
+      s(
+        'Pull the dumbbell up towards your hip, keeping your elbow close to your body.',
+        'Tarik dumbel ke arah pinggul, siku tetap dekat ke badan.',
+      ),
+      s('Lower the dumbbell slowly.', 'Turunkan dumbel perlahan.'),
+      SWITCH_SIDES,
+    ],
+    [s('Do not twist your body to lift the weight.', 'Jangan memutar badan untuk mengangkat beban.')],
+  ),
+  'arnold-press': guide(
+    null,
+    ['triceps'],
+    [
+      s(
+        'Sit on a bench with back support, holding dumbbells in front of your shoulders with your palms facing you.',
+        'Duduk di bench bersandaran, pegang dumbel di depan bahu dengan telapak menghadap ke badan.',
+      ),
+      s(
+        'Press the dumbbells up while turning your palms to face forward.',
+        'Dorong dumbel ke atas sambil memutar telapak hingga menghadap ke depan.',
+      ),
+      s(
+        'Stop when your arms are extended overhead, without locking your elbows.',
+        'Berhenti saat lengan lurus di atas kepala, tanpa mengunci siku.',
+      ),
+      s(
+        'Lower the dumbbells while turning your palms back to the starting position.',
+        'Turunkan dumbel sambil memutar telapak kembali ke posisi awal.',
+      ),
+    ],
+    [s('Move smoothly and do not arch your lower back.', 'Bergerak mulus dan jangan melengkungkan punggung bawah.')],
+  ),
+  'face-pull': guide(
+    null,
+    ['back'],
+    [
+      s(
+        'Attach a rope to a cable at about face height.',
+        'Pasang tali (rope) di kabel kira-kira setinggi wajah.',
+      ),
+      s(
+        'Hold the rope with both hands, palms facing each other, and step back until your arms are straight.',
+        'Pegang tali dengan kedua tangan, telapak saling berhadapan, lalu mundur sampai lengan lurus.',
+      ),
+      s(
+        'Pull the rope towards your face, spreading the ends apart and driving your elbows out and back.',
+        'Tarik tali ke arah wajah sambil membuka kedua ujungnya dan menarik siku ke samping belakang.',
+      ),
+      s('Pause, then return slowly.', 'Tahan sebentar, lalu kembali perlahan.'),
+    ],
+    [s('Use a light weight and keep your upper arms at shoulder height.', 'Pakai beban ringan dan jaga lengan atas setinggi bahu.')],
+  ),
+  'wrist-curl': guide(
+    null,
+    [],
+    [
+      s(
+        'Sit on a bench holding a dumbbell, with your forearm resting on your thigh, palm up and wrist just past your knee.',
+        'Duduk di bench memegang dumbel, lengan bawah bertumpu di paha, telapak menghadap ke atas, dan pergelangan sedikit melewati lutut.',
+      ),
+      s('Let the dumbbell lower by bending your wrist down.', 'Turunkan dumbel dengan menekuk pergelangan ke bawah.'),
+      s(
+        'Curl your wrist up as far as you can, keeping your forearm on your thigh.',
+        'Tekuk pergelangan ke atas sejauh mungkin, lengan bawah tetap di paha.',
+      ),
+      s('Lower the dumbbell slowly.', 'Turunkan dumbel perlahan.'),
+      SWITCH_SIDES,
+    ],
+    [s('Only your wrist moves.', 'Hanya pergelangan yang bergerak.')],
+  ),
+  'bulgarian-split-squat': guide(
+    null,
+    ['glutes', 'hamstrings'],
+    [
+      s(
+        'Stand about a stride in front of a bench, holding dumbbells at your sides, and rest the top of your back foot on the bench.',
+        'Berdiri sekitar satu langkah di depan bench, pegang dumbel di samping badan, dan letakkan punggung kaki belakang di atas bench.',
+      ),
+      s(
+        'Bend your front knee to lower yourself until your front thigh is about parallel to the floor.',
+        'Tekuk lutut depan untuk turun sampai paha depan kira-kira sejajar lantai.',
+      ),
+      s('Push through your front heel to stand back up.', 'Dorong lewat tumit kaki depan untuk kembali naik.'),
+      s('Finish all reps, then switch legs.', 'Selesaikan semua repetisi, lalu ganti kaki.'),
+    ],
+    [
+      s(
+        'Keep your body upright and your front knee in line with your toes.',
+        'Jaga badan tetap tegak dan lutut depan searah ujung kaki.',
+      ),
+    ],
+  ),
+  'hip-thrust': guide(
+    null,
+    ['hamstrings', 'quads'],
+    [
+      s(
+        'Sit on the floor with your upper back against a bench and a padded barbell across your hips.',
+        'Duduk di lantai dengan punggung atas bersandar di bench dan barbel berbantal di atas pinggul.',
+      ),
+      s(
+        'Bend your knees and place your feet flat on the floor, about hip width apart.',
+        'Tekuk lutut dan tapakkan kaki di lantai, kira-kira selebar pinggul.',
+      ),
+      HIPS_UP,
+      s('Squeeze your glutes at the top, then lower your hips slowly.', 'Kencangkan bokong di atas, lalu turunkan pinggul perlahan.'),
+    ],
+    [
+      s(
+        'Keep your chin tucked and do not overarch your lower back at the top.',
+        'Tarik dagu sedikit dan jangan melengkungkan punggung bawah berlebihan di atas.',
+      ),
+    ],
+  ),
+  'glute-bridge': guide(
+    null,
+    ['hamstrings'],
+    [
+      s(
+        'Lie on your back with your knees bent and your feet flat on the floor, hip width apart.',
+        'Berbaring telentang dengan lutut ditekuk dan telapak kaki di lantai selebar pinggul.',
+      ),
+      s('Rest your arms by your sides.', 'Letakkan lengan di samping badan.'),
+      HIPS_UP,
+      s('Squeeze your glutes, then lower your hips slowly.', 'Kencangkan bokong, lalu turunkan pinggul perlahan.'),
+    ],
+    [s('Push through your heels, not your toes.', 'Dorong lewat tumit, bukan ujung kaki.')],
+  ),
+  'russian-twist': guide(
+    null,
+    [],
+    [
+      s(
+        'Sit on the floor with your knees bent and your heels on the floor, or lifted for a harder version.',
+        'Duduk di lantai dengan lutut ditekuk dan tumit di lantai, atau diangkat untuk versi yang lebih berat.',
+      ),
+      s(
+        'Lean back slightly with a straight back and hold your hands together in front of your chest.',
+        'Condongkan badan sedikit ke belakang dengan punggung lurus, dan satukan kedua tangan di depan dada.',
+      ),
+      s('Turn your upper body to one side, then to the other.', 'Putar badan atas ke satu sisi, lalu ke sisi lainnya.'),
+      s('Keep alternating sides with control.', 'Terus bergantian sisi dengan terkontrol.'),
+    ],
+    [s('Turn from your torso, not just your arms.', 'Putar dari badan, bukan hanya lengan.')],
+  ),
+  'kettlebell-swing': guide(
+    null,
+    ['glutes', 'hamstrings', 'core'],
+    [
+      s(
+        'Stand with your feet a little wider than shoulder width, with the kettlebell on the floor in front of you.',
+        'Berdiri dengan kaki sedikit lebih lebar dari bahu, kettlebell di lantai di depanmu.',
+      ),
+      s(
+        'Hinge at your hips, grip the handle with both hands and swing the kettlebell back between your legs.',
+        'Tekuk di pinggul, pegang handle dengan kedua tangan, lalu ayunkan kettlebell ke belakang di antara kaki.',
+      ),
+      s(
+        'Drive your hips forward hard to swing the kettlebell up to chest height, arms straight.',
+        'Dorong pinggul ke depan dengan kuat untuk mengayunkan kettlebell sampai setinggi dada, lengan lurus.',
+      ),
+      s(
+        'Let it swing back down between your legs and go straight into the next rep.',
+        'Biarkan kettlebell turun kembali di antara kaki dan langsung lanjut ke repetisi berikutnya.',
+      ),
+    ],
+    [
+      s(
+        'The power comes from your hips, not your arms. Keep your back flat.',
+        'Tenaga berasal dari pinggul, bukan lengan. Jaga punggung tetap lurus.',
+      ),
+    ],
+  ),
+  'power-clean': guide(
+    null,
+    ['quads', 'glutes', 'back'],
+    [
+      s(
+        'Stand with your feet hip width apart and the barbell over the middle of your feet. Grip it just outside your knees.',
+        'Berdiri dengan kaki selebar pinggul dan barbel di atas bagian tengah telapak kaki. Pegang sedikit di luar lutut.',
+      ),
+      s(
+        'With a flat back, lift the bar by straightening your legs, keeping it close to your body.',
+        'Dengan punggung lurus, angkat barbel dengan meluruskan kaki, barbel tetap dekat ke badan.',
+      ),
+      s(
+        'When the bar passes your knees, jump: extend your hips fast and shrug your shoulders.',
+        'Saat barbel melewati lutut, lompat: luruskan pinggul dengan cepat dan angkat bahu.',
+      ),
+      s(
+        'Pull yourself under the bar and catch it on the front of your shoulders, elbows forward and knees slightly bent.',
+        'Masuk ke bawah barbel dan tangkap di depan bahu, siku ke depan dan lutut sedikit ditekuk.',
+      ),
+      s('Stand up fully, then lower the bar with control.', 'Berdiri tegak, lalu turunkan barbel dengan terkontrol.'),
+    ],
+    [
+      s(
+        'This is a technical lift: learn it with a light weight, ideally with a coach.',
+        'Ini gerakan teknis: pelajari dengan beban ringan, sebaiknya didampingi pelatih.',
+      ),
+    ],
+  ),
+}

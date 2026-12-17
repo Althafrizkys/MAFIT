@@ -7,16 +7,24 @@
 // "Note" lines moved to tips) and translated to Indonesian. This file and the files in
 // public/guides are shared under the same license. Credits: Profile › Credits.
 //
+// The 16 built-in exercises Everkinetic has no guide for are in ./mafitGuides.ts (PRD 13.18).
+//
 // Keyed by the built-in exercise key (src/db/builtInExercises.ts). Own exercises have no guide.
 import type { MuscleGroup } from '../domain/exercises.ts'
-import type { Locale } from '../i18n/index.ts'
+import type { Locale, MessageKey } from '../i18n/index.ts'
+import { everkineticImages } from './guideImages.ts'
+import { MAFIT_GUIDES } from './mafitGuides.ts'
 
 export type GuideText = Record<Locale, string>
 
 export type ExerciseGuide = {
-  /** Everkinetic id_num: images are /guides/ek-<id>-1.svg and -2.svg. */
-  everkineticId: string
-  /** Title of the Everkinetic exercise the guide is adapted from. */
+  /** The two positions in public/guides (start first), or null for a guide with text only. */
+  images: readonly [string, string] | null
+  /** Who drew the illustrations, for the attribution line; null without illustrations. */
+  imageCredit: 'everkinetic' | 'wger' | null
+  /** Everkinetic text is adapted from their data; MAFIT text was written for the app. */
+  textCredit: 'everkinetic' | 'mafit'
+  /** Title of the exercise the illustration shows, at its source. Empty without illustrations. */
   sourceTitle: string
   /** True when the illustration shows a variant (other grip, position or equipment). */
   variant: boolean
@@ -1051,18 +1059,40 @@ const ENTRIES: Record<string, Entry> = {
   ],
 }
 
-export const EXERCISE_GUIDES: Readonly<Record<string, ExerciseGuide>> = Object.fromEntries(
+const EVERKINETIC_GUIDES: Record<string, ExerciseGuide> = Object.fromEntries(
   Object.entries(ENTRIES).map(([key, [everkineticId, sourceTitle, secondaryMuscles, steps, tips = [], variant = false]]) => [
     key,
-    { everkineticId, sourceTitle, variant, secondaryMuscles, steps, tips },
+    {
+      images: everkineticImages(everkineticId),
+      imageCredit: 'everkinetic',
+      textCredit: 'everkinetic',
+      sourceTitle,
+      variant,
+      secondaryMuscles,
+      steps,
+      tips,
+    },
   ]),
 )
 
-/** Guide for a built-in exercise key, or undefined (own exercises and the 16 without a source). */
+export const EXERCISE_GUIDES: Readonly<Record<string, ExerciseGuide>> = { ...EVERKINETIC_GUIDES, ...MAFIT_GUIDES }
+
+/** Guide for a built-in exercise key, or undefined for own exercises. */
 export function guideFor(builtInKey: string | null): ExerciseGuide | undefined {
   return builtInKey === null ? undefined : EXERCISE_GUIDES[builtInKey]
 }
 
-export function guideImages(guide: ExerciseGuide): [string, string] {
-  return [`/guides/ek-${guide.everkineticId}-1.svg`, `/guides/ek-${guide.everkineticId}-2.svg`]
+/** The attribution line under a guide, or null when there is nothing to credit. */
+export function guideAttribution(guide: ExerciseGuide): MessageKey | null {
+  if (guide.imageCredit === 'wger') return 'guide.attributionWger'
+  if (guide.imageCredit === 'everkinetic') {
+    return guide.textCredit === 'everkinetic' ? 'guide.attribution' : 'guide.attributionImages'
+  }
+  return null
+}
+
+/** The note above a variant: Everkinetic's own text describes the variant too, MAFIT text does not. */
+export function guideVariantNote(guide: ExerciseGuide): MessageKey | null {
+  if (!guide.variant) return null
+  return guide.textCredit === 'everkinetic' ? 'guide.variantNote' : 'guide.variantImageNote'
 }

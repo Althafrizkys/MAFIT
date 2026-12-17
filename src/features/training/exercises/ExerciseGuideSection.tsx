@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react'
 import { Link } from 'react-router'
 import { PlayIcon } from '../../../components/layout/icons.tsx'
 import { Card } from '../../../components/ui/Card.tsx'
-import { guideImages } from '../../../data/exerciseGuides.ts'
+import { guideAttribution, guideVariantNote } from '../../../data/exerciseGuides.ts'
 import type { ExerciseGuide } from '../../../data/exerciseGuides.ts'
 import { getLocale, t } from '../../../i18n/index.ts'
 
@@ -30,7 +30,7 @@ function Drawing({ url, visible }: { url: string; visible: boolean }) {
  * The two positions as one picture that plays like a GIF: tap to swap between them
  * every POSITION_MS, tap again to stop on the starting position (PRD 7.3, 13.17).
  */
-function MovementPlayer({ urls }: { urls: [string, string] }) {
+function MovementPlayer({ urls }: { urls: readonly [string, string] }) {
   const [playing, setPlaying] = useState(false)
   const [showSecond, setShowSecond] = useState(false)
 
@@ -75,17 +75,19 @@ function MovementPlayer({ urls }: { urls: [string, string] }) {
 /** "How to" on the exercise detail page (PRD 7.1, 7.3; docs/phase-5-plan.md, I2–I6). */
 export function ExerciseGuideSection({ guide }: { guide: ExerciseGuide }) {
   const locale = getLocale()
+  const variantNote = guideVariantNote(guide)
+  const attribution = guideAttribution(guide)
 
   return (
     <section>
       <h2 className="mb-2 text-sm font-semibold text-secondary">{t('guide.title')}</h2>
       <Card className="flex flex-col gap-4">
-        {guide.variant && (
+        {variantNote && (
           <p className="text-sm text-secondary">
-            {t('guide.variantNote')} <span className="font-semibold text-fg">{guide.sourceTitle}</span>
+            {t(variantNote)} <span className="font-semibold text-fg">{guide.sourceTitle}</span>
           </p>
         )}
-        <MovementPlayer urls={guideImages(guide)} />
+        {guide.images && <MovementPlayer urls={guide.images} />}
         <ol className="flex list-decimal flex-col gap-2 pl-5 text-sm">
           {guide.steps.map((step, i) => (
             <li key={i}>{step[locale]}</li>
@@ -107,12 +109,14 @@ export function ExerciseGuideSection({ guide }: { guide: ExerciseGuide }) {
             {guide.secondaryMuscles.map((m) => t(`muscle.${m}`)).join(', ')}
           </p>
         )}
-        <p className="text-xs text-secondary">
-          {t('guide.attribution')}{' '}
-          <Link to="/profile/credits" className="font-semibold text-accent-ink underline">
-            {t('guide.creditsLink')}
-          </Link>
-        </p>
+        {attribution && (
+          <p className="text-xs text-secondary">
+            {t(attribution)}{' '}
+            <Link to="/profile/credits" className="font-semibold text-accent-ink underline">
+              {t('guide.creditsLink')}
+            </Link>
+          </p>
+        )}
       </Card>
     </section>
   )
