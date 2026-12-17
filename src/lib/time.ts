@@ -49,6 +49,11 @@ export function formatShortDate(date: string): string {
   return parseLocalDate(date).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' })
 }
 
+/** "Friday 18 December" / "Jumat, 18 Desember" for a local 'YYYY-MM-DD' date (Home header). */
+export function formatDayMonth(date: string): string {
+  return parseLocalDate(date).toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long' })
+}
+
 /** "Mon 23 Nov 2026" for a local 'YYYY-MM-DD' date. */
 export function formatLongDate(date: string): string {
   return parseLocalDate(date).toLocaleDateString(dateLocale(), {

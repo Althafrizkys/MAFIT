@@ -1,5 +1,16 @@
-import { describe, expect, it } from 'vitest'
-import { formatCountdown, formatDateTime, formatDuration, formatElapsed, formatLongDate, formatShortDate } from './time.ts'
+import { afterEach, describe, expect, it } from 'vitest'
+import { setLocale } from '../i18n/index.ts'
+import {
+  formatCountdown,
+  formatDateTime,
+  formatDayMonth,
+  formatDuration,
+  formatElapsed,
+  formatLongDate,
+  formatShortDate,
+} from './time.ts'
+
+afterEach(() => setLocale('en'))
 
 describe('time formats', () => {
   it('countdown rounds up and never goes negative', () => {
@@ -16,6 +27,11 @@ describe('time formats', () => {
   it('date and time of a timestamp, in local time', () => {
     // The date part's exact punctuation comes from the browser's locale data.
     expect(formatDateTime(new Date(2026, 10, 23, 18, 5).getTime())).toBe(`${formatLongDate('2026-11-23')}, 18:05`)
+  })
+  it('weekday, day and month for the Home header, in the app language', () => {
+    expect(formatDayMonth('2026-12-18')).toBe('Friday 18 December')
+    setLocale('id')
+    expect(formatDayMonth('2026-12-18')).toBe('Jumat, 18 Desember')
   })
   it('short date for chart axes', () => {
     expect(formatShortDate('2026-11-03')).toBe('3 Nov')
