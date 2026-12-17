@@ -1,7 +1,7 @@
 # MAFIT — Product Requirements Document
 
-**Version:** 1.9  
-**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29)  
+**Version:** 1.10  
+**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29; v1.10 update 2026-12-18)  
 **Platform:** Web — Progressive Web App (PWA), mobile-first  
 **Primary Device:** iPhone (installed to Home Screen via Safari)  
 **Product Type:** Personal Fitness Management Application  
@@ -396,6 +396,8 @@ Membandingkan:
 - Performance trend.
 
 Diputuskan di v1.7: perbandingan saja, tanpa saran beban otomatis. Detail sesi membandingkan tiap latihan dengan terakhir kali latihan itu dilakukan (beban teratas, total reps, volume), dengan selisih ditulis sebagai teks.
+
+Diperbarui di v1.10: saat sesi berjalan, tiap latihan punya tombol "Same as last time" yang menyalin set kerja terakhir kali (beban dan reps, belum dicentang). Tombol ini hanya tampil sebelum ada set latihan itu yang dicentang. Tombol ini pilihan pengguna, bukan saran: target routine tetap menjadi isian awal, dan app tetap tidak menyarankan beban (13.14).
 
 ## 6.8 Personal Record
 
@@ -892,7 +894,7 @@ Detail lengkap ada di `docs/db-schema-v1-proposal.md`. Keputusan:
 Detail lengkap ada di `docs/phase-1-plan.md`.
 
 - Database makanan bawaan ditunda sampai sumber data dan lisensinya tervalidasi. Phase 1 memakai custom food.
-- Satu takaran per makanan (ukuran + satuan, mis. 100 g atau 1 piece). Satuan wajib berupa kata. Entri = jumlah porsi, boleh desimal.
+- Satu takaran per makanan (ukuran + satuan, mis. 100 g atau 1 piece). Satuan wajib berupa kata. Entri = jumlah porsi, boleh desimal. (v1.10: makanan bertakaran g/ml diisi dan ditampilkan dalam g/ml; yang tersimpan tetap jumlah porsi, lihat 13.14.)
 - Nilai gizi custom food diinput per takaran.
 - Pencatatan dan pengeditan untuk tanggal lampau diperbolehkan. Tanggal masa depan tidak.
 - Batas hari = tengah malam waktu lokal. Awal minggu = Senin.
@@ -964,7 +966,7 @@ Detail lengkap ada di `docs/phase-5-plan.md` dan `docs/phase-5-illustration-spik
 - Progress overview: lihat 4.4. Dihitung dari data dua minggu terakhir dengan perhitungan Phase 4 (volume, kalori per hari, target per tanggal, rata-rata berat).
 - Panduan latihan: lihat 7.3. File statis di app (`public/guides/*.svg`, `src/data/exerciseGuides.ts`), tidak masuk database maupun backup. SVG diolah sekali dengan `scripts/everkinetic/prepare.mjs` (lapisan latar dihapus) dan diwarnai lewat CSS mask. Ilustrasi diberi label netral "Position 1 / Position 2". SVG ikut di-cache offline (sekitar 1 MB).
 - Skema v5 menambah tabel `progressPhotos` dan `weightGoals` (`&effectiveDate`). Format backup 2.
-- UX refinement (Phase 5) menunggu daftar masalah dari pemakaian nyata; tidak ada perbaikan yang dikarang.
+- UX refinement (Phase 5) menunggu daftar masalah dari pemakaian nyata; tidak ada perbaikan yang dikarang. (Dikerjakan di v1.10 dari audit app yang disetujui pemilik app, lihat 13.14.)
 
 
 ## 13.13 Phase 6 Decisions (v1.9)
@@ -977,6 +979,38 @@ Detail lengkap ada di `docs/phase-6-plan.md`, `docs/phase-6-food-data-spike.md`,
 - Pengingat backup: lihat 9.5. Tanpa perubahan skema (memakai `lastExportAt` yang sudah ada).
 - Advanced analytics belum didefinisikan dan tidak dikerjakan sampai ada daftar kebutuhan.
 - Skema database dan format backup tidak berubah.
+
+
+## 13.14 UX Refinement Decisions (v1.10)
+
+Detail lengkap ada di `docs/ux-refinement-plan.md` (batch 1), `docs/ux-refinement-plan-batch-2.md`, dan `docs/ux-refinement-plan-batch-3.md`. Daftar masalah berasal dari audit app oleh Claude (2026-12-05), bukan dari pemakaian nyata. Setiap perubahan disetujui pemilik app.
+
+Nutrition:
+
+- Add food: tombol "New" ada di samping judul. Makanan baru yang dibuat dari Add food kembali ke Add food dengan tanggal dan kategori yang sama, dan makanan itu langsung terbuka. Back di form jumlah kembali ke daftar makanan.
+- Bagian "Recent" di Add food berisi maksimal 8 makanan berbeda yang paling baru dicatat dalam 30 hari terakhir, dengan jumlah terakhir kali langsung terisi. Bagian ini tampil saat pencarian kosong. Makanan sendiri yang sudah dihapus tidak ikut tampil.
+- Makanan bertakaran g atau ml diisi dan ditampilkan dalam g/ml ("60 g"). Makanan lain tetap memakai porsi ("2 × 1 egg"). Entri tetap menyimpan jumlah porsi (13.8), dengan batas yang sama, yaitu maksimal 100 porsi.
+- Tanggal di Nutrition bisa dipilih dengan pemilih tanggal (tanggal di masa depan tidak bisa dipilih), dan ada tombol "Today" saat yang dibuka bukan hari ini.
+
+Training:
+
+- Exercise library dan pemilih latihan punya filter alat di samping filter otot.
+- Tombol "Same as last time" saat sesi berjalan: lihat 6.7.
+- Workout yang sudah selesai bisa dikoreksi lewat tombol Edit di detail workout. Editornya sama dengan editor sesi berjalan, tanpa rest timer, Finish, Discard, dan "Last time". Mencentang set tidak memulai timer. Tanggal dan jam tidak bisa diubah. PR, volume, dan perbandingan ikut berubah karena dihitung dari histori (13.11).
+
+Progress:
+
+- Halaman Progress menampilkan 7 log berat terbaru. Riwayat lengkap ada di halaman Weight history (8.1); edit dari halaman itu kembali ke halaman itu.
+
+Tampilan:
+
+- Selisih yang dibulatkan ke nol tampil sebagai "±0", bukan "−0".
+- Nama hari di jadwal Home tidak dipotong di tengah kata; kata yang terlalu panjang diakhiri "…". Rest day dalam Bahasa Indonesia = "Libur".
+- Goal, label foto, dan pilihan tema memakai segmented control yang sama. Goal dan label foto ditampilkan 2 kolom.
+- Di tema light, ring dan bar progres memakai `accent-ink` (#4A7A00, kontras 5,15:1 terhadap putih). Tema dark tidak berubah. Palet brand tidak berubah.
+- Field angka yang tersimpan otomatis (editor routine, sesi workout) menampilkan rentang yang diizinkan selama nilainya tidak valid. Nilai tidak valid tetap tidak disimpan.
+
+Skema database dan format backup tidak berubah.
 
 ---
 
@@ -1076,7 +1110,7 @@ Detail lengkap ada di `docs/phase-6-plan.md`, `docs/phase-6-food-data-spike.md`,
 - ~~Notifications (evaluasi web push)~~ — dipindah ke Phase 6 (v1.8).
 - Advanced dashboard (termasuk Progress overview dan Fitness goal progress 8.6, v1.7).
 - Bahasa Indonesia.
-- UX refinement (menunggu daftar dari pemakaian nyata).
+- UX refinement (v1.10: tiga batch dari audit app, lihat 13.14).
 
 ## Phase 6 — Future
 
@@ -1252,6 +1286,15 @@ Product statement:
 ---
 
 # 22. CHANGELOG
+
+## v1.10 — 2026-12-18
+
+- UX refinement (Phase 5) dikerjakan dalam tiga batch dari audit app yang disetujui pemilik app (13.14).
+- Nutrition: alur Add food diperbaiki, bagian Recent, isian dalam g/ml untuk makanan bertakaran g/ml (13.8 diperbarui), dan pemilih tanggal.
+- Training: filter alat, tombol "Same as last time" (6.7 diperbarui), dan koreksi workout yang sudah selesai.
+- Progress: 7 log berat terbaru plus halaman Weight history.
+- Tampilan: "±0", jadwal Home, segmented control yang seragam, kontras ring dan bar di tema light, dan pesan rentang untuk field angka.
+- Skema database dan format backup tidak berubah.
 
 ## v1.9 — 2026-11-29
 
