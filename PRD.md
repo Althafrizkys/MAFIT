@@ -1,7 +1,7 @@
 # MAFIT — Product Requirements Document
 
-**Version:** 1.11  
-**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29; v1.10 dan v1.11 updates 2026-12-18)  
+**Version:** 1.12  
+**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29; v1.10, v1.11, dan v1.12 updates 2026-12-18)  
 **Platform:** Web — Progressive Web App (PWA), mobile-first  
 **Primary Device:** iPhone (installed to Home Screen via Safari)  
 **Product Type:** Personal Fitness Management Application  
@@ -1030,6 +1030,15 @@ Detail di `docs/glass-ui-design.md`. Pemilik app memilih Opsi 2 "Liquid Glass" d
 
 Skema database, format backup, dan dependency tidak berubah.
 
+## 13.16 Pembaruan Otomatis (v1.12)
+
+Temuan dari pemakaian nyata: setelah rilis baru, app di Home Screen iPhone masih menampilkan versi lama pada pembukaan pertama dan baru berganti pada pembukaan kedua, karena service worker mengunduh versi baru di belakang layar tetapi halaman yang sudah terbuka tidak berganti.
+
+- Saat versi baru sudah terunduh dan mengambil alih, halaman dimuat ulang satu kali. Isian form yang belum disimpan bisa hilang; data yang sudah tersimpan di database tidak terpengaruh. Pada instalasi pertama (halaman belum dikendalikan service worker) tidak ada muat ulang.
+- Setiap app kembali ke foreground, app mengecek versi baru ke server. Bila gagal (misalnya offline), pengecekan gagal diam-diam dan dicoba lagi pada foreground berikutnya.
+- Kode: `src/lib/autoUpdate.ts`, dipasang di `src/main.tsx`. Tanpa dependency baru, tanpa perubahan skema database dan format backup.
+- Versi yang berisi fitur ini sendiri masih perlu dua kali buka di iPhone untuk pertama kali; sesudah itu rilis berikutnya masuk otomatis.
+
 ---
 
 # 14. NON-FUNCTIONAL REQUIREMENTS
@@ -1304,6 +1313,10 @@ Product statement:
 ---
 
 # 22. CHANGELOG
+
+## v1.12 — 2026-12-18
+
+- Pembaruan otomatis: app memuat versi baru sendiri dan mengecek pembaruan saat kembali ke foreground (13.16).
 
 ## v1.11 — 2026-12-18
 
