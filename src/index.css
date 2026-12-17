@@ -23,7 +23,7 @@
   --glass-highlight: rgb(255 255 255 / 0.22);
   --glass-shadow: rgb(0 0 0 / 0.35);
   --glass-lens: rgb(255 255 255 / 0.14);
-  --glow-1: rgb(197 243 106 / 0.3);
+  --glow-1: rgb(197 243 106 / 0.14);
   --glow-2: rgb(242 243 239 / 0.1);
   --tint: rgb(197 243 106 / 0.16);
   /* Floating tab bar: just above the home indicator, at least 12px from the bottom edge. */
@@ -40,7 +40,7 @@
   --secondary: #3f4541;
   --muted: #5c635d;
   --accent: #c5f36a;
-  --accent-ink: #4a7a00;
+  --accent-ink: #437000;
   --accent-fg: #111315;
   --border: rgb(17 19 21 / 0.12);
   --glass: rgb(255 255 255 / 0.55);
@@ -50,7 +50,7 @@
   --glass-shadow: rgb(40 60 20 / 0.12);
   --glass-lens: rgb(255 255 255 / 0.85);
   --glow-1: rgb(197 243 106 / 0.75);
-  --glow-2: rgb(150 190 120 / 0.35);
+  --glow-2: rgb(197 243 106 / 0.45);
   --tint: rgb(74 122 0 / 0.12);
   color-scheme: light;
 }
@@ -63,7 +63,7 @@
     --secondary: #3f4541;
     --muted: #5c635d;
     --accent: #c5f36a;
-    --accent-ink: #4a7a00;
+    --accent-ink: #437000;
     --accent-fg: #111315;
     --border: rgb(17 19 21 / 0.12);
     --glass: rgb(255 255 255 / 0.55);
@@ -73,7 +73,7 @@
     --glass-shadow: rgb(40 60 20 / 0.12);
     --glass-lens: rgb(255 255 255 / 0.85);
     --glow-1: rgb(197 243 106 / 0.75);
-    --glow-2: rgb(150 190 120 / 0.35);
+    --glow-2: rgb(197 243 106 / 0.45);
     --tint: rgb(74 122 0 / 0.12);
     color-scheme: light;
   }
