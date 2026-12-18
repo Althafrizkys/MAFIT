@@ -9,6 +9,7 @@ import { EmptyState } from '../../../components/ui/EmptyState.tsx'
 import { LinkList } from '../../../components/ui/LinkList.tsx'
 import { Segmented } from '../../../components/ui/Segmented.tsx'
 import { guideFor } from '../../../data/exerciseGuides.ts'
+import { mistakesFor } from '../../../data/exerciseMistakes.ts'
 import { db } from '../../../db/db.ts'
 import { listAlternatives } from '../../../db/exercises.ts'
 import { listFinishedSessionsWithExercise } from '../../../db/sessions.ts'
@@ -77,7 +78,7 @@ function ExerciseDetail({ exercise, alternatives, history }: ExerciseDetailProps
         </Link>
       </div>
 
-      {guide && <ExerciseGuideSection guide={guide} />}
+      {guide && <ExerciseGuideSection guide={guide} mistakes={mistakesFor(exercise.builtInKey)} />}
 
       {alternatives.length > 0 && (
         <section>
