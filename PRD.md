@@ -1,7 +1,7 @@
 # MAFIT — Product Requirements Document
 
-**Version:** 1.21  
-**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29; v1.10 sampai v1.21 updates 2026-12-18)  
+**Version:** 1.22  
+**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29; v1.10 sampai v1.22 updates 2026-12-18)  
 **Platform:** Web — Progressive Web App (PWA), mobile-first  
 **Primary Device:** iPhone (installed to Home Screen via Safari)  
 **Product Type:** Personal Fitness Management Application  
@@ -241,6 +241,8 @@ Requirements:
 - Optional consumption time.
 
 Penghapusan kategori tidak boleh menghilangkan histori konsumsi.
+
+Sejak v1.22 isi satu kategori bisa disimpan sebagai template makanan dan dicatat lagi sekaligus (13.25).
 
 ## 5.5 Daily Nutrition Tracking
 
@@ -745,7 +747,7 @@ Entitas konseptual:
 - Food
 - FoodEntry
 - MealCategory
-- MealTemplate (fitur belum didefinisikan — lihat Open Questions)
+- MealTemplate (v1.22, lihat 13.25)
 
 ### Workout
 
@@ -1122,6 +1124,19 @@ Permintaan pemilik app (2026-12-18): memilih Cutting atau Bulking harus merekome
 - Target yang sudah tersimpan tidak berubah. Angka baru dipakai setelah tujuan dipilih lagi dan disimpan.
 - Kode: `src/domain/targets.ts`, `targetForm.ts`, `TargetsPage.tsx`. Tanpa dependency baru, tanpa perubahan skema database dan format backup.
 
+## 13.25 Template Makanan (v1.22)
+
+Keputusan pemilik app (2026-12-18), menjawab open question #18. Detail di `docs/meal-templates-plan.md`.
+
+- **Simpan:** di Nutrition, kategori yang berisi catatan punya "Save as template". Isi kategori pada hari itu disimpan dengan nama.
+- **Pakai:** template tampil di atas "Recent" di Add food saat pencarian kosong. Mengetuknya membuka isi template; "Add all" mencatat semuanya ke tanggal dan kategori yang dibuka, sebagai entri terpisah. Jumlah bisa diubah dan makanan bisa dibuang dulu tanpa mengubah templatenya.
+- **Kelola:** Nutrition › Meal templates untuk mengganti nama, mengubah jumlah, membuang makanan, atau menghapus template. Menambah makanan ke template yang sudah ada belum tersedia.
+- Gizi mengikuti data makanan terbaru. Makanan yang sudah dihapus memakai salinan dari saat template disimpan.
+- Mengubah atau menghapus template tidak mengubah catatan lama. Template memakai hard delete karena tidak dirujuk histori.
+- **Skema v7:** menambah tabel `mealTemplates`; data lain tidak berubah.
+- **Backup:** `schemaVersion` 7, struktur file (format 2) tetap. Backup lama tetap bisa di-import. Backup schema 7 ditolak oleh app versi lama sebagai "versi lebih baru".
+- Tanpa dependency baru.
+
 ---
 
 # 14. NON-FUNCTIONAL REQUIREMENTS
@@ -1330,7 +1345,7 @@ Masih terbuka (dijawab sebelum modul terkait dimulai):
 15. ~~Perilaku jika Sex tidak diisi~~ — resolved v1.2 (wajib diisi).
 16. ~~Relasi FitnessGoal & nutrition goal~~ — resolved v1.4 (sama). ~~Target weight~~ — resolved v1.8 (WeightGoal, lihat 8.6).
 17. ~~Perbedaan NutritionTarget vs DailyTargetHistory~~ — resolved v1.9 (satu entitas: target nutrisi dengan tanggal berlaku sudah menyimpan histori). ~~BodyFatLog vs BodyMeasurement~~ — resolved v1.7 (satu tabel).
-18. MealTemplate: fitur ditambahkan atau entitas dihapus.
+18. ~~MealTemplate: fitur ditambahkan atau entitas dihapus~~ — resolved v1.22 (fitur ditambahkan, lihat 13.25).
 19. ~~Definisi PR "Best reps"~~ — resolved v1.7 (lihat 6.8).
 20. ~~Progressive overload: hanya perbandingan atau juga saran beban~~ — resolved v1.7 (perbandingan saja).
 21. ~~Isi "Progress overview"~~ — resolved v1.8 (lihat 4.4). ~~Daily nutrition chart~~ — resolved v1.7 (kalori per hari dengan target).
@@ -1396,6 +1411,10 @@ Product statement:
 ---
 
 # 22. CHANGELOG
+
+## v1.22 — 2026-12-18
+
+- Template makanan: simpan isi satu kategori dan catat lagi sekaligus, dengan skema database v7 (5.4, 13.25). Open question #18 terjawab.
 
 ## v1.21 — 2026-12-18
 

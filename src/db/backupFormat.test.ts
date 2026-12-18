@@ -390,3 +390,35 @@ describe('schema v6 fields (timed and cardio)', () => {
     expect(result).toMatchObject({ ok: true })
   })
 })
+
+describe('schema v7 (meal templates)', () => {
+  const snapshot = { foodName: 'Telur', servingSize: 1, servingUnit: 'butir', calories: 77, protein: 6.3, carbs: 0.6, fat: 5.3 }
+  const template = {
+    id: 'm1',
+    name: 'Sarapan biasa',
+    items: [{ id: 'i1', foodId: 'f1', servings: 2, snapshot }],
+    createdAt: T,
+    updatedAt: T,
+  }
+  const v7 = (mealTemplates: unknown) => {
+    // An old backup read by the app has every table in its current shape.
+    const old = parseBackup(JSON.stringify(validBackup()))
+    if (!old.ok) throw new Error('fixture should be valid')
+    return JSON.stringify({ ...old.backup, schemaVersion: 7, data: { ...old.backup.data, mealTemplates } })
+  }
+
+  it('reads an older backup with no templates', () => {
+    const result = parseBackup(JSON.stringify(validBackup()))
+    expect(result.ok && result.backup.data.mealTemplates).toEqual([])
+  })
+
+  it('reads templates and names the field that is wrong', () => {
+    const result = parseBackup(v7([template]))
+    expect(result.ok && result.backup.data.mealTemplates).toEqual([template])
+    expect(parseBackup(v7([{ ...template, items: [{ ...template.items[0], servings: '2' }] }]))).toEqual({
+      ok: false,
+      problem: { kind: 'invalid', detail: 'mealTemplates[0].items[0].servings' },
+    })
+    expect(parseBackup(v7(undefined))).toMatchObject({ ok: false, problem: { kind: 'invalid' } })
+  })
+})

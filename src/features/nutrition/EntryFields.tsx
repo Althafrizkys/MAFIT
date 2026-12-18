@@ -4,7 +4,7 @@ import type { MealCategory, ServingNutrition } from '../../db/types.ts'
 import { entryTotals } from '../../domain/dailyTotals.ts'
 import { t } from '../../i18n/index.ts'
 import { formatAmount } from '../../lib/number.ts'
-import { isMeasuredFood, parseAmount } from './entryForm.ts'
+import { isMeasuredFood, parseAmount, totalsText } from './entryForm.ts'
 
 /** Amount + category inputs and a live preview, shared by add and edit. g/ml foods take the amount in g/ml. */
 export function EntryFields({
@@ -61,10 +61,7 @@ export function EntryFields({
           ))}
         </select>
       </Field>
-      <p className="text-sm text-secondary">
-        {Math.round(preview.calories)} kcal · P {formatAmount(preview.protein)} g · C{' '}
-        {formatAmount(preview.carbs)} g · F {formatAmount(preview.fat)} g
-      </p>
+      <p className="text-sm text-secondary">{totalsText(preview)}</p>
     </>
   )
 }
