@@ -1,7 +1,7 @@
 # MAFIT — Product Requirements Document
 
-**Version:** 1.16  
-**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29; v1.10 sampai v1.16 updates 2026-12-18)  
+**Version:** 1.17  
+**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29; v1.10 sampai v1.17 updates 2026-12-18)  
 **Platform:** Web — Progressive Web App (PWA), mobile-first  
 **Primary Device:** iPhone (installed to Home Screen via Safari)  
 **Product Type:** Personal Fitness Management Application  
@@ -462,7 +462,7 @@ Detail exercise dapat memiliki:
 
 Ilustrasi dan animasi dikembangkan bertahap sesuai ketersediaan aset dan lisensi.
 
-Diputuskan di v1.8: sumber panduan = Everkinetic (`github.com/everkinetic/data`, CC BY-SA 4.0). 52 dari 68 latihan bawaan mendapat panduan (43 cocok, 9 varian dengan catatan): dua ilustrasi posisi, langkah, tips, dan otot sekunder (memenuhi sebagian 7.1). Ilustrasi line art diwarnai mengikuti tema; teks disunting dan diterjemahkan. Atribusi di Profile › Credits. Sejak v1.13 kedua ilustrasi tampil sebagai satu gambar yang bisa diputar (13.17). Sejak v1.14 ke-68 latihan bawaan punya panduan (13.18), dan sejak v1.15 semuanya bergambar: 10 ilustrasi dibuat dengan AI (13.19); animasi gerakan penuh, visualisasi otot target, common mistakes, dan alternative exercises belum ada. Latihan buatan sendiri tidak punya panduan. 14 latihan timed dan cardio bawaan yang ditambahkan di v1.16 (13.20) belum punya panduan. Detail di 13.12 dan `docs/phase-5-illustration-spike.md`.
+Diputuskan di v1.8: sumber panduan = Everkinetic (`github.com/everkinetic/data`, CC BY-SA 4.0). 52 dari 68 latihan bawaan mendapat panduan (43 cocok, 9 varian dengan catatan): dua ilustrasi posisi, langkah, tips, dan otot sekunder (memenuhi sebagian 7.1). Ilustrasi line art diwarnai mengikuti tema; teks disunting dan diterjemahkan. Atribusi di Profile › Credits. Sejak v1.13 kedua ilustrasi tampil sebagai satu gambar yang bisa diputar (13.17). Sejak v1.14 ke-68 latihan bawaan punya panduan (13.18), dan sejak v1.15 semuanya bergambar: 10 ilustrasi dibuat dengan AI (13.19); animasi gerakan penuh, visualisasi otot target, common mistakes, dan alternative exercises belum ada. Latihan buatan sendiri tidak punya panduan. 14 latihan timed dan cardio bawaan dari v1.16 mendapat panduan bergambar AI di v1.17 (13.21). Detail di 13.12 dan `docs/phase-5-illustration-spike.md`.
 
 ## 7.4 Filtering
 
@@ -1080,11 +1080,21 @@ Keputusan pemilik app (2026-12-18), menjawab open question #7. Detail di `docs/e
 - PR: timed = set terlama. Cardio = workout terlama dan workout terjauh (semua set dijumlahkan). Pace tercepat bukan PR. Workout pertama hanya menjadi patokan, sama seperti latihan beban.
 - Perbandingan dengan terakhir kali: timed = set terlama dan total waktu; cardio = durasi dan jarak. Grafik di detail latihan: timed = set terlama per workout; cardio = jarak per workout, atau durasi bila jarak tidak pernah diisi.
 - Routine: target timed = set × detik (default 3 × 60 dtk); target cardio = menit ditambah km opsional (default 1 × 30 menit, istirahat 0). Latihan cardio yang ditambahkan ke sesi tanpa routine tidak memulai rest timer.
-- Kelompok otot baru "Cardio". 14 latihan bawaan baru: Plank, Side Plank, Hollow Body Hold, Dead Hang, Wall Sit (timed); Running, Treadmill Run, Walking, Cycling, Stationary Bike, Rowing Machine, Elliptical, Stair Climber, Jump Rope (cardio). Ke-14 latihan ini belum punya panduan.
+- Kelompok otot baru "Cardio". 14 latihan bawaan baru: Plank, Side Plank, Hollow Body Hold, Dead Hang, Wall Sit (timed); Running, Treadmill Run, Walking, Cycling, Stationary Bike, Rowing Machine, Elliptical, Stair Climber, Jump Rope (cardio). Sejak v1.17 ke-14 latihan ini punya panduan (13.21).
 - Jarak selalu dalam km, juga bila satuan berat lb.
 - **Skema database v6:** set sesi mendapat `durationSeconds` dan `distanceM` (meter); baris routine dan latihan sesi mendapat `targetDurationSeconds` dan `targetDistanceM`. Tidak ada tabel atau indeks baru. Upgrade mengisi `null` di semua data lama; isi histori tidak berubah.
 - **Backup:** `schemaVersion` 6, struktur file (format 2) tetap. Backup lama tetap bisa di-import dan field barunya diisi `null`. Backup schema 6 ditolak oleh app versi lama sebagai "versi lebih baru".
 - Tanpa dependency baru.
+
+## 13.21 Panduan untuk 14 Latihan Timed dan Cardio (v1.17)
+
+Lanjutan 13.20, dengan cara yang sama seperti 13.19:
+
+- Ke-14 latihan timed dan cardio bawaan mendapat langkah, tips, otot sekunder (ditulis untuk MAFIT, en dan id), dan dua ilustrasi AI. Semua 82 latihan bawaan kini punya panduan bergambar.
+- Timed: posisi 1 = posisi awal, posisi 2 = posisi yang ditahan. Cardio: dua fase gerakan yang berlawanan (misalnya kaki kiri lalu kaki kanan), bukan awal dan akhir.
+- Gambar dibuat dengan generator gambar Figma dari teks saja, bergaya sama seperti 13.19 (termasuk tanpa alas kaki); di Cycling orangnya memakai helm.
+- File: `public/guides/ai-<kunci latihan>-1.png` dan `-2.png` (±1,2 MB untuk 28 file, ikut disimpan untuk offline). Teks di `src/data/mafitGuides.ts`. Angka di Profile › Credits diperbarui (30 panduan ditulis untuk MAFIT, 24 berilustrasi AI).
+- Tanpa dependency baru, tanpa perubahan skema database dan format backup.
 
 ---
 
@@ -1278,7 +1288,7 @@ Resolved di v1.2: onboarding flow (form singkat saat pertama dibuka: profil dan 
 Masih terbuka (dijawab sebelum modul terkait dimulai):
 
 1. ~~Food database source and licensing~~ — resolved v1.9 (USDA FoodData Central, CC0; TKPI tanpa lisensi yang ditemukan).
-2. ~~Exercise illustration & guide source and licensing~~ — resolved v1.8 (Everkinetic, CC BY-SA 4.0; 16 latihan bawaan belum punya panduan).
+2. ~~Exercise illustration & guide source and licensing~~ — resolved v1.8 (Everkinetic, CC BY-SA 4.0); sejak v1.17 semua 82 latihan bawaan punya panduan bergambar (13.18, 13.19, 13.21).
 3. ~~Backup file format, encryption, and recovery~~ — resolved v1.6 (JSON tanpa enkripsi, import mengganti seluruh data).
 4. ~~Calorie minimum, peringatan, besaran defisit/surplus~~ — resolved v1.4.
 5. ~~Estimated 1RM validation~~ — resolved v1.7 (Epley, 1–12 reps).
@@ -1360,6 +1370,10 @@ Product statement:
 ---
 
 # 22. CHANGELOG
+
+## v1.17 — 2026-12-18
+
+- Panduan bergambar untuk 14 latihan timed dan cardio; semua 82 latihan bawaan kini punya panduan (7.3, 13.21).
 
 ## v1.16 — 2026-12-18
 

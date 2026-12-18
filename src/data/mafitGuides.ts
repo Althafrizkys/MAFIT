@@ -1,4 +1,4 @@
-// Guides for the 16 built-in exercises Everkinetic has no guide for (PRD 13.18).
+// Guides for the 30 built-in exercises Everkinetic has no guide for (PRD 13.18, 13.21).
 //
 // The steps and tips were written for MAFIT. Illustrations, where there are any:
 // - Pec Deck, Hanging Leg Raise (a variant: lying): drawings by Everkinetic, and
@@ -8,8 +8,8 @@
 //   position put first. The changed files in public/guides are shared under the same license.
 // - Cable Lateral Raise, Machine Row, Bodyweight Squat: Everkinetic drawings of a similar
 //   exercise, shown as a variant (see ./exerciseGuides.ts for their license).
-// - The other ten: drawn with AI for MAFIT (Figma's image generator, text prompts only),
-//   both positions in one picture, then split, aligned and made transparent (PRD 13.19).
+// - The other 24: drawn with AI for MAFIT (Figma's image generator, text prompts only),
+//   both positions in one picture, then split, aligned and made transparent (PRD 13.19, 13.21).
 import type { MuscleGroup } from '../domain/exercises.ts'
 import type { ExerciseGuide, GuideText } from './exerciseGuides.ts'
 import { EVERKINETIC_ASPECT, aiImages, everkineticImages, wgerImages } from './guideImages.ts'
@@ -64,6 +64,14 @@ const SWITCH_SIDES = s('Finish all reps, then switch sides.', 'Selesaikan semua 
 const HIPS_UP = s(
   'Drive through your heels to lift your hips until your body is straight from shoulders to knees.',
   'Dorong lewat tumit untuk mengangkat pinggul sampai badan lurus dari bahu hingga lutut.',
+)
+const TALK_TEST = s(
+  'For an easy pace, you should still be able to talk in full sentences.',
+  'Untuk tempo santai, kamu masih bisa berbicara dalam kalimat penuh.',
+)
+const SADDLE_HEIGHT = s(
+  'Set the saddle so your knee is still slightly bent when the pedal is at its lowest point.',
+  'Atur sadel supaya lutut masih sedikit menekuk saat pedal di titik terendah.',
 )
 
 export const MAFIT_GUIDES: Readonly<Record<string, ExerciseGuide>> = {
@@ -393,6 +401,316 @@ export const MAFIT_GUIDES: Readonly<Record<string, ExerciseGuide>> = {
       s(
         'This is a technical lift: learn it with a light weight, ideally with a coach.',
         'Ini gerakan teknis: pelajari dengan beban ringan, sebaiknya didampingi pelatih.',
+      ),
+    ],
+  ),
+  // Timed and cardio exercises (PRD 13.21).
+  plank: guide(
+    ai('plank', 716, 276),
+    ['shoulders', 'glutes'],
+    [
+      s(
+        'Kneel and place your forearms on the floor, elbows under your shoulders.',
+        'Berlutut dan letakkan lengan bawah di lantai, siku di bawah bahu.',
+      ),
+      s(
+        'Lift your knees and straighten your legs, so your body is one straight line from head to heels.',
+        'Angkat lutut dan luruskan kaki sampai badan membentuk satu garis lurus dari kepala hingga tumit.',
+      ),
+      s(
+        'Tighten your abs and glutes, and hold while breathing normally.',
+        'Kencangkan perut dan bokong, lalu tahan sambil bernapas seperti biasa.',
+      ),
+    ],
+    [
+      s(
+        'Stop the set when your hips start to sag or rise.',
+        'Akhiri set saat pinggul mulai turun atau terangkat.',
+      ),
+    ],
+  ),
+  'side-plank': guide(
+    ai('side-plank', 729, 368),
+    ['shoulders', 'glutes'],
+    [
+      s(
+        'Lie on your side with your legs straight and feet stacked, propped on your forearm with your elbow under your shoulder.',
+        'Berbaring menyamping dengan kaki lurus dan bertumpuk, bertumpu pada lengan bawah dengan siku di bawah bahu.',
+      ),
+      s(
+        'Lift your hips until your body is straight from head to feet, and hold.',
+        'Angkat pinggul sampai badan lurus dari kepala hingga kaki, lalu tahan.',
+      ),
+      s('Lower your hips with control, then switch sides.', 'Turunkan pinggul dengan terkontrol, lalu ganti sisi.'),
+    ],
+    [s('Easier: bend your knees and rest on the lower one.', 'Lebih mudah: tekuk lutut dan bertumpu pada lutut bawah.')],
+  ),
+  'hollow-body-hold': guide(
+    ai('hollow-body-hold', 738, 218),
+    ['quads'],
+    [
+      s(
+        'Lie on your back with your legs straight and your arms overhead.',
+        'Berbaring telentang dengan kaki lurus dan lengan lurus ke atas kepala.',
+      ),
+      s('Press your lower back into the floor.', 'Tekan punggung bawah ke lantai.'),
+      s(
+        'Lift your head, shoulders, arms and legs slightly off the floor, and hold.',
+        'Angkat kepala, bahu, lengan, dan kaki sedikit dari lantai, lalu tahan.',
+      ),
+    ],
+    [
+      s(
+        'If your lower back comes off the floor, raise your legs higher or bend your knees.',
+        'Kalau punggung bawah terangkat dari lantai, naikkan kaki lebih tinggi atau tekuk lutut.',
+      ),
+    ],
+  ),
+  'dead-hang': guide(
+    ai('dead-hang', 374, 760),
+    ['back', 'shoulders'],
+    [
+      s(
+        'Stand on a box under a pull-up bar and grip the bar shoulder width apart, palms facing forward.',
+        'Berdiri di atas kotak di bawah palang pull-up dan pegang palang selebar bahu, telapak menghadap ke depan.',
+      ),
+      s(
+        'Take your feet off the box and hang with your arms straight.',
+        'Lepaskan kaki dari kotak dan gantungkan badan dengan lengan lurus.',
+      ),
+      s('Hold while breathing normally, without swinging.', 'Tahan sambil bernapas seperti biasa, tanpa berayun.'),
+      s('Step back onto the box to finish.', 'Pijak kotak lagi untuk selesai.'),
+    ],
+    [
+      s(
+        'Step down before your grip gives out, rather than dropping off the bar.',
+        'Turun sebelum peganganmu lepas, jangan menjatuhkan diri dari palang.',
+      ),
+    ],
+  ),
+  'wall-sit': guide(
+    ai('wall-sit', 383, 760),
+    ['glutes'],
+    [
+      s(
+        'Lean your back against a wall with your feet shoulder width apart, about two foot lengths in front of it.',
+        'Sandarkan punggung ke dinding dengan kaki selebar bahu, sekitar dua panjang telapak kaki di depan dinding.',
+      ),
+      s(
+        'Slide down until your thighs are parallel to the floor and your knees are above your ankles.',
+        'Turun perlahan sampai paha sejajar lantai dan lutut berada di atas pergelangan kaki.',
+      ),
+      s('Hold with your whole back against the wall.', 'Tahan dengan seluruh punggung menempel di dinding.'),
+      s('Slide back up to finish.', 'Dorong badan kembali ke atas untuk selesai.'),
+    ],
+    [
+      s('Do not push on your thighs with your hands.', 'Jangan menekan paha dengan tangan.'),
+      s('Easier: do not slide down as far.', 'Lebih mudah: turun tidak terlalu rendah.'),
+    ],
+  ),
+  running: guide(
+    ai('running', 527, 760),
+    ['quads', 'hamstrings', 'glutes', 'calves'],
+    [
+      s('Start with a few minutes of easy walking or jogging.', 'Mulai dengan jalan atau joging santai beberapa menit.'),
+      s(
+        'Run tall: look ahead, relax your shoulders and lean forward slightly from your ankles.',
+        'Berlari dengan badan tegak: pandangan ke depan, bahu rileks, dan sedikit condong ke depan dari pergelangan kaki.',
+      ),
+      s(
+        'Take short, quick steps, with your foot landing close to under your body.',
+        'Ambil langkah pendek dan cepat, dengan kaki mendarat dekat di bawah badan.',
+      ),
+      s(
+        'Bend your elbows about 90 degrees and swing your arms forward and back.',
+        'Tekuk siku sekitar 90 derajat dan ayunkan lengan ke depan dan ke belakang.',
+      ),
+      s('Slow to a walk for the last few minutes.', 'Pelankan menjadi jalan di beberapa menit terakhir.'),
+    ],
+    [TALK_TEST],
+  ),
+  'treadmill-run': guide(
+    ai('treadmill-run', 710, 760),
+    ['quads', 'hamstrings', 'glutes', 'calves'],
+    [
+      s(
+        'Attach the safety clip and stand with your feet on the side rails.',
+        'Pasang klip pengaman dan berdiri dengan kaki di sisi kiri dan kanan sabuk.',
+      ),
+      s(
+        'Start the belt slowly, step on and walk for a few minutes.',
+        'Jalankan sabuk dengan pelan, naik, lalu berjalan beberapa menit.',
+      ),
+      s(
+        'Raise the speed and run in the middle of the belt, looking ahead.',
+        'Naikkan kecepatan dan berlari di tengah sabuk, pandangan ke depan.',
+      ),
+      s(
+        'Lower the speed to a walk, and step off only after the belt stops.',
+        'Turunkan kecepatan sampai berjalan, dan turun hanya setelah sabuk berhenti.',
+      ),
+    ],
+    [s('Do not hold the handrails while you run.', 'Jangan berpegangan pada pegangan saat berlari.'), TALK_TEST],
+  ),
+  walking: guide(
+    ai('walking', 444, 760),
+    ['calves', 'glutes', 'hamstrings'],
+    [
+      s('Stand tall, look ahead and relax your shoulders.', 'Berdiri tegak, pandangan ke depan, dan bahu rileks.'),
+      s(
+        'Land on your heel, roll through your foot and push off with your toes.',
+        'Mendarat dengan tumit, gulirkan telapak kaki, lalu dorong dengan jari kaki.',
+      ),
+      s(
+        'Swing your arms naturally, opposite to your legs.',
+        'Ayunkan lengan secara alami, berlawanan dengan kaki.',
+      ),
+    ],
+    [
+      s(
+        'To go faster, take quicker steps rather than longer ones.',
+        'Untuk lebih cepat, percepat langkah, bukan memperpanjangnya.',
+      ),
+    ],
+  ),
+  cycling: guide(
+    ai('cycling', 705, 685),
+    ['quads', 'hamstrings', 'glutes', 'calves'],
+    [
+      SADDLE_HEIGHT,
+      s(
+        'Lean forward from your hips with your elbows slightly bent and your shoulders relaxed.',
+        'Condongkan badan dari pinggul dengan siku sedikit ditekuk dan bahu rileks.',
+      ),
+      s(
+        'Pedal in smooth circles with the ball of your foot on the pedal.',
+        'Kayuh dengan putaran yang halus, bagian depan telapak kaki di atas pedal.',
+      ),
+      s(
+        'Shift to a lighter gear before a climb, so you keep pedalling smoothly.',
+        'Pindah ke gigi yang lebih ringan sebelum tanjakan supaya kayuhan tetap lancar.',
+      ),
+    ],
+    [s('Wear a helmet and check your brakes before you ride.', 'Pakai helm dan periksa rem sebelum bersepeda.')],
+  ),
+  'stationary-bike': guide(
+    ai('stationary-bike', 402, 760),
+    ['quads', 'hamstrings', 'glutes', 'calves'],
+    [
+      SADDLE_HEIGHT,
+      s(
+        'Sit tall with your hands resting lightly on the handlebar.',
+        'Duduk tegak dengan tangan memegang setang dengan ringan.',
+      ),
+      s('Pedal easily for a few minutes to warm up.', 'Kayuh dengan ringan beberapa menit untuk pemanasan.'),
+      s(
+        'Raise the resistance to your working level and keep a steady rhythm.',
+        'Naikkan beban kayuhan ke tingkat latihanmu dan jaga irama tetap stabil.',
+      ),
+      s('Lower the resistance for the last few minutes.', 'Turunkan beban kayuhan di beberapa menit terakhir.'),
+    ],
+    [
+      s(
+        'If your hips rock from side to side, lower the saddle a little.',
+        'Kalau pinggul bergoyang ke kiri dan kanan, turunkan sadel sedikit.',
+      ),
+    ],
+  ),
+  'rowing-machine': guide(
+    ai('rowing-machine', 756, 431),
+    ['back', 'quads', 'hamstrings', 'glutes', 'biceps'],
+    [
+      s(
+        'Strap your feet in, hold the handle with straight arms and slide forward until your shins are vertical.',
+        'Kencangkan tali kaki, pegang handle dengan lengan lurus, lalu geser ke depan sampai tulang kering tegak.',
+      ),
+      s('Push with your legs first, arms still straight.', 'Dorong dengan kaki lebih dulu, lengan tetap lurus.'),
+      s(
+        'When your legs are almost straight, lean back slightly and pull the handle to your lower ribs.',
+        'Saat kaki hampir lurus, condongkan badan sedikit ke belakang dan tarik handle ke tulang rusuk bawah.',
+      ),
+      s(
+        'Return in reverse order: arms, then torso, then knees.',
+        'Kembali dengan urutan terbalik: lengan, badan, lalu lutut.',
+      ),
+    ],
+    [
+      s('Keep your back straight; do not round it as you slide forward.', 'Jaga punggung tetap lurus; jangan membungkuk saat bergeser ke depan.'),
+      s('Take about twice as long to return as to push.', 'Kembali sekitar dua kali lebih lama daripada mendorong.'),
+    ],
+  ),
+  elliptical: guide(
+    ai('elliptical', 630, 760),
+    ['quads', 'glutes', 'hamstrings'],
+    [
+      s(
+        'Step onto the pedals one foot at a time and hold the moving handles.',
+        'Naik ke pedal satu kaki bergantian dan pegang handle yang bergerak.',
+      ),
+      s(
+        'Stand tall and push the pedals forward and down in a smooth, round movement.',
+        'Berdiri tegak dan dorong pedal ke depan dan ke bawah dengan gerakan memutar yang halus.',
+      ),
+      s('Push and pull the handles along with your legs.', 'Dorong dan tarik handle seirama dengan kaki.'),
+      s(
+        'Slow down and wait until the pedals stop before you step off.',
+        'Pelankan dan tunggu sampai pedal berhenti sebelum turun.',
+      ),
+    ],
+    [
+      s(
+        'Keep your whole foot on the pedal and do not lean on the handles.',
+        'Jaga seluruh telapak kaki di pedal dan jangan bersandar pada handle.',
+      ),
+    ],
+  ),
+  'stair-climber': guide(
+    ai('stair-climber', 436, 760),
+    ['quads', 'glutes', 'calves'],
+    [
+      s(
+        'Hold the rail, step onto the stairs and start at a slow speed.',
+        'Pegang pegangan, naik ke anak tangga, dan mulai dengan kecepatan pelan.',
+      ),
+      s(
+        'Place your whole foot on each step and push through your heel.',
+        'Letakkan seluruh telapak kaki di setiap anak tangga dan dorong lewat tumit.',
+      ),
+      s(
+        'Stay upright, with your hands resting only lightly on the rail.',
+        'Jaga badan tetap tegak, tangan hanya menyentuh pegangan dengan ringan.',
+      ),
+      s('Slow the machine down and stop it before you step off.', 'Pelankan dan hentikan mesin sebelum turun.'),
+    ],
+    [
+      s(
+        'If you have to lean on the rail, lower the speed.',
+        'Kalau kamu harus bersandar pada pegangan, turunkan kecepatannya.',
+      ),
+    ],
+  ),
+  'jump-rope': guide(
+    ai('jump-rope', 354, 760),
+    ['calves', 'shoulders', 'forearms'],
+    [
+      s(
+        'Hold the handles at hip height with your elbows close to your sides and the rope behind you.',
+        'Pegang handle setinggi pinggul, siku dekat ke badan, dan tali di belakangmu.',
+      ),
+      s('Turn the rope with your wrists, not your arms.', 'Putar tali dengan pergelangan tangan, bukan lengan.'),
+      s(
+        'Jump just high enough for the rope to pass under your feet.',
+        'Lompat secukupnya supaya tali lewat di bawah kaki.',
+      ),
+      s(
+        'Land softly on the balls of your feet with your knees slightly bent.',
+        'Mendarat dengan lembut di bagian depan telapak kaki, lutut sedikit ditekuk.',
+      ),
+    ],
+    [
+      s(
+        'Rope length: stand on the middle of the rope; the handles should reach about your armpits.',
+        'Panjang tali: injak bagian tengah tali; handle sebaiknya sampai sekitar ketiak.',
       ),
     ],
   ),

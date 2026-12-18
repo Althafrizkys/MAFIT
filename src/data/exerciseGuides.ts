@@ -7,7 +7,7 @@
 // "Note" lines moved to tips) and translated to Indonesian. This file and the files in
 // public/guides are shared under the same license. Credits: Profile › Credits.
 //
-// The 16 built-in exercises Everkinetic has no guide for are in ./mafitGuides.ts (PRD 13.18).
+// The 30 built-in exercises Everkinetic has no guide for are in ./mafitGuides.ts (PRD 13.18, 13.21).
 //
 // Keyed by the built-in exercise key (src/db/builtInExercises.ts). Own exercises have no guide.
 import type { MuscleGroup } from '../domain/exercises.ts'

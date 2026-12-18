@@ -10,47 +10,39 @@ const guideFiles = new Set(
   Object.keys(import.meta.glob('../../public/guides/*.{svg,png}')).map((path) => path.replace('../../public', '')),
 )
 
-// Timed and cardio built-ins added with schema v6 (docs/exercise-types-plan.md, 2.4) have no
-// guide yet: their illustrations are a separate decision.
-const WITHOUT_GUIDE = new Set([
-  'plank',
-  'side-plank',
-  'hollow-body-hold',
-  'dead-hang',
-  'wall-sit',
-  'running',
-  'treadmill-run',
-  'walking',
-  'cycling',
-  'stationary-bike',
-  'rowing-machine',
-  'elliptical',
-  'stair-climber',
-  'jump-rope',
-])
-
 describe('exercise guides', () => {
-  it('has a guide for every built-in exercise except the new timed and cardio ones (PRD 13.18)', () => {
-    expect(entries).toHaveLength(BUILT_IN_EXERCISES.length - WITHOUT_GUIDE.size)
-    for (const exercise of BUILT_IN_EXERCISES) {
-      if (WITHOUT_GUIDE.has(exercise.key)) expect(guideFor(exercise.key), exercise.key).toBeUndefined()
-      else expect(guideFor(exercise.key), exercise.key).toBeDefined()
-    }
+  it('has a guide for every built-in exercise (PRD 13.18, 13.21)', () => {
+    expect(entries).toHaveLength(BUILT_IN_EXERCISES.length)
+    for (const exercise of BUILT_IN_EXERCISES) expect(guideFor(exercise.key), exercise.key).toBeDefined()
   })
 
-  it('illustrates every guide, 13 with a variant and 10 with AI drawings (PRD 13.19)', () => {
+  it('illustrates every guide, 13 with a variant and 24 with AI drawings (PRD 13.19, 13.21)', () => {
     expect(entries.filter(([, g]) => g.images === null)).toHaveLength(0)
     expect(entries.filter(([, g]) => g.variant)).toHaveLength(13)
     expect(entries.filter(([, g]) => g.imageCredit === 'ai').map(([key]) => key).sort()).toEqual([
       'arnold-press',
       'bulgarian-split-squat',
+      'cycling',
+      'dead-hang',
+      'elliptical',
       'face-pull',
       'glute-bridge',
       'hip-thrust',
+      'hollow-body-hold',
+      'jump-rope',
       'kettlebell-swing',
       'one-arm-dumbbell-row',
+      'plank',
       'power-clean',
+      'rowing-machine',
+      'running',
       'russian-twist',
+      'side-plank',
+      'stair-climber',
+      'stationary-bike',
+      'treadmill-run',
+      'walking',
+      'wall-sit',
       'wrist-curl',
     ])
   })
@@ -58,7 +50,7 @@ describe('exercise guides', () => {
   it('knows the shape of every illustration', () => {
     for (const [key, guide] of entries) {
       expect(guide.imageAspect, key).toBeGreaterThan(0.3)
-      expect(guide.imageAspect, key).toBeLessThan(3)
+      expect(guide.imageAspect, key).toBeLessThan(4)
     }
     expect(guideFor('bench-press')?.imageAspect).toBe(216 / 300)
     expect(guideFor('glute-bridge')?.imageAspect).toBeGreaterThan(1)
