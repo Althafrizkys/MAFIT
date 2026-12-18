@@ -13,6 +13,8 @@ import { listFinishedSessionsWithExercise } from '../../../db/sessions.ts'
 import type { Exercise } from '../../../db/types.ts'
 import { CHART_RANGES, dayNumber, rangeStartDate } from '../../../domain/chart.ts'
 import type { ChartRange } from '../../../domain/chart.ts'
+import { isDurationType } from '../../../domain/exercises.ts'
+import type { ExerciseType } from '../../../domain/exercises.ts'
 import { exerciseHistory, personalRecords } from '../../../domain/records.ts'
 import type { ExerciseSession, PrEvent } from '../../../domain/records.ts'
 import { t } from '../../../i18n/index.ts'
@@ -21,7 +23,7 @@ import { formatLongDate, formatShortDate } from '../../../lib/time.ts'
 import { displayWeight, formatVolume, formatWeight } from '../../../lib/units.ts'
 import type { WeightUnit } from '../../../lib/units.ts'
 import { useUnits } from '../../../lib/unitsContext.ts'
-import { formatSet } from '../format.ts'
+import { formatKm, formatMinutes, formatSeconds, formatSet } from '../format.ts'
 import { exerciseSubtitle } from './exerciseForm.ts'
 import { ExerciseGuideSection } from './ExerciseGuideSection.tsx'
 
@@ -50,6 +52,7 @@ export function ExerciseDetailPage() {
 function ExerciseDetail({ exercise, history }: { exercise: Exercise; history: ExerciseSession[] }) {
   const unit = useUnits().weight
   const isBodyweight = exercise.type === 'bodyweight'
+  const isDuration = isDurationType(exercise.type)
   const { current, events } = personalRecords(history, exercise.type)
   const guide = guideFor(exercise.builtInKey)
 
@@ -57,7 +60,9 @@ function ExerciseDetail({ exercise, history }: { exercise: Exercise; history: Ex
     <Page title={exercise.name} backTo={LIBRARY}>
       <div className="-mt-3 flex items-center justify-between gap-3">
         <p className="text-sm text-secondary">
-          {exerciseSubtitle(exercise)} · {t(`exerciseType.${exercise.type}`)}
+          {exerciseSubtitle(exercise)}
+          {/* "Cardio · Machine", not "Cardio · Machine · Cardio". */}
+          {exercise.muscleGroup === exercise.type ? '' : ` · ${t(`exerciseType.${exercise.type}`)}`}
         </p>
         <Link to={`${LIBRARY}/${exercise.id}/edit`} className="min-h-11 shrink-0 content-center font-semibold text-accent-ink">
           {exercise.builtInKey === null ? t('exerciseDetail.edit') : t('exerciseDetail.manage')}
@@ -99,12 +104,30 @@ function ExerciseDetail({ exercise, history }: { exercise: Exercise; history: Ex
                     note={`${formatWeight(current.oneRepMax.weightKg, unit)} × ${current.oneRepMax.reps} · ${formatShortDate(current.oneRepMax.date)}`}
                   />
                 )}
+                {current.duration && (
+                  <Stat
+                    label={exercise.type === 'timed' ? t('exerciseDetail.longestSet') : t('exerciseDetail.longest')}
+                    value={
+                      exercise.type === 'timed'
+                        ? formatSeconds(current.duration.seconds)
+                        : formatMinutes(current.duration.seconds)
+                    }
+                    note={formatShortDate(current.duration.date)}
+                  />
+                )}
+                {current.distance && (
+                  <Stat
+                    label={t('exerciseDetail.farthest')}
+                    value={formatKm(current.distance.meters)}
+                    note={formatShortDate(current.distance.date)}
+                  />
+                )}
               </dl>
-              {!isBodyweight && <p className="mt-3 text-xs text-secondary">{t('exerciseDetail.oneRepMaxNote')}</p>}
+              {exercise.type === 'weighted' && <p className="mt-3 text-xs text-secondary">{t('exerciseDetail.oneRepMaxNote')}</p>}
             </Card>
           </section>
 
-          <StrengthChart history={history} isBodyweight={isBodyweight} unit={unit} />
+          <StrengthChart history={history} type={exercise.type} unit={unit} />
 
           {events.length > 0 && (
             <section>
@@ -140,9 +163,11 @@ function ExerciseDetail({ exercise, history }: { exercise: Exercise; history: Ex
                         <span className="text-sm text-secondary">
                           {session.sets.map((set) => formatSet(exercise.type, set, unit)).join(' · ')}
                         </span>
-                        <span className="text-sm text-secondary">
-                          {t('history.volume')}: {formatVolume(session.volumeKg, unit)}
-                        </span>
+                        {!isDuration && (
+                          <span className="text-sm text-secondary">
+                            {t('history.volume')}: {formatVolume(session.volumeKg, unit)}
+                          </span>
+                        )}
                       </span>
                       <span aria-hidden="true" className="text-xl text-secondary">
                         ›
@@ -173,45 +198,74 @@ function Stat({ label, value, note }: { label: string; value: string; note: stri
 
 function prValue(event: PrEvent, exercise: Exercise, unit: WeightUnit): string {
   if (event.kind === 'oneRepMax') return formatWeight(event.value, unit)
+  if (event.kind === 'distance') return formatKm(event.value)
+  if (event.kind === 'duration') return exercise.type === 'timed' ? formatSeconds(event.value) : formatMinutes(event.value)
   return formatSet(exercise.type, { weightKg: event.weightKg, reps: event.reps }, unit)
 }
 
-/** Best estimated 1RM per workout; bodyweight: most reps in one set (decision E). */
-function StrengthChart({
-  history,
-  isBodyweight,
-  unit,
-}: {
-  history: ExerciseSession[]
-  isBodyweight: boolean
-  unit: WeightUnit
-}) {
+type ChartValue = { y: number; text: string } | null
+
+/**
+ * One value per workout (decision E; docs/exercise-types-plan.md, 2.2): best estimated 1RM,
+ * most reps (bodyweight), longest set (timed), distance or else duration (cardio).
+ */
+function chartFor(type: ExerciseType, history: ExerciseSession[], unit: WeightUnit) {
+  if (type === 'bodyweight') {
+    return {
+      title: t('exerciseDetail.repsChart'),
+      value: (s: ExerciseSession): ChartValue => ({ y: s.maxReps, text: `${s.maxReps} ${t('exerciseDetail.reps')}` }),
+    }
+  }
+  if (type === 'timed') {
+    return {
+      title: t('exerciseDetail.durationChart'),
+      value: (s: ExerciseSession): ChartValue =>
+        s.maxDurationSeconds === null ? null : { y: s.maxDurationSeconds, text: formatSeconds(s.maxDurationSeconds) },
+    }
+  }
+  if (type === 'cardio') {
+    if (history.some((s) => s.totalDistanceM !== null)) {
+      return {
+        title: t('exerciseDetail.cardioDistanceChart'),
+        value: (s: ExerciseSession): ChartValue =>
+          s.totalDistanceM === null ? null : { y: s.totalDistanceM / 1000, text: formatKm(s.totalDistanceM) },
+      }
+    }
+    return {
+      title: t('exerciseDetail.cardioDurationChart'),
+      value: (s: ExerciseSession): ChartValue =>
+        s.totalDurationSeconds === null
+          ? null
+          : { y: Number((s.totalDurationSeconds / 60).toFixed(1)), text: formatMinutes(s.totalDurationSeconds) },
+    }
+  }
+  return {
+    title: t('exerciseDetail.strengthChart'),
+    value: (s: ExerciseSession): ChartValue =>
+      s.bestOneRepMax === null
+        ? null
+        : {
+            y: displayWeight(s.bestOneRepMax, unit),
+            text: `${t('exerciseDetail.oneRepMax')} ${formatWeight(s.bestOneRepMax, unit)}`,
+          },
+  }
+}
+
+function StrengthChart({ history, type, unit }: { history: ExerciseSession[]; type: ExerciseType; unit: WeightUnit }) {
   const [range, setRange] = useState<ChartRange>('90d')
   const today = todayString()
   const start = rangeStartDate(range, today)
+  const chart = chartFor(type, history, unit)
   const points: ChartPoint[] = []
   for (const session of history) {
     if (session.date < start || session.date > today) continue
-    if (isBodyweight) {
-      points.push({
-        x: dayNumber(session.date),
-        y: session.maxReps,
-        label: `${formatLongDate(session.date)} · ${session.maxReps} ${t('exerciseDetail.reps')}`,
-      })
-    } else if (session.bestOneRepMax !== null) {
-      points.push({
-        x: dayNumber(session.date),
-        y: displayWeight(session.bestOneRepMax, unit),
-        label: `${formatLongDate(session.date)} · ${t('exerciseDetail.oneRepMax')} ${formatWeight(session.bestOneRepMax, unit)}`,
-      })
-    }
+    const value = chart.value(session)
+    if (value) points.push({ x: dayNumber(session.date), y: value.y, label: `${formatLongDate(session.date)} · ${value.text}` })
   }
 
   return (
     <section>
-      <h2 className="mb-2 text-sm font-semibold text-secondary">
-        {isBodyweight ? t('exerciseDetail.repsChart') : t('exerciseDetail.strengthChart')}
-      </h2>
+      <h2 className="mb-2 text-sm font-semibold text-secondary">{chart.title}</h2>
       <Card className="flex flex-col gap-3">
         <Segmented label={t('chart.range')} options={RANGE_OPTIONS()} value={range} onChange={setRange} />
         {points.length < 2 ? (
@@ -219,7 +273,7 @@ function StrengthChart({
         ) : (
           <LineChart
             key={range}
-            ariaLabel={isBodyweight ? t('exerciseDetail.repsChart') : t('exerciseDetail.strengthChart')}
+            ariaLabel={chart.title}
             series={[
               { id: 'line', kind: 'line', points },
               { id: 'dots', kind: 'dots', points },

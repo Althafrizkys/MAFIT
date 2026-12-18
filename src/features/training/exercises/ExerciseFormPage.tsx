@@ -29,6 +29,8 @@ const LIBRARY = '/training/exercises'
 const TYPE_OPTIONS = (): { value: ExerciseType; label: string }[] => [
   { value: 'weighted', label: t('exerciseType.weighted') },
   { value: 'bodyweight', label: t('exerciseType.bodyweight') },
+  { value: 'timed', label: t('exerciseType.timed') },
+  { value: 'cardio', label: t('exerciseType.cardio') },
 ]
 
 /** New or own exercise: a form. Built-in exercise: read-only details with hide / show. */
@@ -179,6 +181,7 @@ function OwnExerciseForm({ exercise, returnTo }: { exercise: Exercise | null; re
           <Segmented
             label={t('exercises.type')}
             options={TYPE_OPTIONS()}
+            columns={2}
             value={form.type}
             onChange={(type) => update('type', type)}
           />

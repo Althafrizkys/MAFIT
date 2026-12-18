@@ -44,6 +44,8 @@ async function rotationRoutine() {
       targetReps: 8,
       targetWeightKg: 60,
       restSeconds: 120,
+      targetDurationSeconds: null,
+      targetDistanceM: null,
     })
   })
   return (await db.routines.get(id))!
@@ -169,6 +171,8 @@ describe('history', () => {
         rir: null,
         rpe: null,
         notes: '',
+        durationSeconds: null,
+        distanceM: null,
       }))
       await updateSession(id, (s) => ({ ...s, exercises: [exercise] }))
       await finishSession(id, new Date(at + 1000))
@@ -185,10 +189,10 @@ describe('history', () => {
 
     expect(await getLastPerformance(bench.id)).toEqual({
       date: '2026-11-21',
-      sets: [{ weightKg: 65, reps: 6 }],
+      sets: [{ weightKg: 65, reps: 6, durationSeconds: null, distanceM: null }],
     })
     const current = await startSession({ title: 'Now' })
-    expect((await getLastPerformance(bench.id, current))?.sets).toEqual([{ weightKg: 65, reps: 6 }])
+    expect((await getLastPerformance(bench.id, current))?.sets).toEqual([{ weightKg: 65, reps: 6, durationSeconds: null, distanceM: null }])
     expect(await getLastPerformance('unknown')).toBeNull()
     expect((await listFinishedSessions()).map((s) => s.startedAt)).toEqual([day(22), day(21), day(20)])
     // The active workout started later, but only finished ones count.
@@ -196,5 +200,47 @@ describe('history', () => {
     // Records read every finished workout with the exercise, never the active one.
     expect((await listFinishedSessionsWithExercise(bench.id)).length).toBe(3)
     expect(await listFinishedSessionsWithExercise('unknown')).toEqual([])
+  })
+})
+
+describe('timed and cardio exercises', () => {
+  it('pre-fills duration and distance from the routine target; cardio has no rest by default', async () => {
+    const plank = await builtIn('plank')
+    const run = await builtIn('running')
+    const row = {
+      id: 'r',
+      exerciseId: plank.id,
+      targetSets: 3,
+      targetReps: 8,
+      targetWeightKg: 5,
+      restSeconds: 60,
+      targetDurationSeconds: 45,
+      targetDistanceM: null,
+    }
+    const timed = toSessionExercise(plank, row)
+    expect(timed.sets.map((s) => [s.weightKg, s.reps, s.durationSeconds, s.distanceM])).toEqual([
+      [5, null, 45, null],
+      [5, null, 45, null],
+      [5, null, 45, null],
+    ])
+    expect(timed.targetDurationSeconds).toBe(45)
+
+    const cardio = toSessionExercise(run, { ...row, exerciseId: run.id, targetSets: 1, targetDurationSeconds: 1800, targetDistanceM: 5000 })
+    expect(cardio.sets.map((s) => [s.weightKg, s.reps, s.durationSeconds, s.distanceM])).toEqual([[null, null, 1800, 5000]])
+
+    expect(toSessionExercise(run).restSeconds).toBe(0)
+    expect(toSessionExercise(plank).restSeconds).toBe(90)
+  })
+
+  it('last performance keeps duration and distance', async () => {
+    const run = await builtIn('running')
+    const id = await startSession({ title: 'Run' }, new Date(2026, 11, 17, 7))
+    const exercise = toSessionExercise(run)
+    exercise.sets = [{ ...exercise.sets[0]!, durationSeconds: 1800, distanceM: 5000, done: true }]
+    await updateSession(id, (s) => ({ ...s, exercises: [exercise] }))
+    await finishSession(id, new Date(2026, 11, 17, 8))
+    expect((await getLastPerformance(run.id))?.sets).toEqual([
+      { weightKg: null, reps: 0, durationSeconds: 1800, distanceM: 5000 },
+    ])
   })
 })

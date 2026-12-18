@@ -73,6 +73,8 @@ async function fillDatabase() {
       targetReps: 8,
       targetWeightKg: 60,
       restSeconds: 120,
+      targetDurationSeconds: null,
+      targetDistanceM: null,
     }),
   )
   const routine = (await db.routines.get(routineId))!

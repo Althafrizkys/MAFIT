@@ -348,3 +348,45 @@ describe('backupFileName', () => {
     expect(backupFileName(new Date(2026, 10, 23, 23, 30))).toBe('mafit-backup-2026-11-23.json')
   })
 })
+
+describe('schema v6 fields (timed and cardio)', () => {
+  it('fills duration and distance with null in a backup from before schema v6', () => {
+    const result = parseBackup(JSON.stringify(validBackup()))
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    const exercise = result.backup.data.workoutSessions[0]!.exercises[0]!
+    expect(exercise).toMatchObject({ targetDurationSeconds: null, targetDistanceM: null })
+    expect(exercise.sets[0]).toMatchObject({ weightKg: 60, reps: 8, durationSeconds: null, distanceM: null })
+  })
+
+  it('requires the fields in a schema v6 backup', () => {
+    expect(problemOf({ ...validBackup(), schemaVersion: 6 })).toMatchObject({ kind: 'invalid' })
+  })
+
+  it('accepts a cardio set in a schema v6 backup', () => {
+    const backup = validBackup()
+    const finished = session('s9', 'finished')
+    const cardio = { ...finished, exercises: finished.exercises.map((e) => ({
+      ...e,
+      type: 'cardio',
+      targetDurationSeconds: 1800,
+      targetDistanceM: 5000,
+      sets: e.sets.map((s) => ({ ...s, weightKg: null, reps: null, durationSeconds: 1800, distanceM: 5000 })),
+    })) }
+    const result = parseBackup(
+      JSON.stringify({
+        ...backup,
+        schemaVersion: 6,
+        data: {
+          ...backup.data,
+          routines: [],
+          workoutSessions: [cardio],
+          bodyMeasurements: [],
+          progressPhotos: [],
+          weightGoals: [],
+        },
+      }),
+    )
+    expect(result).toMatchObject({ ok: true })
+  })
+})

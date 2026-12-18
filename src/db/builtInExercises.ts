@@ -91,6 +91,22 @@ const ROWS: Row[] = [
   // Full body
   ['kettlebell-swing', 'Kettlebell Swing', 'fullBody', 'kettlebell'],
   ['power-clean', 'Power Clean', 'fullBody', 'barbell'],
+  // Timed (docs/exercise-types-plan.md, 2.4): seconds per set.
+  ['plank', 'Plank', 'core', 'bodyweight', 'timed'],
+  ['side-plank', 'Side Plank', 'core', 'bodyweight', 'timed'],
+  ['hollow-body-hold', 'Hollow Body Hold', 'core', 'bodyweight', 'timed'],
+  ['dead-hang', 'Dead Hang', 'forearms', 'bodyweight', 'timed'],
+  ['wall-sit', 'Wall Sit', 'quads', 'bodyweight', 'timed'],
+  // Cardio: minutes and an optional distance.
+  ['running', 'Running', 'cardio', 'bodyweight', 'cardio'],
+  ['treadmill-run', 'Treadmill Run', 'cardio', 'machine', 'cardio'],
+  ['walking', 'Walking', 'cardio', 'bodyweight', 'cardio'],
+  ['cycling', 'Cycling', 'cardio', 'other', 'cardio'],
+  ['stationary-bike', 'Stationary Bike', 'cardio', 'machine', 'cardio'],
+  ['rowing-machine', 'Rowing Machine', 'cardio', 'machine', 'cardio'],
+  ['elliptical', 'Elliptical', 'cardio', 'machine', 'cardio'],
+  ['stair-climber', 'Stair Climber', 'cardio', 'machine', 'cardio'],
+  ['jump-rope', 'Jump Rope', 'cardio', 'other', 'cardio'],
 ]
 
 export const BUILT_IN_EXERCISES: readonly BuiltInExercise[] = ROWS.map(

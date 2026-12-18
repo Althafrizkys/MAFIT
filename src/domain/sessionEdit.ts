@@ -4,7 +4,10 @@ import { moveItem } from './listOrder.ts'
 import type { RestTimer } from './restTimer.ts'
 import { startTimer } from './restTimer.ts'
 
-export function newSet(id: string, from?: Pick<SessionSet, 'weightKg' | 'reps'>): SessionSet {
+/** The values a new set can copy from an earlier one (or a target). */
+export type SetValues = Pick<SessionSet, 'weightKg' | 'reps'> & Partial<Pick<SessionSet, 'durationSeconds' | 'distanceM'>>
+
+export function newSet(id: string, from?: SetValues): SessionSet {
   return {
     id,
     weightKg: from?.weightKg ?? null,
@@ -14,6 +17,8 @@ export function newSet(id: string, from?: Pick<SessionSet, 'weightKg' | 'reps'>)
     rir: null,
     rpe: null,
     notes: '',
+    durationSeconds: from?.durationSeconds ?? null,
+    distanceM: from?.distanceM ?? null,
   }
 }
 
@@ -28,7 +33,7 @@ function mapExercise(
   }
 }
 
-/** Adds a set that copies the weight and reps of the exercise's last set. */
+/** Adds a set that copies the weight and reps (or duration and distance) of the exercise's last set. */
 export function addSet(session: WorkoutSession, exerciseId: string, setId: string): WorkoutSession {
   return mapExercise(session, exerciseId, (exercise) => ({
     ...exercise,
@@ -76,13 +81,13 @@ export function toggleSetDone(
 
 /**
  * "Same as last time" (docs/ux-refinement-plan-batch-3.md, Q1): replaces the exercise's sets
- * with last time's working sets, weight and reps only, not done. Once a set of the exercise
+ * with last time's working sets, their values only (weight, reps, duration, distance), not done. Once a set of the exercise
  * is done nothing changes, so finished work is never overwritten.
  */
 export function copyLastSets(
   session: WorkoutSession,
   exerciseId: string,
-  lastSets: readonly Pick<SessionSet, 'weightKg' | 'reps'>[],
+  lastSets: readonly SetValues[],
   newId: () => string,
 ): WorkoutSession {
   const exercise = session.exercises.find((e) => e.id === exerciseId)

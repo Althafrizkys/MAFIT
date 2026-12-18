@@ -115,6 +115,10 @@ export type RoutineExercise = {
   targetReps: number
   targetWeightKg: number | null
   restSeconds: number
+  /** Timed: seconds per set. Cardio: total seconds (schema v6). null = none. */
+  targetDurationSeconds: number | null
+  /** Cardio only, metres (shown as km). null = none. */
+  targetDistanceM: number | null
 }
 
 export type RoutineDay = {
@@ -149,6 +153,10 @@ export type SessionSet = {
   rir: number | null
   rpe: number | null
   notes: string
+  /** Timed and cardio (schema v6): seconds. null for weighted and bodyweight sets. */
+  durationSeconds: number | null
+  /** Cardio only (schema v6): metres, shown as km. null = not filled in. */
+  distanceM: number | null
 }
 
 export type SessionExercise = {
@@ -161,6 +169,9 @@ export type SessionExercise = {
   targetSets: number | null
   targetReps: number | null
   targetWeightKg: number | null
+  /** Copied from the routine row (schema v6). */
+  targetDurationSeconds: number | null
+  targetDistanceM: number | null
   sets: SessionSet[]
 }
 

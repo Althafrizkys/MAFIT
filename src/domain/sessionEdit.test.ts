@@ -21,6 +21,8 @@ function exercise(id: string, restSeconds = 90): SessionExercise {
     targetSets: null,
     targetReps: null,
     targetWeightKg: null,
+    targetDurationSeconds: null,
+    targetDistanceM: null,
     sets: [newSet(`${id}-1`, { weightKg: 60, reps: 8 })],
   }
 }
@@ -56,6 +58,8 @@ describe('session sets', () => {
       rir: null,
       rpe: null,
       notes: '',
+      durationSeconds: null,
+      distanceM: null,
     })
   })
 

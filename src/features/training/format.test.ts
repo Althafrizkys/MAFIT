@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { formatLastPerformance, formatSet, formatStarted, formatTarget, isFromEarlierDay } from './format.ts'
+import {
+  formatExerciseTarget,
+  formatKm,
+  formatLastPerformance,
+  formatMinutes,
+  formatPace,
+  formatSeconds,
+  formatSet,
+  formatStarted,
+  formatTarget,
+  isFromEarlierDay,
+} from './format.ts'
 import { formatClockTime, formatDateTime } from '../../lib/time.ts'
 
 describe('training formats', () => {
@@ -42,5 +53,40 @@ describe('formatStarted', () => {
   it('adds the date for a workout from an earlier day', () => {
     expect(isFromEarlierDay({ date: '2026-12-16' }, '2026-12-18')).toBe(true)
     expect(formatStarted({ date: '2026-12-16', startedAt }, '2026-12-18')).toBe(`Started ${formatDateTime(startedAt)}`)
+  })
+})
+
+describe('timed and cardio formats', () => {
+  it('formats timed sets in seconds, with an optional extra load', () => {
+    expect(formatSet('timed', { weightKg: null, reps: null, durationSeconds: 60 })).toBe('60 s')
+    expect(formatSet('timed', { weightKg: 10, reps: null, durationSeconds: 45 })).toBe('+10 kg × 45 s')
+    expect(formatSet('timed', { weightKg: null, reps: null, durationSeconds: null })).toBe('– s')
+  })
+
+  it('formats cardio as minutes, km and pace', () => {
+    expect(formatSet('cardio', { weightKg: null, reps: null, durationSeconds: 1800, distanceM: 5000 })).toBe(
+      '30 min · 5 km · 6:00 /km',
+    )
+    expect(formatSet('cardio', { weightKg: null, reps: null, durationSeconds: 1950, distanceM: null })).toBe('32.5 min')
+    expect(formatPace(1500, 4200)).toBe('5:57 /km')
+    expect(formatPace(1500, null)).toBeNull()
+    expect(formatKm(5250)).toBe('5.25 km')
+    expect(formatMinutes(90)).toBe('1.5 min')
+    expect(formatSeconds(75)).toBe('75 s')
+  })
+
+  it('formats the last performance and targets', () => {
+    const timed = { sets: [{ weightKg: null, reps: 0, durationSeconds: 60 }, { weightKg: 5, reps: 0, durationSeconds: 45 }] }
+    expect(formatLastPerformance('timed', timed)).toBe('60 s · +5 × 45 s')
+    const run = { sets: [{ weightKg: null, reps: 0, durationSeconds: 1800, distanceM: 5000 }] }
+    expect(formatLastPerformance('cardio', run)).toBe('30 min · 5 km · 6:00 /km')
+
+    const target = { targetSets: 3, targetReps: 0, targetWeightKg: null, targetDurationSeconds: 60, targetDistanceM: null }
+    expect(formatExerciseTarget('timed', target)).toBe('3 × 60 s')
+    expect(formatExerciseTarget('timed', { ...target, targetWeightKg: 10 })).toBe('3 × 60 s @ +10 kg')
+    const cardio = { targetSets: 1, targetReps: 0, targetWeightKg: null, targetDurationSeconds: 1800, targetDistanceM: 5000 }
+    expect(formatExerciseTarget('cardio', cardio)).toBe('30 min · 5 km')
+    expect(formatExerciseTarget('cardio', { ...cardio, targetSets: 2, targetDistanceM: null })).toBe('2 × 30 min')
+    expect(formatExerciseTarget('weighted', { ...target, targetReps: 8, targetWeightKg: 60 })).toBe('3 × 8 @ 60 kg')
   })
 })
