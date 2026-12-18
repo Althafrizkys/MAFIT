@@ -1,7 +1,7 @@
 # MAFIT — Product Requirements Document
 
-**Version:** 1.20  
-**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29; v1.10 sampai v1.20 updates 2026-12-18)  
+**Version:** 1.21  
+**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29; v1.10 sampai v1.21 updates 2026-12-18)  
 **Platform:** Web — Progressive Web App (PWA), mobile-first  
 **Primary Device:** iPhone (installed to Home Screen via Safari)  
 **Product Type:** Personal Fitness Management Application  
@@ -1117,7 +1117,8 @@ Permintaan pemilik app (2026-12-18): memilih Cutting atau Bulking harus merekome
 | Bulking | TDEE + 10% | 1,8 g/kg | 1 g/kg | Sisa kalori |
 
 - Custom tetap angka pilihan sendiri. Mengubah angka mana pun memindahkan tujuan ke Custom, seperti sebelumnya.
-- Karbo kini kolom yang bisa diedit. Mengubah karbo menyesuaikan kalori; mengubah kalori, protein, atau lemak menyesuaikan karbo. Karbo tidak disimpan, tetap dihitung dari rumus 11.4.
+- Karbo kini kolom yang bisa diedit. Mengubah karbo menyesuaikan kalori; mengubah kalori, protein, atau lemak menyesuaikan karbo. Sejak v1.21, di antara kalori dan karbo, yang terakhir diketik tidak ikut berubah; yang satunya menyesuaikan. Karbo tidak disimpan, tetap dihitung dari rumus 11.4.
+- Sejak v1.21 (saran pemilik app, 2026-12-18) memilih Custom mengosongkan semua kolom, dengan "0" samar sebagai placeholder, supaya bisa langsung diketik. Target Custom yang sudah tersimpan tetap tampil saat halaman dibuka.
 - Target yang sudah tersimpan tidak berubah. Angka baru dipakai setelah tujuan dipilih lagi dan disimpan.
 - Kode: `src/domain/targets.ts`, `targetForm.ts`, `TargetsPage.tsx`. Tanpa dependency baru, tanpa perubahan skema database dan format backup.
 
@@ -1395,6 +1396,10 @@ Product statement:
 ---
 
 # 22. CHANGELOG
+
+## v1.21 — 2026-12-18
+
+- Memilih Custom di halaman Targets memulai dari kolom kosong; di antara kalori dan karbo, yang terakhir diketik dipertahankan (13.24).
 
 ## v1.20 — 2026-12-18
 
