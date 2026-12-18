@@ -29,7 +29,7 @@ describe('upgrade from schema v2 to v3', () => {
     old.close()
 
     await db.open()
-    expect(db.verno).toBe(6)
+    expect(db.verno).toBe(7)
     expect((await db.profile.get('me'))?.name).toBe('Mars')
     expect(await db.bodyWeightLogs.count()).toBe(1)
     expect(await db.foods.count()).toBe(1)
@@ -68,7 +68,7 @@ describe('upgrade from schema v3 to v5', () => {
     old.close()
 
     await db.open()
-    expect(db.verno).toBe(6)
+    expect(db.verno).toBe(7)
     expect((await db.profile.get('me'))?.name).toBe('Mars')
     expect(await db.routines.count()).toBe(1)
     expect(await db.workoutSessions.count()).toBe(1)
@@ -112,12 +112,61 @@ describe('upgrade from schema v5 to v6', () => {
     old.close()
 
     await db.open()
-    expect(db.verno).toBe(6)
+    expect(db.verno).toBe(7)
     const routine = await db.routines.get('r1')
     expect(routine?.days[0]?.exercises[0]).toEqual({ ...row, targetDurationSeconds: null, targetDistanceM: null })
     const session = await db.workoutSessions.get('w1')
     expect(session?.exercises[0]).toMatchObject({ name: 'Bench', targetSets: 3, targetDurationSeconds: null, targetDistanceM: null })
     expect(session?.exercises[0]?.sets[0]).toEqual({ ...set, durationSeconds: null, distanceM: null })
     expect(session?.exerciseIds).toEqual(['e1'])
+  })
+})
+
+describe('upgrade from schema v6 to v7', () => {
+  it('keeps every existing record unchanged and adds an empty template table', async () => {
+    // Start from the current schema without the v7 table, which is exactly schema v6.
+    await db.delete()
+    db.close()
+    const old = new Dexie('mafit')
+    old.version(6).stores({
+      profile: 'id',
+      bodyWeightLogs: 'id, &date',
+      settings: 'key',
+      foods: 'id, name',
+      mealCategories: 'id, order',
+      foodEntries: 'id, date, foodId, categoryId',
+      nutritionTargets: 'id, &effectiveDate',
+      exercises: 'id, name, &builtInKey',
+      routines: 'id',
+      workoutSessions: 'id, startedAt, status, *exerciseIds',
+      bodyMeasurements: 'id, &date',
+      progressPhotos: 'id, date',
+      weightGoals: 'id, &effectiveDate',
+    })
+    await old.open()
+    const records: Record<string, Record<string, unknown>> = {
+      profile: { id: 'me', name: 'Mars' },
+      bodyWeightLogs: { id: 'w1', date: '2026-12-01', weightKg: 72 },
+      settings: { key: 'language', value: 'id' },
+      foods: { id: 'f1', name: 'Telur', deletedAt: null },
+      mealCategories: { id: 'c1', name: 'Sarapan', order: 0, deletedAt: null },
+      foodEntries: { id: 'e1', date: '2026-12-01', foodId: 'f1', categoryId: 'c1', servings: 2 },
+      nutritionTargets: { id: 't1', effectiveDate: '2026-12-01', calorieTarget: 2100 },
+      routines: { id: 'r1', name: 'PPL', days: [] },
+      workoutSessions: { id: 's1', startedAt: 1, status: 'finished', exerciseIds: ['e1'], exercises: [] },
+      bodyMeasurements: { id: 'b1', date: '2026-12-01', waistCm: 82 },
+      progressPhotos: { id: 'p1', date: '2026-12-01', label: 'front' },
+      weightGoals: { id: 'g1', effectiveDate: '2026-12-01', targetWeightKg: 68 },
+    }
+    for (const [table, record] of Object.entries(records)) await old.table(table).add(record)
+    old.close()
+
+    await db.open()
+    expect(db.verno).toBe(7)
+    for (const [table, record] of Object.entries(records)) {
+      expect(await db.table(table).toArray(), table).toEqual([record])
+    }
+    expect(await db.exercises.count()).toBe(BUILT_IN_EXERCISES.length)
+    expect(await db.mealTemplates.count()).toBe(0)
   })
 })

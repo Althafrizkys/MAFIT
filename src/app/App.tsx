@@ -15,8 +15,10 @@ const AddEntryPage = lazyPage(() => import('../features/nutrition/AddEntryPage.t
 const CategoriesPage = lazyPage(() => import('../features/nutrition/CategoriesPage.tsx'), 'CategoriesPage')
 const CategoryFormPage = lazyPage(() => import('../features/nutrition/CategoryFormPage.tsx'), 'CategoryFormPage')
 const EditEntryPage = lazyPage(() => import('../features/nutrition/EditEntryPage.tsx'), 'EditEntryPage')
+const EditTemplatePage = lazyPage(() => import('../features/nutrition/EditTemplatePage.tsx'), 'EditTemplatePage')
 const FoodFormPage = lazyPage(() => import('../features/nutrition/FoodFormPage.tsx'), 'FoodFormPage')
 const FoodsPage = lazyPage(() => import('../features/nutrition/FoodsPage.tsx'), 'FoodsPage')
+const NewTemplatePage = lazyPage(() => import('../features/nutrition/NewTemplatePage.tsx'), 'NewTemplatePage')
 const NutritionPage = lazyPage(() => import('../features/nutrition/NutritionPage.tsx'), 'NutritionPage')
 const CreditsPage = lazyPage(() => import('../features/profile/CreditsPage.tsx'), 'CreditsPage')
 const EditProfilePage = lazyPage(() => import('../features/profile/EditProfilePage.tsx'), 'EditProfilePage')
@@ -34,6 +36,8 @@ const EditWeightPage = lazyPage(() => import('../features/progress/WeightFormPag
 const LogWeightPage = lazyPage(() => import('../features/progress/WeightFormPages.tsx'), 'LogWeightPage')
 const WeightHistoryPage = lazyPage(() => import('../features/progress/WeightFormPages.tsx'), 'WeightHistoryPage')
 const TargetsPage = lazyPage(() => import('../features/nutrition/TargetsPage.tsx'), 'TargetsPage')
+const TemplatesPage = lazyPage(() => import('../features/nutrition/TemplatesPage.tsx'), 'TemplatesPage')
+const UseTemplatePage = lazyPage(() => import('../features/nutrition/UseTemplatePage.tsx'), 'UseTemplatePage')
 const TrainingPage = lazyPage(() => import('../features/training/TrainingPage.tsx'), 'TrainingPage')
 const ExerciseDetailPage = lazyPage(() => import('../features/training/exercises/ExerciseDetailPage.tsx'), 'ExerciseDetailPage')
 const ExerciseFormPage = lazyPage(() => import('../features/training/exercises/ExerciseFormPage.tsx'), 'ExerciseFormPage')
@@ -78,6 +82,10 @@ function App() {
             <Route path="nutrition/categories" element={<CategoriesPage />} />
             <Route path="nutrition/categories/new" element={<CategoryFormPage />} />
             <Route path="nutrition/categories/:categoryId" element={<CategoryFormPage />} />
+            <Route path="nutrition/templates" element={<TemplatesPage />} />
+            <Route path="nutrition/templates/new" element={<NewTemplatePage />} />
+            <Route path="nutrition/templates/:templateId" element={<EditTemplatePage />} />
+            <Route path="nutrition/templates/:templateId/add" element={<UseTemplatePage />} />
             <Route path="training" element={<TrainingPage />} />
             <Route path="training/session" element={<SessionPage />} />
             <Route path="training/routines" element={<RoutinesPage />} />

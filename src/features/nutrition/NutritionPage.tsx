@@ -17,10 +17,12 @@ import { formatKcal } from '../../lib/number.ts'
 import { entryAmountLabel } from './entryForm.ts'
 import { CaloriesChart } from './CaloriesChart.tsx'
 import { NutritionSummary } from './NutritionSummary.tsx'
+import { templateNewPath } from './templateRows.ts'
 
 const LINKS: { to: string; title: MessageKey; description: MessageKey }[] = [
   { to: '/nutrition/targets', title: 'nutrition.targets', description: 'nutrition.targetsDescription' },
   { to: '/nutrition/foods', title: 'nutrition.myFoods', description: 'nutrition.myFoodsDescription' },
+  { to: '/nutrition/templates', title: 'templates.title', description: 'templates.description' },
   {
     to: '/nutrition/categories',
     title: 'nutrition.categories',
@@ -205,6 +207,15 @@ function CategorySection({
                 </Link>
               </li>
             ))}
+            <li>
+              <Link
+                to={templateNewPath(date, category.id)}
+                aria-label={`${t('templates.saveAs')}: ${category.name}`}
+                className="flex min-h-11 items-center px-4 text-sm font-semibold text-accent-ink"
+              >
+                {t('templates.saveAs')}
+              </Link>
+            </li>
           </ul>
         </Card>
       )}

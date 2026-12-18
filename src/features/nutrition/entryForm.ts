@@ -1,10 +1,17 @@
 import type { ServingNutrition } from '../../db/types.ts'
+import type { NutritionTotals } from '../../domain/dailyTotals.ts'
 import { formatAmount, parseDecimal } from '../../lib/number.ts'
 
 /** Number of servings: above 0, at most 100 (a typo guard, not a PRD rule). */
 export function parseServings(input: string): number | null {
   const value = parseDecimal(input)
   return value > 0 && value <= 100 ? value : null
+}
+
+/** "520 kcal · P 30 g · C 60 g · F 12 g" */
+export function totalsText(totals: NutritionTotals): string {
+  const { calories, protein, carbs, fat } = totals
+  return `${Math.round(calories)} kcal · P ${formatAmount(protein)} g · C ${formatAmount(carbs)} g · F ${formatAmount(fat)} g`
 }
 
 /** Where to go back to after saving: the day that was being viewed. */
