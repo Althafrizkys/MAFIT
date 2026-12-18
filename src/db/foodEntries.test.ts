@@ -64,7 +64,8 @@ describe('ensureInitialTarget', () => {
     const first = await getTargetForDate('2026-11-20')
     // BMR 1712.5 x activity 1.55, minus 20%, rounded
     expect(first?.calorieTarget).toBe(Math.round(1712.5 * 1.55 * 0.8))
-    expect(first?.proteinGrams).toBe(144)
+    // 72 kg x 2.2 g/kg for cutting
+    expect(first?.proteinGrams).toBe(158)
 
     await db.profile.update('me', { fitnessGoal: 'bulking' })
     await ensureInitialTarget('2026-11-21', now)

@@ -12,8 +12,16 @@ export const GOAL_CALORIE_ADJUSTMENT: Record<TargetGoal, number> = {
   custom: 0,
 }
 
-export const PROTEIN_GRAMS_PER_KG = 2
-export const FAT_GRAMS_PER_KG = 0.8
+/**
+ * Recommended grams per kg of body weight (PRD 11.4, 13.24). Cutting: more protein to keep
+ * muscle, less fat to leave room for carbs. Bulking: the reverse. Carbs fill the rest.
+ */
+export const GOAL_GRAMS_PER_KG: Record<TargetGoal, { protein: number; fat: number }> = {
+  cutting: { protein: 2.2, fat: 0.7 },
+  maintenance: { protein: 2, fat: 0.8 },
+  bulking: { protein: 1.8, fat: 1 },
+  custom: { protein: 2, fat: 0.8 },
+}
 
 export type MacroTarget = {
   calorieTarget: number
@@ -33,8 +41,8 @@ export function recommendTarget(input: {
   }
   return {
     calorieTarget: Math.round(tdee * (1 + GOAL_CALORIE_ADJUSTMENT[goal])),
-    proteinGrams: Math.round(weightKg * PROTEIN_GRAMS_PER_KG),
-    fatGrams: Math.round(weightKg * FAT_GRAMS_PER_KG),
+    proteinGrams: Math.round(weightKg * GOAL_GRAMS_PER_KG[goal].protein),
+    fatGrams: Math.round(weightKg * GOAL_GRAMS_PER_KG[goal].fat),
   }
 }
 
