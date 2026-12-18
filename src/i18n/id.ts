@@ -668,7 +668,7 @@ export const id: Messages = {
     title: 'Atribusi',
     linkDescription: 'Panduan latihan dan makanan bawaan',
     guidesHeading: 'Ilustrasi dan panduan latihan',
-    guidesText: 'Sebagian besar ilustrasi latihan, serta langkah, tips, dan otot sekunder di "Cara melakukan", diadaptasi dari proyek data terbuka Everkinetic. Panduan untuk 16 latihan bawaan yang tidak ada di Everkinetic ditulis untuk MAFIT, dan 10 ilustrasinya dibuat dengan AI (Figma) untuk MAFIT.',
+    guidesText: 'Sebagian besar ilustrasi latihan, serta langkah, tips, dan otot sekunder di "Cara melakukan", diadaptasi dari proyek data terbuka Everkinetic. Panduan untuk 30 latihan bawaan yang tidak ada di Everkinetic ditulis untuk MAFIT, dan 24 ilustrasinya dibuat dengan AI (Figma) untuk MAFIT.',
     creator: 'Pembuat',
     source: 'Sumber',
     license: 'Lisensi',
