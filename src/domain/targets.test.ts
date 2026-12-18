@@ -4,16 +4,26 @@ import { checkTarget, recommendTarget, targetForDate } from './targets.ts'
 describe('recommendTarget', () => {
   const base = { tdee: 2654, weightKg: 72 }
 
-  it('cutting = TDEE - 20%, protein 2 g/kg, fat 0.8 g/kg', () => {
+  it('cutting = TDEE - 20%, protein 2.2 g/kg, fat 0.7 g/kg', () => {
     expect(recommendTarget({ ...base, goal: 'cutting' })).toEqual({
       calorieTarget: 2123,
+      proteinGrams: 158,
+      fatGrams: 50,
+    })
+  })
+  it('maintenance = TDEE, protein 2 g/kg, fat 0.8 g/kg', () => {
+    expect(recommendTarget({ ...base, goal: 'maintenance' })).toEqual({
+      calorieTarget: 2654,
       proteinGrams: 144,
       fatGrams: 58,
     })
   })
-  it('maintenance = TDEE, bulking = TDEE + 10%', () => {
-    expect(recommendTarget({ ...base, goal: 'maintenance' }).calorieTarget).toBe(2654)
-    expect(recommendTarget({ ...base, goal: 'bulking' }).calorieTarget).toBe(2919)
+  it('bulking = TDEE + 10%, protein 1.8 g/kg, fat 1 g/kg', () => {
+    expect(recommendTarget({ ...base, goal: 'bulking' })).toEqual({
+      calorieTarget: 2919,
+      proteinGrams: 130,
+      fatGrams: 72,
+    })
   })
   it('custom starts from maintenance', () => {
     expect(recommendTarget({ ...base, goal: 'custom' }).calorieTarget).toBe(2654)
