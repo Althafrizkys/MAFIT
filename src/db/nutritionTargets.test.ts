@@ -51,7 +51,7 @@ describe('applyTarget', () => {
 })
 
 describe('schema', () => {
-  it('keeps all earlier tables and adds the v5 tables', () => {
+  it('keeps all earlier tables and adds the newer tables', () => {
     const names = db.tables.map((t) => t.name).sort()
     expect(names).toEqual([
       'bodyMeasurements',
@@ -60,6 +60,7 @@ describe('schema', () => {
       'foodEntries',
       'foods',
       'mealCategories',
+      'mealTemplates',
       'nutritionTargets',
       'profile',
       'progressPhotos',

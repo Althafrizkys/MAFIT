@@ -11,6 +11,7 @@ import type {
   Food,
   FoodEntry,
   MealCategory,
+  MealTemplate,
   NutritionTarget,
   Profile,
   Routine,
@@ -32,6 +33,7 @@ export type MafitDb = Dexie & {
   bodyMeasurements: EntityTable<BodyMeasurement, 'id'>
   progressPhotos: EntityTable<ProgressPhoto, 'id'>
   weightGoals: EntityTable<WeightGoal, 'id'>
+  mealTemplates: EntityTable<MealTemplate, 'id'>
 }
 
 // The database name must never change: data lives under it on the user's device.
@@ -83,6 +85,11 @@ db.version(6)
       ref.value = sessionToV6(session)
     })
   })
+
+// Version 7: meal templates (docs/meal-templates-plan.md). Only adds a table.
+db.version(7).stores({
+  mealTemplates: 'id',
+})
 
 // Default meal categories, created once on a fresh or upgraded database.
 // Deleting is soft, so the table is never empty again and they are not re-created.

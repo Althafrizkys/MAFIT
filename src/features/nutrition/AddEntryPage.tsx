@@ -12,6 +12,7 @@ import { inputClass } from '../../components/ui/Field.tsx'
 import { addEntry, listEntriesSince } from '../../db/foodEntries.ts'
 import { listActiveFoods } from '../../db/foods.ts'
 import { listActiveCategories } from '../../db/mealCategories.ts'
+import { listTemplates } from '../../db/mealTemplates.ts'
 import { entryTotals } from '../../domain/dailyTotals.ts'
 import { getLocale, t } from '../../i18n/index.ts'
 import { todayString } from '../../lib/date.ts'
@@ -20,6 +21,7 @@ import { formatAmount, formatKcal } from '../../lib/number.ts'
 import { EntryFields } from './EntryFields.tsx'
 import { amountText, entryAmountLabel, nutritionDayPath, parseAmount } from './entryForm.ts'
 import { RECENT_DAYS, recentFoods } from './recentFoods.ts'
+import { foodCountLabel, rowsTotals, templateRows, templateUsePath } from './templateRows.ts'
 
 const ADD_PATH = '/nutrition/add'
 
@@ -36,14 +38,15 @@ export function AddEntryPage() {
   const foodId = params.get('food')
 
   const data = useLiveQuery(async () => {
-    const [ownFoods, categories, entries] = await Promise.all([
+    const [ownFoods, categories, entries, templates] = await Promise.all([
       listActiveFoods(),
       listActiveCategories(),
       listEntriesSince(addDays(today, -RECENT_DAYS)),
+      listTemplates(),
     ])
     // Own and built-in foods in one list (docs/phase-6-plan.md, G6).
     const foods = foodCatalog(ownFoods, getLocale())
-    return { foods, categories, recent: recentFoods(entries, foods) }
+    return { foods, categories, templates, recent: recentFoods(entries, foods) }
   }, [today])
   const [query, setQuery] = useState('')
   // The typed amount belongs to one food; another food starts from its own default.
@@ -54,7 +57,7 @@ export function AddEntryPage() {
   const [failed, setFailed] = useState(false)
 
   if (data === undefined) return null
-  const { foods, categories, recent } = data
+  const { foods, categories, templates, recent } = data
   // Fall back to the first category when the URL has none or a deleted one.
   const selectedCategory = categories.some((c) => c.id === categoryId)
     ? categoryId
@@ -134,6 +137,7 @@ export function AddEntryPage() {
   const searching = query.trim() !== ''
   const visible = foods.filter((f) => matchesFood(f, query))
   const showRecent = !searching && recent.length > 0
+  const showTemplates = !searching && templates.length > 0
 
   return (
     <Page
@@ -156,6 +160,25 @@ export function AddEntryPage() {
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
+      {showTemplates && (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-sm font-semibold text-secondary">{t('templates.title')}</h2>
+          <Card className="p-0!">
+            <ul className="divide-y divide-border">
+              {templates.map((template) => (
+                <li key={template.id}>
+                  <FoodRow
+                    name={template.name}
+                    detail={foodCountLabel(template.items.length)}
+                    calories={formatKcal(rowsTotals(templateRows(template.items, foods)).calories)}
+                    onClick={() => navigate(templateUsePath(template.id, date, selectedCategory))}
+                  />
+                </li>
+              ))}
+            </ul>
+          </Card>
+        </section>
+      )}
       {showRecent && (
         <section className="flex flex-col gap-2">
           <h2 className="text-sm font-semibold text-secondary">{t('entry.recent')}</h2>
@@ -179,7 +202,7 @@ export function AddEntryPage() {
         <p className="text-center text-secondary">{t('foods.noMatch')}</p>
       ) : (
         <section className="flex flex-col gap-2">
-          {showRecent && <h2 className="text-sm font-semibold text-secondary">{t('entry.allFoods')}</h2>}
+          {(showRecent || showTemplates) && <h2 className="text-sm font-semibold text-secondary">{t('entry.allFoods')}</h2>}
           <Card className="p-0!">
             <ul className="divide-y divide-border">
               {visible.map((item) => (

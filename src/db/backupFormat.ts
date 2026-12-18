@@ -14,6 +14,7 @@ import type {
   Food,
   FoodEntry,
   MealCategory,
+  MealTemplate,
   NutritionTarget,
   Profile,
   ProgressPhoto,
@@ -30,7 +31,7 @@ export const BACKUP_APP = 'mafit'
  */
 export const FORMAT_VERSION = 2
 /** Must equal the highest db.version() in db.ts (checked by a test). */
-export const SCHEMA_VERSION = 6
+export const SCHEMA_VERSION = 7
 
 /** Every database table and the schema version that added it. */
 export const TABLE_SINCE_VERSION = {
@@ -47,6 +48,7 @@ export const TABLE_SINCE_VERSION = {
   bodyMeasurements: 4,
   progressPhotos: 5,
   weightGoals: 5,
+  mealTemplates: 7,
 } as const
 
 export type TableName = keyof typeof TABLE_SINCE_VERSION
@@ -66,6 +68,7 @@ export type BackupData = {
   bodyMeasurements: BodyMeasurement[]
   progressPhotos: BackupPhoto[]
   weightGoals: WeightGoal[]
+  mealTemplates: MealTemplate[]
 }
 
 /** A photo as written in the file: the image bytes as base64 text. */
@@ -277,6 +280,21 @@ const RECORD_SPECS: Record<TableName, Record<string, Spec>> = {
     targetWeightKg: 'number',
     startWeightKg: 'number',
     createdAt: 'number',
+  },
+  mealTemplates: {
+    id: 'string',
+    name: 'string',
+    items: {
+      arrayOf: {
+        fields: {
+          id: 'string',
+          foodId: 'string',
+          servings: 'number',
+          snapshot: { fields: { ...SERVING, foodName: 'string' } },
+        },
+      },
+    },
+    ...timestamps,
   },
 }
 

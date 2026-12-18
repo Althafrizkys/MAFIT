@@ -80,6 +80,26 @@ export type FoodEntry = {
   updatedAt: number
 }
 
+/** One food in a meal template (schema v7). */
+export type MealTemplateItem = {
+  /** Row id: the same food may appear twice. */
+  id: string
+  foodId: string
+  /** Servings of `snapshot`, like a food entry. */
+  servings: number
+  /** Copy of the food when the template was saved; used when the food no longer exists. */
+  snapshot: FoodEntry['snapshot']
+}
+
+/** A meal the user logs often (schema v7, docs/meal-templates-plan.md). */
+export type MealTemplate = {
+  id: string
+  name: string
+  items: MealTemplateItem[]
+  createdAt: number
+  updatedAt: number
+}
+
 export type NutritionTarget = {
   id: string
   /** Applies from this date until the next target. Unique. */

@@ -10,6 +10,7 @@ import { createExercise, setExerciseHidden } from './exercises.ts'
 import { addEntry } from './foodEntries.ts'
 import { createFood, deleteFood } from './foods.ts'
 import { createCategory } from './mealCategories.ts'
+import { createTemplate } from './mealTemplates.ts'
 import { saveTarget } from './nutritionTargets.ts'
 import { logMeasurement } from './bodyMeasurements.ts'
 import { saveOnboarding } from './onboarding.ts'
@@ -58,6 +59,7 @@ async function fillDatabase() {
   })
   const categoryId = await createCategory({ name: 'Pre Workout', time: '16:30' })
   await addEntry({ date: '2026-11-21', categoryId, food: (await db.foods.get(foodId))!, servings: 1.5 })
+  await createTemplate('Sarapan biasa', await db.foodEntries.toArray())
   await deleteFood(foodId)
 
   const bench = (await db.exercises.where('builtInKey').equals('bench-press').first())!

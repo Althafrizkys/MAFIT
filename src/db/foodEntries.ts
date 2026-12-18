@@ -1,9 +1,25 @@
 import { db } from './db.ts'
-import type { Food, FoodEntry } from './types.ts'
+import type { FoodEntry, ServingNutrition } from './types.ts'
+
+/** What logging needs to know about a food: its id, name and nutrition per serving. */
+export type LoggableFood = ServingNutrition & { id: string; name: string }
+
+/** The copy of a food that entries and templates keep. */
+export function foodSnapshot(food: LoggableFood): FoodEntry['snapshot'] {
+  return {
+    foodName: food.name,
+    servingSize: food.servingSize,
+    servingUnit: food.servingUnit,
+    calories: food.calories,
+    protein: food.protein,
+    carbs: food.carbs,
+    fat: food.fat,
+  }
+}
 
 /** Logs a food. Its nutrition is COPIED, so later edits to the food never change this entry. */
 export async function addEntry(
-  input: { date: string; categoryId: string; food: Food; servings: number },
+  input: { date: string; categoryId: string; food: LoggableFood; servings: number },
   now: Date = new Date(),
 ): Promise<string> {
   const { date, categoryId, food, servings } = input
@@ -15,19 +31,25 @@ export async function addEntry(
     categoryId,
     foodId: food.id,
     servings,
-    snapshot: {
-      foodName: food.name,
-      servingSize: food.servingSize,
-      servingUnit: food.servingUnit,
-      calories: food.calories,
-      protein: food.protein,
-      carbs: food.carbs,
-      fat: food.fat,
-    },
+    snapshot: foodSnapshot(food),
     createdAt: timestamp,
     updatedAt: timestamp,
   })
   return id
+}
+
+/** Logs several foods at once (a meal template): all of them or, when one fails, none. */
+export async function addEntries(
+  input: { date: string; categoryId: string; items: readonly { food: LoggableFood; servings: number }[] },
+  now: Date = new Date(),
+): Promise<void> {
+  const { date, categoryId, items } = input
+  await db.transaction('rw', db.foodEntries, async () => {
+    for (const [index, item] of items.entries()) {
+      // 1 ms apart: the day lists entries by creation time, so this keeps the template's order.
+      await addEntry({ date, categoryId, ...item }, new Date(now.getTime() + index))
+    }
+  })
 }
 
 export async function updateEntry(

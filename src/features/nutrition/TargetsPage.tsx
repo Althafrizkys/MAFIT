@@ -16,7 +16,7 @@ import { dateLocale, t } from '../../i18n/index.ts'
 import type { MessageKey } from '../../i18n/index.ts'
 import { todayString } from '../../lib/date.ts'
 import { parseLocalDate } from '../../lib/dateNav.ts'
-import { editTargetForm, targetToForm, validateTarget } from './targetForm.ts'
+import { EMPTY_TARGET_FORM, editTargetForm, targetToForm, validateTarget } from './targetForm.ts'
 import type { TargetField, TargetForm } from './targetForm.ts'
 
 type Recommendation = NonNullable<Awaited<ReturnType<typeof getRecommendation>>>
@@ -81,16 +81,18 @@ function TargetsView({
   const [failed, setFailed] = useState(false)
 
   function chooseGoal(next: TargetGoal) {
+    // Tapping Custom again must not wipe the numbers typed so far.
+    if (next === 'custom' && goal === 'custom') return
     setGoal(next)
-    // A preset goal fills in its recommendation; Custom keeps the numbers to edit by hand.
-    if (next !== 'custom') {
-      setForm(
-        targetToForm(
-          recommendTarget({ tdee: recommendation.tdee, weightKg: recommendation.weightKg, goal: next }),
-        ),
-      )
-      setErrors({})
-    }
+    // A preset goal fills in its recommendation; Custom starts empty.
+    setForm(
+      next === 'custom'
+        ? EMPTY_TARGET_FORM
+        : targetToForm(
+            recommendTarget({ tdee: recommendation.tdee, weightKg: recommendation.weightKg, goal: next }),
+          ),
+    )
+    setErrors({})
   }
 
   function edit(field: TargetField, value: string) {
@@ -153,6 +155,7 @@ function TargetsView({
           <input
             id={`${id}-kcal`}
             inputMode="numeric"
+            placeholder="0"
             className={inputClass}
             value={form.calories}
             onChange={(e) => edit('calories', e.target.value)}
@@ -164,6 +167,7 @@ function TargetsView({
               <input
                 id={`${id}-${field}`}
                 inputMode="numeric"
+                placeholder="0"
                 className={inputClass}
                 value={form[field]}
                 onChange={(e) => edit(field, e.target.value)}

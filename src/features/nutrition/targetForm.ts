@@ -4,8 +4,14 @@ import type { MessageKey } from '../../i18n/index.ts'
 import { parseDecimal } from '../../lib/number.ts'
 
 /** Carbs are shown and editable but not stored: they are what protein and fat leave of the calories. */
-export type TargetForm = { calories: string; protein: string; carbs: string; fat: string }
-export type TargetField = keyof TargetForm
+export type TargetField = 'calories' | 'protein' | 'carbs' | 'fat'
+export type TargetForm = Record<TargetField, string> & {
+  /** Which number is worked out from the other three. */
+  follows: 'carbs' | 'calories'
+}
+
+/** Custom starts empty, so there is nothing to delete before typing. */
+export const EMPTY_TARGET_FORM: TargetForm = { calories: '', protein: '', carbs: '', fat: '', follows: 'carbs' }
 
 export function targetToForm(target: MacroTarget): TargetForm {
   return {
@@ -13,19 +19,22 @@ export function targetToForm(target: MacroTarget): TargetForm {
     protein: String(target.proteinGrams),
     carbs: String(Math.round(calculateCarbGrams(target).carbGrams)),
     fat: String(target.fatGrams),
+    follows: 'carbs',
   }
 }
 
 /**
- * One field changed by hand. Editing carbs moves the calories; editing anything else lets
- * carbs fill the rest. While a needed number is missing or invalid, nothing else moves.
+ * One field changed by hand. Calories and carbs depend on each other: the one typed last
+ * stays, the other follows. While a needed number is missing or invalid, nothing follows.
  */
 export function editTargetForm(form: TargetForm, field: TargetField, value: string): TargetForm {
   const next = { ...form, [field]: value }
+  if (field === 'carbs') next.follows = 'calories'
+  if (field === 'calories') next.follows = 'carbs'
   const protein = parseDecimal(next.protein)
   const fat = parseDecimal(next.fat)
   if (!(protein >= 0) || !(fat >= 0)) return next
-  if (field === 'carbs') {
+  if (next.follows === 'calories') {
     const carbs = parseDecimal(next.carbs)
     if (!(carbs >= 0)) return next
     const kcal = protein * KCAL_PER_GRAM.protein + carbs * KCAL_PER_GRAM.carbs + fat * KCAL_PER_GRAM.fat
@@ -44,7 +53,7 @@ export type TargetValidation =
   | { ok: true; value: MacroTarget }
   | { ok: false; errors: Partial<Record<TargetField, MessageKey>> }
 
-export function validateTarget(form: TargetForm): TargetValidation {
+export function validateTarget(form: Record<TargetField, string>): TargetValidation {
   const errors: Partial<Record<TargetField, MessageKey>> = {}
   const calories = parseDecimal(form.calories)
   const protein = parseDecimal(form.protein)
