@@ -300,6 +300,7 @@ export const en = {
   exerciseDetail: {
     edit: 'Edit',
     manage: 'Hide / show',
+    alternatives: 'Alternatives',
     emptyTitle: 'No workouts with this exercise yet',
     emptyDescription: 'Records, a progress chart and history appear after your first finished workout with it.',
     records: 'Personal records',

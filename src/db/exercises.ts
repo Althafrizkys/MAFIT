@@ -1,3 +1,4 @@
+import { EXERCISE_ALTERNATIVES } from '../data/exerciseAlternatives.ts'
 import type { Equipment, ExerciseType, MuscleGroup } from '../domain/exercises.ts'
 import { db } from './db.ts'
 import type { Exercise } from './types.ts'
@@ -21,6 +22,13 @@ export async function listExercises(options: { includeHidden?: boolean } = {}): 
   return all
     .filter((e) => e.deletedAt === null || (options.includeHidden === true && e.builtInKey !== null))
     .sort(byName)
+}
+
+/** Alternatives to a built-in exercise, closest first, without hidden ones (PRD 13.22). */
+export async function listAlternatives(builtInKey: string | null): Promise<Exercise[]> {
+  const keys = builtInKey === null ? [] : (EXERCISE_ALTERNATIVES[builtInKey] ?? [])
+  const found = await db.exercises.where('builtInKey').anyOf(keys).toArray()
+  return keys.flatMap((key) => found.filter((e) => e.builtInKey === key && e.deletedAt === null))
 }
 
 export async function createExercise(input: ExerciseInput, now: Date = new Date()): Promise<string> {

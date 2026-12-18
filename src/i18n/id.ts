@@ -303,6 +303,7 @@ export const id: Messages = {
   exerciseDetail: {
     edit: 'Ubah',
     manage: 'Sembunyikan / tampilkan',
+    alternatives: 'Alternatif',
     emptyTitle: 'Belum ada latihan dengan gerakan ini',
     emptyDescription: 'Rekor, grafik progres, dan riwayat muncul setelah latihan pertamamu dengan gerakan ini selesai.',
     records: 'Rekor pribadi',

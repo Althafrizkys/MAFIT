@@ -6,9 +6,11 @@ import type { ChartPoint } from '../../../components/charts/LineChart.tsx'
 import { Page } from '../../../components/layout/Page.tsx'
 import { Card } from '../../../components/ui/Card.tsx'
 import { EmptyState } from '../../../components/ui/EmptyState.tsx'
+import { LinkList } from '../../../components/ui/LinkList.tsx'
 import { Segmented } from '../../../components/ui/Segmented.tsx'
 import { guideFor } from '../../../data/exerciseGuides.ts'
 import { db } from '../../../db/db.ts'
+import { listAlternatives } from '../../../db/exercises.ts'
 import { listFinishedSessionsWithExercise } from '../../../db/sessions.ts'
 import type { Exercise } from '../../../db/types.ts'
 import { CHART_RANGES, dayNumber, rangeStartDate } from '../../../domain/chart.ts'
@@ -37,8 +39,11 @@ export function ExerciseDetailPage() {
   const data = useLiveQuery(async () => {
     const exercise = exerciseId ? await db.exercises.get(exerciseId) : undefined
     if (!exercise) return null
-    const sessions = await listFinishedSessionsWithExercise(exercise.id)
-    return { exercise, history: exerciseHistory(sessions, exercise.id, exercise.type) }
+    const [sessions, alternatives] = await Promise.all([
+      listFinishedSessionsWithExercise(exercise.id),
+      listAlternatives(exercise.builtInKey),
+    ])
+    return { exercise, alternatives, history: exerciseHistory(sessions, exercise.id, exercise.type) }
   }, [exerciseId])
 
   if (data === undefined) return null
@@ -46,10 +51,13 @@ export function ExerciseDetailPage() {
   if (data === null || (data.exercise.builtInKey === null && data.exercise.deletedAt !== null)) {
     return <Navigate to={LIBRARY} replace />
   }
-  return <ExerciseDetail exercise={data.exercise} history={data.history} />
+  // The key starts an alternative fresh: its picture does not keep playing from the last one.
+  return <ExerciseDetail key={data.exercise.id} {...data} />
 }
 
-function ExerciseDetail({ exercise, history }: { exercise: Exercise; history: ExerciseSession[] }) {
+type ExerciseDetailProps = { exercise: Exercise; alternatives: Exercise[]; history: ExerciseSession[] }
+
+function ExerciseDetail({ exercise, alternatives, history }: ExerciseDetailProps) {
   const unit = useUnits().weight
   const isBodyweight = exercise.type === 'bodyweight'
   const isDuration = isDurationType(exercise.type)
@@ -70,6 +78,15 @@ function ExerciseDetail({ exercise, history }: { exercise: Exercise; history: Ex
       </div>
 
       {guide && <ExerciseGuideSection guide={guide} />}
+
+      {alternatives.length > 0 && (
+        <section>
+          <h2 className="mb-2 text-sm font-semibold text-secondary">{t('exerciseDetail.alternatives')}</h2>
+          <LinkList
+            items={alternatives.map((e) => ({ to: `${LIBRARY}/${e.id}`, title: e.name, description: exerciseSubtitle(e) }))}
+          />
+        </section>
+      )}
 
       {history.length === 0 ? (
         <EmptyState title={t('exerciseDetail.emptyTitle')} description={t('exerciseDetail.emptyDescription')} />
