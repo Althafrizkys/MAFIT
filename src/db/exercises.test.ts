@@ -5,6 +5,7 @@ import { db } from './db.ts'
 import {
   createExercise,
   deleteExercise,
+  listAlternatives,
   listExercises,
   setExerciseHidden,
   updateExercise,
@@ -49,6 +50,15 @@ describe('built-in exercises', () => {
     const bench = await db.exercises.where('builtInKey').equals('bench-press').first()
     await expect(updateExercise(bench!.id, own)).rejects.toThrow()
     await expect(deleteExercise(bench!.id)).rejects.toThrow()
+  })
+
+  it('have alternatives, closest first, without hidden ones', async () => {
+    const keys = async () => (await listAlternatives('bench-press')).map((e) => e.builtInKey)
+    expect(await keys()).toEqual(['dumbbell-bench-press', 'machine-chest-press', 'push-up'])
+    const machine = await db.exercises.where('builtInKey').equals('machine-chest-press').first()
+    await setExerciseHidden(machine!.id, true)
+    expect(await keys()).toEqual(['dumbbell-bench-press', 'push-up'])
+    expect(await listAlternatives(null)).toEqual([])
   })
 })
 
