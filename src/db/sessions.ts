@@ -1,3 +1,5 @@
+import { isDurationType } from '../domain/exercises.ts'
+import type { ExerciseType } from '../domain/exercises.ts'
 import { nextRotationIndex } from '../domain/schedule.ts'
 import { newSet } from '../domain/sessionEdit.ts'
 import { isWorkingSet } from '../domain/workout.ts'
@@ -13,6 +15,11 @@ import type {
 } from './types.ts'
 
 export const DEFAULT_SESSION_REST_SECONDS = 90
+
+/** Default rest between sets: none for cardio (docs/exercise-types-plan.md, 2.1). */
+export function defaultRestSeconds(type: ExerciseType): number {
+  return type === 'cardio' ? 0 : DEFAULT_SESSION_REST_SECONDS
+}
 
 export async function getActiveSession(): Promise<WorkoutSession | undefined> {
   return db.workoutSessions.where('status').equals('active').first()
@@ -39,16 +46,26 @@ export function toSessionExercise(exercise: Exercise, target?: RoutineExercise):
     exerciseId: exercise.id,
     name: exercise.name,
     type: exercise.type,
-    restSeconds: target?.restSeconds ?? DEFAULT_SESSION_REST_SECONDS,
+    restSeconds: target?.restSeconds ?? defaultRestSeconds(exercise.type),
     targetSets: target?.targetSets ?? null,
     targetReps: target?.targetReps ?? null,
     targetWeightKg: target?.targetWeightKg ?? null,
+    targetDurationSeconds: target?.targetDurationSeconds ?? null,
+    targetDistanceM: target?.targetDistanceM ?? null,
     sets: Array.from({ length: setCount }, () =>
-      newSet(
-        crypto.randomUUID(),
-        target ? { weightKg: target.targetWeightKg, reps: target.targetReps } : undefined,
-      ),
+      newSet(crypto.randomUUID(), target ? targetSetValues(exercise.type, target) : undefined),
     ),
+  }
+}
+
+/** A routine target as the values of a pre-filled set. */
+function targetSetValues(type: ExerciseType, target: RoutineExercise) {
+  if (!isDurationType(type)) return { weightKg: target.targetWeightKg, reps: target.targetReps }
+  return {
+    weightKg: type === 'timed' ? target.targetWeightKg : null,
+    reps: null,
+    durationSeconds: target.targetDurationSeconds,
+    distanceM: type === 'cardio' ? target.targetDistanceM : null,
   }
 }
 
@@ -171,7 +188,7 @@ export async function completeRestTimer(
 
 export type LastPerformance = {
   date: string
-  sets: { weightKg: number | null; reps: number }[]
+  sets: { weightKg: number | null; reps: number; durationSeconds: number | null; distanceM: number | null }[]
 }
 
 /**
@@ -192,7 +209,15 @@ export async function getLastPerformance(
       .flatMap((e) => e.sets)
       .filter(isWorkingSet)
     if (sets.length > 0) {
-      return { date: session.date, sets: sets.map((s) => ({ weightKg: s.weightKg, reps: s.reps ?? 0 })) }
+      return {
+        date: session.date,
+        sets: sets.map((s) => ({
+          weightKg: s.weightKg,
+          reps: s.reps ?? 0,
+          durationSeconds: s.durationSeconds ?? null,
+          distanceM: s.distanceM ?? null,
+        })),
+      }
     }
   }
   return null

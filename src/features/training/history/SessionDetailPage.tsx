@@ -8,6 +8,7 @@ import { db } from '../../../db/db.ts'
 import { deleteSession, listFinishedSessionsWithExercise } from '../../../db/sessions.ts'
 import type { WorkoutSession } from '../../../db/types.ts'
 import { compareWithPrevious, exerciseHistory, personalRecords, recordsBySet } from '../../../domain/records.ts'
+import type { ExerciseType } from '../../../domain/exercises.ts'
 import type { PrKind, SessionComparison } from '../../../domain/records.ts'
 import { setLabels, workoutTotals } from '../../../domain/workout.ts'
 import { t } from '../../../i18n/index.ts'
@@ -17,7 +18,7 @@ import { formatClockTime, formatDuration, formatLongDate } from '../../../lib/ti
 import { formatVolume, formatWeight } from '../../../lib/units.ts'
 import type { WeightUnit } from '../../../lib/units.ts'
 import { useUnits } from '../../../lib/unitsContext.ts'
-import { formatSet } from '../format.ts'
+import { formatKm, formatMinutes, formatSeconds, formatSet } from '../format.ts'
 
 const HISTORY = '/training/history'
 
@@ -58,15 +59,40 @@ async function loadProgress(session: WorkoutSession): Promise<Map<string, Exerci
   return progress
 }
 
+/** The changes since last time, by exercise type (docs/exercise-types-plan.md, 2.2). */
+function comparisonParts(comparison: SessionComparison, type: ExerciseType, unit: WeightUnit): (string | null)[] {
+  const signed = (label: string, value: number | null, format: (abs: number) => string) =>
+    value === null ? null : `${label} ${formatSigned(value, format)}`
+  if (type === 'timed') {
+    return [
+      signed(t('sessionDetail.longestSet'), comparison.maxDurationSeconds, formatSeconds),
+      signed(t('sessionDetail.totalTime'), comparison.totalDurationSeconds, formatSeconds),
+    ]
+  }
+  if (type === 'cardio') {
+    return [
+      signed(t('sessionDetail.duration'), comparison.totalDurationSeconds, formatMinutes),
+      signed(t('sessionDetail.distance'), comparison.totalDistanceM, formatKm),
+    ]
+  }
+  return [
+    signed(t('sessionDetail.topWeight'), comparison.topWeightKg, (v) => formatWeight(v, unit)),
+    signed(t('history.reps'), comparison.totalReps, String),
+    signed(t('history.volume'), comparison.volumeKg, (v) => formatVolume(v, unit)),
+  ]
+}
+
 /** "vs. Tue, 10 Nov 2026: Top weight +2.5 kg · Reps −2 · Volume −85 kg" */
-function ComparisonLine({ comparison, unit }: { comparison: SessionComparison; unit: WeightUnit }) {
-  const parts = [
-    comparison.topWeightKg !== null
-      ? `${t('sessionDetail.topWeight')} ${formatSigned(comparison.topWeightKg, (v) => formatWeight(v, unit))}`
-      : null,
-    `${t('history.reps')} ${formatSigned(comparison.totalReps, String)}`,
-    `${t('history.volume')} ${formatSigned(comparison.volumeKg, (v) => formatVolume(v, unit))}`,
-  ].filter((part): part is string => part !== null)
+function ComparisonLine({
+  comparison,
+  type,
+  unit,
+}: {
+  comparison: SessionComparison
+  type: ExerciseType
+  unit: WeightUnit
+}) {
+  const parts = comparisonParts(comparison, type, unit).filter((part): part is string => part !== null)
   return (
     <p className="text-sm text-secondary">
       <span className="font-semibold text-fg">
@@ -135,7 +161,7 @@ function SessionDetail({ session }: { session: WorkoutSession }) {
             <h2 className="font-bold">{exercise.name}</h2>
             {showComparison &&
               (info.comparison ? (
-                <ComparisonLine comparison={info.comparison} unit={unit} />
+                <ComparisonLine comparison={info.comparison} type={exercise.type} unit={unit} />
               ) : (
                 <p className="text-sm text-secondary">{t('sessionDetail.firstTime')}</p>
               ))}

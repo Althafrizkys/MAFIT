@@ -1,7 +1,7 @@
 # MAFIT — Product Requirements Document
 
-**Version:** 1.15  
-**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29; v1.10 sampai v1.15 updates 2026-12-18)  
+**Version:** 1.16  
+**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29; v1.10 sampai v1.16 updates 2026-12-18)  
 **Platform:** Web — Progressive Web App (PWA), mobile-first  
 **Primary Device:** iPhone (installed to Home Screen via Safari)  
 **Product Type:** Personal Fitness Management Application  
@@ -462,7 +462,7 @@ Detail exercise dapat memiliki:
 
 Ilustrasi dan animasi dikembangkan bertahap sesuai ketersediaan aset dan lisensi.
 
-Diputuskan di v1.8: sumber panduan = Everkinetic (`github.com/everkinetic/data`, CC BY-SA 4.0). 52 dari 68 latihan bawaan mendapat panduan (43 cocok, 9 varian dengan catatan): dua ilustrasi posisi, langkah, tips, dan otot sekunder (memenuhi sebagian 7.1). Ilustrasi line art diwarnai mengikuti tema; teks disunting dan diterjemahkan. Atribusi di Profile › Credits. Sejak v1.13 kedua ilustrasi tampil sebagai satu gambar yang bisa diputar (13.17). Sejak v1.14 ke-68 latihan bawaan punya panduan (13.18), dan sejak v1.15 semuanya bergambar: 10 ilustrasi dibuat dengan AI (13.19); animasi gerakan penuh, visualisasi otot target, common mistakes, dan alternative exercises belum ada. Latihan buatan sendiri tidak punya panduan. Detail di 13.12 dan `docs/phase-5-illustration-spike.md`.
+Diputuskan di v1.8: sumber panduan = Everkinetic (`github.com/everkinetic/data`, CC BY-SA 4.0). 52 dari 68 latihan bawaan mendapat panduan (43 cocok, 9 varian dengan catatan): dua ilustrasi posisi, langkah, tips, dan otot sekunder (memenuhi sebagian 7.1). Ilustrasi line art diwarnai mengikuti tema; teks disunting dan diterjemahkan. Atribusi di Profile › Credits. Sejak v1.13 kedua ilustrasi tampil sebagai satu gambar yang bisa diputar (13.17). Sejak v1.14 ke-68 latihan bawaan punya panduan (13.18), dan sejak v1.15 semuanya bergambar: 10 ilustrasi dibuat dengan AI (13.19); animasi gerakan penuh, visualisasi otot target, common mistakes, dan alternative exercises belum ada. Latihan buatan sendiri tidak punya panduan. 14 latihan timed dan cardio bawaan yang ditambahkan di v1.16 (13.20) belum punya panduan. Detail di 13.12 dan `docs/phase-5-illustration-spike.md`.
 
 ## 7.4 Filtering
 
@@ -914,7 +914,7 @@ Detail lengkap ada di `docs/phase-2-plan.md`.
 
 - Exercise library bawaan: ±70 latihan umum berisi nama, otot utama, dan alat. Secondary muscle, instruksi, dan technique tips (7.1, 7.3) ditunda sampai sumber berlisensi tersedia.
 - Latihan bawaan tidak bisa diedit, hanya disembunyikan dan ditampilkan lagi. Latihan sendiri bisa dibuat, diedit, dihapus (soft delete).
-- Jenis latihan: beban (berat × reps) dan bodyweight (reps; berat = beban tambahan opsional). Timed dan cardio menyusul.
+- Jenis latihan: beban (berat × reps) dan bodyweight (reps; berat = beban tambahan opsional). Sejak v1.16 juga timed (detik per set) dan cardio (menit dan jarak), lihat 13.20.
 - Tipe set: normal dan warm-up. Warm-up dan set yang tidak ditandai selesai tidak dihitung ke total set, reps, volume, dan PR.
 - Volume = berat × reps. Untuk bodyweight, berat = beban tambahan saja (push-up tanpa beban: volume 0, reps tetap terhitung).
 - Sesi menyalin nama latihan dan target saat dimulai; mengedit routine atau latihan tidak mengubah histori.
@@ -986,12 +986,12 @@ Detail lengkap ada di `docs/phase-6-plan.md`, `docs/phase-6-food-data-spike.md`,
 
 ## 13.14 UX Refinement Decisions (v1.10)
 
-Detail lengkap ada di `docs/ux-refinement-plan.md` (batch 1), `docs/ux-refinement-plan-batch-2.md`, dan `docs/ux-refinement-plan-batch-3.md`. Daftar masalah berasal dari audit app oleh Claude (2026-12-05), bukan dari pemakaian nyata. Setiap perubahan disetujui pemilik app.
+Detail lengkap ada di `docs/ux-refinement-plan.md` (batch 1), `docs/ux-refinement-plan-batch-2.md`, `docs/ux-refinement-plan-batch-3.md`, dan `docs/ux-refinement-plan-batch-4.md` (dicatat di v1.16). Daftar masalah berasal dari audit app oleh Claude (2026-12-05), bukan dari pemakaian nyata. Setiap perubahan disetujui pemilik app.
 
 Nutrition:
 
 - Add food: tombol "New" ada di samping judul. Makanan baru yang dibuat dari Add food kembali ke Add food dengan tanggal dan kategori yang sama, dan makanan itu langsung terbuka. Back di form jumlah kembali ke daftar makanan.
-- Bagian "Recent" di Add food berisi maksimal 8 makanan berbeda yang paling baru dicatat dalam 30 hari terakhir, dengan jumlah terakhir kali langsung terisi. Bagian ini tampil saat pencarian kosong. Makanan sendiri yang sudah dihapus tidak ikut tampil.
+- Bagian "Recent" di Add food berisi maksimal 8 makanan berbeda yang paling baru dicatat dalam 30 hari terakhir, dengan jumlah terakhir kali langsung terisi. Jumlahnya dihitung dari takaran saat makanan dicatat, jadi tidak berubah bila takaran makanan diedit kemudian (batch 4). Bagian ini tampil saat pencarian kosong. Makanan sendiri yang sudah dihapus tidak ikut tampil.
 - Makanan bertakaran g atau ml diisi dan ditampilkan dalam g/ml ("60 g"). Makanan lain tetap memakai porsi ("2 × 1 egg"). Entri tetap menyimpan jumlah porsi (13.8), dengan batas yang sama, yaitu maksimal 100 porsi.
 - Tanggal di Nutrition bisa dipilih dengan pemilih tanggal (tanggal di masa depan tidak bisa dipilih), dan ada tombol "Today" saat yang dibuka bukan hari ini.
 
@@ -999,6 +999,7 @@ Training:
 
 - Exercise library dan pemilih latihan punya filter alat di samping filter otot.
 - Tombol "Same as last time" saat sesi berjalan: lihat 6.7.
+- Workout yang belum di-Finish dari hari sebelumnya menampilkan tanggal mulainya di Home, Training, dan layar sesi. Layar sesi mengganti waktu berjalan dengan peringatan dan tombol yang menggulir ke Finish/Discard. Logika durasi tidak berubah (batch 4).
 - Workout yang sudah selesai bisa dikoreksi lewat tombol Edit di detail workout. Editornya sama dengan editor sesi berjalan, tanpa rest timer, Finish, Discard, dan "Last time". Mencentang set tidak memulai timer. Tanggal dan jam tidak bisa diubah. PR, volume, dan perbandingan ikut berubah karena dihitung dari histori (13.11).
 
 Progress:
@@ -1068,6 +1069,22 @@ Keputusan pemilik app (2026-12-18), sesudah tes gambar AI untuk Glute Bridge dan
 - Baris atribusi: "Ilustrasi dibuat dengan AI untuk MAFIT." Profile › Credits menyebutkannya. Status hak cipta gambar buatan AI tidak diverifikasi.
 - Player menyesuaikan bentuk gambar: bingkai tetap setinggi ±15,5rem, gambar yang melebar (misalnya Glute Bridge) memakai lebar kartu. Ilustrasi Everkinetic tetap seukuran sebelumnya; gambar wger ikut memakai bentuk aslinya.
 - File: `public/guides/ai-<kunci latihan>-1.png` dan `-2.png` (±900 KB untuk 20 file, ikut disimpan untuk offline). Kode: `src/data/mafitGuides.ts`, `src/data/guideImages.ts`, `src/data/exerciseGuides.ts`, `ExerciseGuideSection.tsx`. Tanpa dependency baru, tanpa perubahan skema database dan format backup.
+
+## 13.20 Jenis Latihan Timed dan Cardio (v1.16)
+
+Keputusan pemilik app (2026-12-18), menjawab open question #7. Detail di `docs/exercise-types-plan.md`.
+
+- Dua jenis baru: **timed** (detik per set, beban tambahan opsional; misalnya plank) dan **cardio** (durasi dalam menit, boleh desimal, ditambah jarak dalam km yang opsional; pace per km dihitung otomatis). Assisted tidak dikerjakan.
+- Durasi diisi manual, tanpa timer di app.
+- Set timed atau cardio dihitung sebagai set kerja bila dicentang, bukan warm-up, dan durasinya di atas 0. Cardio dan timed tidak menambah reps dan volume. Volume per minggu tidak berubah.
+- PR: timed = set terlama. Cardio = workout terlama dan workout terjauh (semua set dijumlahkan). Pace tercepat bukan PR. Workout pertama hanya menjadi patokan, sama seperti latihan beban.
+- Perbandingan dengan terakhir kali: timed = set terlama dan total waktu; cardio = durasi dan jarak. Grafik di detail latihan: timed = set terlama per workout; cardio = jarak per workout, atau durasi bila jarak tidak pernah diisi.
+- Routine: target timed = set × detik (default 3 × 60 dtk); target cardio = menit ditambah km opsional (default 1 × 30 menit, istirahat 0). Latihan cardio yang ditambahkan ke sesi tanpa routine tidak memulai rest timer.
+- Kelompok otot baru "Cardio". 14 latihan bawaan baru: Plank, Side Plank, Hollow Body Hold, Dead Hang, Wall Sit (timed); Running, Treadmill Run, Walking, Cycling, Stationary Bike, Rowing Machine, Elliptical, Stair Climber, Jump Rope (cardio). Ke-14 latihan ini belum punya panduan.
+- Jarak selalu dalam km, juga bila satuan berat lb.
+- **Skema database v6:** set sesi mendapat `durationSeconds` dan `distanceM` (meter); baris routine dan latihan sesi mendapat `targetDurationSeconds` dan `targetDistanceM`. Tidak ada tabel atau indeks baru. Upgrade mengisi `null` di semua data lama; isi histori tidak berubah.
+- **Backup:** `schemaVersion` 6, struktur file (format 2) tetap. Backup lama tetap bisa di-import dan field barunya diisi `null`. Backup schema 6 ditolak oleh app versi lama sebagai "versi lebih baru".
+- Tanpa dependency baru.
 
 ---
 
@@ -1266,7 +1283,7 @@ Masih terbuka (dijawab sebelum modul terkait dimulai):
 4. ~~Calorie minimum, peringatan, besaran defisit/surplus~~ — resolved v1.4.
 5. ~~Estimated 1RM validation~~ — resolved v1.7 (Epley, 1–12 reps).
 6. ~~Bodyweight exercise volume~~ — resolved v1.5 (beban tambahan × reps).
-7. Exercise types — sebagian v1.5 (beban & bodyweight). Assisted, timed, cardio masih terbuka.
+7. Exercise types — beban & bodyweight (v1.5), timed & cardio (v1.16, 13.20). Assisted tidak dikerjakan (keputusan pemilik app 2026-12-18).
 8. ~~Set types~~ — resolved v1.5 (normal & warm-up; drop set/superset belum).
 9. ~~Field Manual Workout~~ — resolved v1.5 (sama seperti 6.5).
 10. ~~Snapshot workout~~ — resolved v1.5 (tidak mempengaruhi histori).
@@ -1343,6 +1360,11 @@ Product statement:
 ---
 
 # 22. CHANGELOG
+
+## v1.16 — 2026-12-18
+
+- Jenis latihan timed dan cardio, 14 latihan bawaan baru, dan skema database v6 (13.20). Open question #7 terjawab.
+- UX refinement batch 4 dicatat: tanggal untuk workout yang lupa di-Finish, jumlah "Recent" mengikuti takaran saat dicatat (13.14).
 
 ## v1.15 — 2026-12-18
 

@@ -1,6 +1,7 @@
 import Dexie from 'dexie'
 import type { EntityTable } from 'dexie'
 import { BUILT_IN_EXERCISES } from './builtInExercises.ts'
+import { routineToV6, sessionToV6 } from './upgradeV6.ts'
 import type {
   BodyMeasurement,
   ProgressPhoto,
@@ -69,6 +70,19 @@ db.version(5).stores({
   progressPhotos: 'id, date',
   weightGoals: 'id, &effectiveDate',
 })
+
+// Version 6: timed and cardio exercises (docs/exercise-types-plan.md). No new tables or
+// indexes; existing routine rows, session exercises and sets get the new fields as null.
+db.version(6)
+  .stores({})
+  .upgrade(async (tx) => {
+    await tx.table('routines').toCollection().modify((routine: Record<string, unknown>, ref) => {
+      ref.value = routineToV6(routine)
+    })
+    await tx.table('workoutSessions').toCollection().modify((session: Record<string, unknown>, ref) => {
+      ref.value = sessionToV6(session)
+    })
+  })
 
 // Default meal categories, created once on a fresh or upgraded database.
 // Deleting is soft, so the table is never empty again and they are not re-created.

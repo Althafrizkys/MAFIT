@@ -6,6 +6,7 @@ import { ACTIVITY_FACTORS } from '../domain/nutrition.ts'
 import { GOAL_CALORIE_ADJUSTMENT } from '../domain/targets.ts'
 import { isBase64 } from '../lib/base64.ts'
 import { isValidDateString, toLocalDateString } from '../lib/date.ts'
+import { routineToV6, sessionToV6 } from './upgradeV6.ts'
 import type {
   BodyMeasurement,
   BodyWeightLog,
@@ -29,7 +30,7 @@ export const BACKUP_APP = 'mafit'
  */
 export const FORMAT_VERSION = 2
 /** Must equal the highest db.version() in db.ts (checked by a test). */
-export const SCHEMA_VERSION = 5
+export const SCHEMA_VERSION = 6
 
 /** Every database table and the schema version that added it. */
 export const TABLE_SINCE_VERSION = {
@@ -186,6 +187,8 @@ const RECORD_SPECS: Record<TableName, Record<string, Spec>> = {
                 targetReps: 'number',
                 targetWeightKg: nullable('number'),
                 restSeconds: 'number',
+                targetDurationSeconds: nullable('number'),
+                targetDistanceM: nullable('number'),
               },
             },
           },
@@ -219,6 +222,8 @@ const RECORD_SPECS: Record<TableName, Record<string, Spec>> = {
           targetSets: nullable('number'),
           targetReps: nullable('number'),
           targetWeightKg: nullable('number'),
+          targetDurationSeconds: nullable('number'),
+          targetDistanceM: nullable('number'),
           sets: {
             arrayOf: {
               fields: {
@@ -230,6 +235,8 @@ const RECORD_SPECS: Record<TableName, Record<string, Spec>> = {
                 rir: nullable('number'),
                 rpe: nullable('number'),
                 notes: 'string',
+                durationSeconds: nullable('number'),
+                distanceM: nullable('number'),
               },
             },
           },
@@ -338,6 +345,17 @@ function findDuplicate(table: TableName, records: Record<string, unknown>[]): st
   return null
 }
 
+/**
+ * Brings records from an older schema up to the current shape before they are checked,
+ * the same way the database upgrade does (schema v6: duration and distance fields).
+ */
+function upgradeRecords(table: TableName, records: unknown, schemaVersion: number): unknown {
+  if (schemaVersion >= 6 || !Array.isArray(records)) return records
+  if (table === 'routines') return records.map((r) => (isObject(r) ? routineToV6(r) : r))
+  if (table === 'workoutSessions') return records.map((s) => (isObject(s) ? sessionToV6(s) : s))
+  return records
+}
+
 const invalid = (detail: string): ParseResult => ({ ok: false, problem: { kind: 'invalid', detail } })
 
 const isWholeNumber = (value: unknown): value is number =>
@@ -364,7 +382,7 @@ export function parseBackup(text: string): ParseResult {
 
   const tables = {} as Record<TableName, Record<string, unknown>[]>
   for (const table of TABLE_NAMES) {
-    const records = data[table]
+    const records = upgradeRecords(table, data[table], schemaVersion)
     // A table added after the backup's schema version is simply empty.
     if (records === undefined && TABLE_SINCE_VERSION[table] > schemaVersion) {
       tables[table] = []

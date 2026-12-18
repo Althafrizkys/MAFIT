@@ -14,7 +14,7 @@ import { plannedDay, weekdayIndex } from '../../domain/schedule.ts'
 import { t } from '../../i18n/index.ts'
 import { todayString } from '../../lib/date.ts'
 import { useUnits } from '../../lib/unitsContext.ts'
-import { formatStarted, formatTarget } from './format.ts'
+import { formatExerciseTarget, formatStarted } from './format.ts'
 import { WEEKDAY_KEYS } from './routines/weekdays.ts'
 
 const primaryLinkClass =
@@ -27,7 +27,7 @@ export function TrainingPage() {
     const [session, routine] = await Promise.all([getActiveSession(), getActiveRoutine()])
     const ids = routine ? [...new Set(routine.days.flatMap((d) => d.exercises.map((e) => e.exerciseId)))] : []
     const found = await db.exercises.bulkGet(ids)
-    const names = new Map(found.filter((e): e is Exercise => e !== undefined).map((e) => [e.id, e.name]))
+    const names = new Map(found.filter((e): e is Exercise => e !== undefined).map((e) => [e.id, e]))
     return { session: session ?? null, routine: routine ?? null, names }
   })
   const [busy, setBusy] = useState(false)
@@ -128,7 +128,7 @@ function RoutineCard({
 }: {
   routine: Routine
   today: string
-  names: Map<string, string>
+  names: Map<string, Exercise>
   busy: boolean
   showOtherDays: boolean
   onToggleOtherDays: () => void
@@ -169,9 +169,9 @@ function RoutineCard({
             <ul className="flex flex-col gap-1 text-sm">
               {planned.day.exercises.map((row) => (
                 <li key={row.id} className="flex justify-between gap-3">
-                  <span className="min-w-0 truncate">{names.get(row.exerciseId) ?? t('routines.unknownExercise')}</span>
+                  <span className="min-w-0 truncate">{names.get(row.exerciseId)?.name ?? t('routines.unknownExercise')}</span>
                   <span className="shrink-0 text-secondary">
-                    {formatTarget(row.targetSets, row.targetReps, row.targetWeightKg, unit)}
+                    {formatExerciseTarget(names.get(row.exerciseId)?.type ?? 'weighted', row, unit)}
                   </span>
                 </li>
               ))}

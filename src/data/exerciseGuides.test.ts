@@ -10,10 +10,32 @@ const guideFiles = new Set(
   Object.keys(import.meta.glob('../../public/guides/*.{svg,png}')).map((path) => path.replace('../../public', '')),
 )
 
+// Timed and cardio built-ins added with schema v6 (docs/exercise-types-plan.md, 2.4) have no
+// guide yet: their illustrations are a separate decision.
+const WITHOUT_GUIDE = new Set([
+  'plank',
+  'side-plank',
+  'hollow-body-hold',
+  'dead-hang',
+  'wall-sit',
+  'running',
+  'treadmill-run',
+  'walking',
+  'cycling',
+  'stationary-bike',
+  'rowing-machine',
+  'elliptical',
+  'stair-climber',
+  'jump-rope',
+])
+
 describe('exercise guides', () => {
-  it('has a guide for every built-in exercise (PRD 13.18)', () => {
-    expect(entries).toHaveLength(BUILT_IN_EXERCISES.length)
-    for (const exercise of BUILT_IN_EXERCISES) expect(guideFor(exercise.key), exercise.key).toBeDefined()
+  it('has a guide for every built-in exercise except the new timed and cardio ones (PRD 13.18)', () => {
+    expect(entries).toHaveLength(BUILT_IN_EXERCISES.length - WITHOUT_GUIDE.size)
+    for (const exercise of BUILT_IN_EXERCISES) {
+      if (WITHOUT_GUIDE.has(exercise.key)) expect(guideFor(exercise.key), exercise.key).toBeUndefined()
+      else expect(guideFor(exercise.key), exercise.key).toBeDefined()
+    }
   })
 
   it('illustrates every guide, 13 with a variant and 10 with AI drawings (PRD 13.19)', () => {

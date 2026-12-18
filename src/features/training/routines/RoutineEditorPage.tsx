@@ -13,13 +13,16 @@ import { db } from '../../../db/db.ts'
 import { deleteRoutine, setActiveRoutine, updateRoutine } from '../../../db/routines.ts'
 import type { Exercise, Routine, RoutineDay, RoutineExercise } from '../../../db/types.ts'
 import {
+  DEFAULT_CARDIO_SECONDS,
   DEFAULT_REST_SECONDS,
   DEFAULT_TARGET_REPS,
+  DEFAULT_TARGET_SECONDS,
   DEFAULT_TARGET_SETS,
   addDay,
   addExerciseRow,
   moveDay,
   moveExerciseRow,
+  newExerciseRow,
   removeDay,
   removeExerciseRow,
   renameDay,
@@ -29,12 +32,14 @@ import {
   setWeekday,
   updateExerciseRow,
 } from '../../../domain/routineEdit.ts'
+import type { ExerciseType } from '../../../domain/exercises.ts'
 import type { RoutineExercisePatch } from '../../../domain/routineEdit.ts'
 import { normalizeIndex } from '../../../domain/schedule.ts'
 import type { ScheduleMode } from '../../../domain/schedule.ts'
 import { t } from '../../../i18n/index.ts'
 import type { NumberRule } from '../../../lib/number.ts'
 import { displayWeight, kgToLb, toKg } from '../../../lib/units.ts'
+import type { WeightUnit } from '../../../lib/units.ts'
 import { useUnits } from '../../../lib/unitsContext.ts'
 import { ExercisePicker } from '../exercises/ExercisePicker.tsx'
 import { WEEKDAY_KEYS } from './weekdays.ts'
@@ -210,16 +215,7 @@ function RoutineEditor({ routine, exercises }: { routine: Routine; exercises: Ma
             const dayId = pickerDayId
             const rowId = crypto.randomUUID()
             setPickerDayId(null)
-            save((r) =>
-              addExerciseRow(r, dayId, {
-                id: rowId,
-                exerciseId: exercise.id,
-                targetSets: DEFAULT_TARGET_SETS,
-                targetReps: DEFAULT_TARGET_REPS,
-                targetWeightKg: null,
-                restSeconds: DEFAULT_REST_SECONDS,
-              }),
-            )
+            save((r) => addExerciseRow(r, dayId, newExerciseRow(rowId, exercise.id, exercise.type)))
           }}
         />
       )}
@@ -318,6 +314,52 @@ type TargetField = {
   toPatch: (value: number | null) => RoutineExercisePatch
 }
 
+/** The target fields between sets and rest, by exercise type (docs/exercise-types-plan.md, 2.3). */
+function typeFields(type: ExerciseType, row: RoutineExercise, unit: WeightUnit): TargetField[] {
+  const reps: TargetField = {
+    key: 'reps',
+    label: t('routines.reps'),
+    rule: { min: 1, max: 100, integer: true },
+    value: row.targetReps,
+    toPatch: (v) => ({ targetReps: v ?? DEFAULT_TARGET_REPS }),
+  }
+  const weight: TargetField = {
+    key: 'weight',
+    label: type === 'weighted' ? unit : `+${unit}`,
+    rule: { min: 0, max: unit === 'kg' ? 1000 : Math.floor(kgToLb(1000)), optional: true },
+    value: row.targetWeightKg === null ? null : displayWeight(row.targetWeightKg, unit),
+    toPatch: (v) => ({ targetWeightKg: v === null ? null : toKg(v, unit) }),
+  }
+  if (type === 'timed') {
+    const seconds: TargetField = {
+      key: 'seconds',
+      label: t('routines.seconds'),
+      rule: { min: 1, max: 3600, integer: true },
+      value: row.targetDurationSeconds,
+      toPatch: (v) => ({ targetDurationSeconds: v ?? DEFAULT_TARGET_SECONDS }),
+    }
+    return [seconds, weight]
+  }
+  if (type === 'cardio') {
+    const minutes: TargetField = {
+      key: 'minutes',
+      label: t('routines.minutes'),
+      rule: { min: 0.5, max: 600 },
+      value: row.targetDurationSeconds === null ? null : row.targetDurationSeconds / 60,
+      toPatch: (v) => ({ targetDurationSeconds: v === null ? DEFAULT_CARDIO_SECONDS : Math.round(v * 60) }),
+    }
+    const km: TargetField = {
+      key: 'km',
+      label: 'km',
+      rule: { min: 0, max: 1000, optional: true },
+      value: row.targetDistanceM === null ? null : row.targetDistanceM / 1000,
+      toPatch: (v) => ({ targetDistanceM: v === null || v === 0 ? null : Math.round(v * 1000) }),
+    }
+    return [minutes, km]
+  }
+  return [reps, weight]
+}
+
 function ExerciseRowEditor({
   day,
   row,
@@ -341,20 +383,7 @@ function ExerciseRowEditor({
       value: row.targetSets,
       toPatch: (v) => ({ targetSets: v ?? DEFAULT_TARGET_SETS }),
     },
-    {
-      key: 'reps',
-      label: t('routines.reps'),
-      rule: { min: 1, max: 100, integer: true },
-      value: row.targetReps,
-      toPatch: (v) => ({ targetReps: v ?? DEFAULT_TARGET_REPS }),
-    },
-    {
-      key: 'weight',
-      label: exercise?.type === 'bodyweight' ? `+${unit}` : unit,
-      rule: { min: 0, max: unit === 'kg' ? 1000 : Math.floor(kgToLb(1000)), optional: true },
-      value: row.targetWeightKg === null ? null : displayWeight(row.targetWeightKg, unit),
-      toPatch: (v) => ({ targetWeightKg: v === null ? null : toKg(v, unit) }),
-    },
+    ...typeFields(exercise?.type ?? 'weighted', row, unit),
     {
       key: 'rest',
       label: t('routines.restSeconds'),

@@ -5,14 +5,24 @@ export type SetLike = {
   reps: number | null
   done: boolean
   isWarmup: boolean
+  /** Timed and cardio sets (schema v6). Missing on older test data = null. */
+  durationSeconds?: number | null
+  distanceM?: number | null
 }
 
-/** A set counts toward totals when it is done, not a warm-up, and has at least one rep. */
+/**
+ * A set counts toward totals when it is done, not a warm-up, and has at least one rep
+ * or, for timed and cardio, a duration above 0 (docs/exercise-types-plan.md, 2.1).
+ */
 export function isWorkingSet(set: SetLike): boolean {
-  return set.done && !set.isWarmup && set.reps !== null && set.reps > 0
+  if (!set.done || set.isWarmup) return false
+  return (set.reps ?? 0) > 0 || (set.durationSeconds ?? 0) > 0
 }
 
-/** Volume = weight × reps. For bodyweight exercises the weight is the extra load only. */
+/**
+ * Volume = weight × reps. For bodyweight exercises the weight is the extra load only.
+ * Timed and cardio sets have no reps, so they add nothing (plan decision D4).
+ */
 export function setVolumeKg(set: SetLike): number {
   return isWorkingSet(set) ? (set.weightKg ?? 0) * (set.reps ?? 0) : 0
 }

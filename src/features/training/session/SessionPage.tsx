@@ -31,17 +31,21 @@ import {
   toggleSetDone,
   updateSet,
 } from '../../../domain/sessionEdit.ts'
+import type { SetPatch } from '../../../domain/sessionEdit.ts'
+import type { ExerciseType } from '../../../domain/exercises.ts'
 import { countUndoneSets, setLabels, workoutTotals } from '../../../domain/workout.ts'
 import { t } from '../../../i18n/index.ts'
 import { unlockAudio } from '../../../lib/beep.ts'
 import { todayString } from '../../../lib/date.ts'
 import { formatClockTime, formatElapsed, formatLongDate } from '../../../lib/time.ts'
+import type { NumberRule } from '../../../lib/number.ts'
 import { displayWeight, kgToLb, toKg } from '../../../lib/units.ts'
+import type { WeightUnit } from '../../../lib/units.ts'
 import { useUnits } from '../../../lib/unitsContext.ts'
 import { useNow } from '../../../lib/useNow.ts'
 import { isWakeLockSupported } from '../../../lib/wakeLock.ts'
 import { ExercisePicker } from '../exercises/ExercisePicker.tsx'
-import { formatLastPerformance, formatStarted, formatTarget, isFromEarlierDay } from '../format.ts'
+import { formatExerciseTarget, formatLastPerformance, formatStarted, isFromEarlierDay } from '../format.ts'
 import { RestTimerBar } from './RestTimerBar.tsx'
 
 type Save = (update: (session: WorkoutSession) => WorkoutSession) => void
@@ -286,9 +290,8 @@ function ExerciseCard({
 }) {
   const [openSetId, setOpenSetId] = useState<string | null>(null)
   const labels = setLabels(exercise.sets)
-  const isBodyweight = exercise.type === 'bodyweight'
   const unit = useUnits().weight
-  const weightHeader = isBodyweight ? `+${unit}` : unit
+  const columns = setColumns(exercise.type, unit)
 
   return (
     <Card className="flex flex-col gap-3">
@@ -297,7 +300,18 @@ function ExerciseCard({
           <h2 className="font-bold">{exercise.name}</h2>
           {exercise.targetSets !== null && exercise.targetReps !== null && (
             <p className="text-sm text-secondary">
-              {t('session.target')}: {formatTarget(exercise.targetSets, exercise.targetReps, exercise.targetWeightKg, unit)}
+              {t('session.target')}:{' '}
+              {formatExerciseTarget(
+                exercise.type,
+                {
+                  targetSets: exercise.targetSets,
+                  targetReps: exercise.targetReps,
+                  targetWeightKg: exercise.targetWeightKg,
+                  targetDurationSeconds: exercise.targetDurationSeconds,
+                  targetDistanceM: exercise.targetDistanceM,
+                },
+                unit,
+              )}
             </p>
           )}
           {!editing && (
@@ -335,8 +349,8 @@ function ExerciseCard({
       {exercise.sets.length > 0 && (
         <div className="grid grid-cols-[2.75rem_1fr_1fr_2.75rem] gap-2 text-center text-xs font-semibold text-secondary">
           <span>{t('session.set')}</span>
-          <span>{weightHeader}</span>
-          <span>{t('session.reps')}</span>
+          <span>{columns[0].header}</span>
+          <span>{columns[1].header}</span>
           <span>{t('session.done')}</span>
         </div>
       )}
@@ -347,7 +361,7 @@ function ExerciseCard({
           exercise={exercise}
           set={set}
           label={labels[i] ?? String(i + 1)}
-          weightLabel={weightHeader}
+          columns={columns}
           open={openSetId === set.id}
           onToggleOpen={() => setOpenSetId((current) => (current === set.id ? null : set.id))}
           editing={editing}
@@ -374,6 +388,65 @@ function ExerciseCard({
   )
 }
 
+/** One number field of a set row: its header, shown value, rule and how it is saved. */
+type SetColumn = {
+  key: string
+  header: string
+  rule: NumberRule
+  value: (set: SessionSet) => number | null
+  toPatch: (value: number | null) => SetPatch
+}
+
+/**
+ * The two number fields of a set row by exercise type (docs/exercise-types-plan.md, 2.1):
+ * weight × reps, +extra load × reps (bodyweight), +extra load × seconds (timed),
+ * minutes × km (cardio; minutes may have a decimal, Q3).
+ */
+function setColumns(type: ExerciseType, unit: WeightUnit): [SetColumn, SetColumn] {
+  const weight: SetColumn = {
+    key: 'weight',
+    header: type === 'weighted' ? unit : `+${unit}`,
+    rule: { min: 0, max: unit === 'kg' ? 1000 : Math.floor(kgToLb(1000)), optional: true },
+    value: (set) => (set.weightKg === null ? null : displayWeight(set.weightKg, unit)),
+    toPatch: (value) => ({ weightKg: value === null ? null : toKg(value, unit) }),
+  }
+  const reps: SetColumn = {
+    key: 'reps',
+    header: t('session.reps'),
+    rule: { min: 0, max: 1000, integer: true, optional: true },
+    value: (set) => set.reps,
+    toPatch: (reps) => ({ reps }),
+  }
+  if (type === 'timed') {
+    const seconds: SetColumn = {
+      key: 'seconds',
+      header: t('session.seconds'),
+      rule: { min: 0, max: 3600, integer: true, optional: true },
+      value: (set) => set.durationSeconds,
+      toPatch: (durationSeconds) => ({ durationSeconds }),
+    }
+    return [weight, seconds]
+  }
+  if (type === 'cardio') {
+    const minutes: SetColumn = {
+      key: 'minutes',
+      header: t('session.minutes'),
+      rule: { min: 0, max: 600, optional: true },
+      value: (set) => (set.durationSeconds === null ? null : Number((set.durationSeconds / 60).toFixed(2))),
+      toPatch: (value) => ({ durationSeconds: value === null ? null : Math.round(value * 60) }),
+    }
+    const km: SetColumn = {
+      key: 'km',
+      header: 'km',
+      rule: { min: 0, max: 1000, optional: true },
+      value: (set) => (set.distanceM === null ? null : set.distanceM / 1000),
+      toPatch: (value) => ({ distanceM: value === null || value === 0 ? null : Math.round(value * 1000) }),
+    }
+    return [minutes, km]
+  }
+  return [weight, reps]
+}
+
 const SET_TYPE_OPTIONS = (): { value: 'working' | 'warmup'; label: string }[] => [
   { value: 'working', label: t('session.working') },
   { value: 'warmup', label: t('session.warmup') },
@@ -383,7 +456,7 @@ function SetRow({
   exercise,
   set,
   label,
-  weightLabel,
+  columns,
   open,
   onToggleOpen,
   editing,
@@ -392,13 +465,12 @@ function SetRow({
   exercise: SessionExercise
   set: SessionSet
   label: string
-  weightLabel: string
+  columns: [SetColumn, SetColumn]
   open: boolean
   onToggleOpen: () => void
   editing: boolean
   save: Save
 }) {
-  const unit = useUnits().weight
   const name = `${t('session.set')} ${label}`
   return (
     <div className="flex flex-col gap-2">
@@ -414,22 +486,16 @@ function SetRow({
         >
           {label}
         </button>
-        <LiveNumberInput
-          aria-label={`${name}: ${weightLabel}`}
-          value={set.weightKg === null ? null : displayWeight(set.weightKg, unit)}
-          rule={{ min: 0, max: unit === 'kg' ? 1000 : Math.floor(kgToLb(1000)), optional: true }}
-          onCommit={(value) =>
-            save((s) => updateSet(s, exercise.id, set.id, { weightKg: value === null ? null : toKg(value, unit) }))
-          }
-          className="text-center text-base"
-        />
-        <LiveNumberInput
-          aria-label={`${name}: ${t('session.reps')}`}
-          value={set.reps}
-          rule={{ min: 0, max: 1000, integer: true, optional: true }}
-          onCommit={(reps) => save((s) => updateSet(s, exercise.id, set.id, { reps }))}
-          className="text-center text-base"
-        />
+        {columns.map((column) => (
+          <LiveNumberInput
+            key={column.key}
+            aria-label={`${name}: ${column.header}`}
+            value={column.value(set)}
+            rule={column.rule}
+            onCommit={(value) => save((s) => updateSet(s, exercise.id, set.id, column.toPatch(value)))}
+            className="text-center text-base"
+          />
+        ))}
         <button
           type="button"
           aria-pressed={set.done}

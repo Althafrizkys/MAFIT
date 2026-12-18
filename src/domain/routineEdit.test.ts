@@ -76,6 +76,8 @@ describe('routine exercises', () => {
     targetReps: 10,
     targetWeightKg: null,
     restSeconds: 90,
+    targetDurationSeconds: null,
+    targetDistanceM: null,
   })
 
   it('adds, updates, moves and removes rows in one day only', () => {

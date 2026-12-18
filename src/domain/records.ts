@@ -1,6 +1,7 @@
 // Personal records, estimated 1RM and session comparison (PRD 6.7–6.9, 11.7;
 // docs/phase-4-plan.md, Q2–Q4 and decisions A–D). Pure functions over workout history:
 // records are computed, never stored, so editing or deleting a workout updates them.
+import { isDurationType } from './exercises.ts'
 import type { ExerciseType } from './exercises.ts'
 import { isWorkingSet } from './workout.ts'
 import type { SetLike } from './workout.ts'
@@ -10,15 +11,22 @@ export const MAX_REPS_FOR_ONE_REP_MAX = 12
 
 /**
  * Estimated 1RM (Epley): weight × (1 + reps / 30). One rep is the weight itself.
- * Null for bodyweight exercises, no weight, or more than 12 reps.
+ * Null for bodyweight, timed and cardio exercises, no weight, or more than 12 reps.
  */
 export function estimateOneRepMax(weightKg: number | null, reps: number, type: ExerciseType = 'weighted'): number | null {
-  if (type === 'bodyweight' || weightKg === null || weightKg <= 0) return null
+  if (type !== 'weighted' || weightKg === null || weightKg <= 0) return null
   if (reps < 1 || reps > MAX_REPS_FOR_ONE_REP_MAX) return null
   return reps === 1 ? weightKg : weightKg * (1 + reps / 30)
 }
 
-export type WorkingSet = { weightKg: number | null; reps: number }
+export type WorkingSet = {
+  weightKg: number | null
+  reps: number
+  /** Timed and cardio: seconds. null for weighted and bodyweight sets. */
+  durationSeconds: number | null
+  /** Cardio: metres, null when not filled in. */
+  distanceM: number | null
+}
 
 /** One finished workout as far as one exercise is concerned. */
 export type ExerciseSession = {
@@ -32,6 +40,21 @@ export type ExerciseSession = {
   volumeKg: number
   maxReps: number
   bestOneRepMax: number | null
+  /** Longest single set (timed). null when no set has a duration. */
+  maxDurationSeconds: number | null
+  /** All sets added up (cardio). null when no set has a duration. */
+  totalDurationSeconds: number | null
+  /** All sets added up (cardio). null when no set has a distance. */
+  totalDistanceM: number | null
+}
+
+const sumOrNull = (values: (number | null)[]): number | null => {
+  const present = values.filter((v): v is number => v !== null && v > 0)
+  return present.length > 0 ? present.reduce((a, b) => a + b, 0) : null
+}
+const maxOrNull = (values: (number | null)[]): number | null => {
+  const present = values.filter((v): v is number => v !== null && v > 0)
+  return present.length > 0 ? Math.max(...present) : null
 }
 
 type SessionLike = {
@@ -58,7 +81,12 @@ export function exerciseHistory(
       .filter((e) => e.exerciseId === exerciseId)
       .flatMap((e) => e.sets)
       .filter(isWorkingSet)
-      .map((s) => ({ weightKg: s.weightKg, reps: s.reps ?? 0 }))
+      .map((s) => ({
+        weightKg: s.weightKg,
+        reps: s.reps ?? 0,
+        durationSeconds: s.durationSeconds ?? null,
+        distanceM: s.distanceM ?? null,
+      }))
     if (sets.length === 0) continue
     const weights = sets.map((s) => s.weightKg).filter((w): w is number => w !== null && w > 0)
     const oneRepMaxes = sets
@@ -74,12 +102,16 @@ export function exerciseHistory(
       volumeKg: sets.reduce((sum, s) => sum + (s.weightKg ?? 0) * s.reps, 0),
       maxReps: Math.max(...sets.map((s) => s.reps)),
       bestOneRepMax: oneRepMaxes.length > 0 ? Math.max(...oneRepMaxes) : null,
+      maxDurationSeconds: maxOrNull(sets.map((s) => s.durationSeconds)),
+      totalDurationSeconds: sumOrNull(sets.map((s) => s.durationSeconds)),
+      totalDistanceM: sumOrNull(sets.map((s) => s.distanceM)),
     })
   }
   return history.sort((a, b) => a.startedAt - b.startedAt)
 }
 
-export type PrKind = 'weight' | 'reps' | 'oneRepMax'
+/** duration: longest set (timed) or longest workout (cardio). distance: farthest workout (cardio). */
+export type PrKind = 'weight' | 'reps' | 'oneRepMax' | 'duration' | 'distance'
 
 /** A record broken in one workout. Each kind is reported at most once per workout. */
 export type PrEvent = {
@@ -90,7 +122,7 @@ export type PrEvent = {
   setIndex: number
   weightKg: number | null
   reps: number
-  /** kg for weight and 1RM, reps for reps. */
+  /** kg for weight and 1RM, reps for reps, seconds for duration, metres for distance. */
   value: number
 }
 
@@ -99,6 +131,10 @@ export type CurrentRecords = {
   /** Most reps in one working set (with its weight). */
   reps: { reps: number; weightKg: number | null; date: string } | null
   oneRepMax: { value: number; weightKg: number; reps: number; date: string } | null
+  /** Timed: longest set. Cardio: longest workout. */
+  duration: { seconds: number; date: string } | null
+  /** Cardio: farthest workout. */
+  distance: { meters: number; date: string } | null
 }
 
 /**
@@ -121,7 +157,8 @@ export function personalRecords(
   history: readonly ExerciseSession[],
   type: ExerciseType,
 ): { current: CurrentRecords; events: PrEvent[] } {
-  const current: CurrentRecords = { weight: null, reps: null, oneRepMax: null }
+  if (isDurationType(type)) return durationRecords(history, type)
+  const current: CurrentRecords = { weight: null, reps: null, oneRepMax: null, duration: null, distance: null }
   const events: PrEvent[] = []
   const earlier: WorkingSet[] = []
 
@@ -172,6 +209,50 @@ export function personalRecords(
   return { current, events }
 }
 
+/** Index of the set with the largest value, for the record badge. */
+function indexOfMax(values: (number | null)[]): number {
+  let best = 0
+  values.forEach((v, i) => {
+    if ((v ?? 0) > (values[best] ?? 0)) best = i
+  })
+  return best
+}
+
+/**
+ * Records for timed and cardio exercises (docs/exercise-types-plan.md, 2.2). Timed: the
+ * longest single set. Cardio: the longest and the farthest workout (all its sets added up).
+ * As for lifts, the first workout only sets the baseline.
+ */
+function durationRecords(
+  history: readonly ExerciseSession[],
+  type: 'timed' | 'cardio',
+): { current: CurrentRecords; events: PrEvent[] } {
+  const current: CurrentRecords = { weight: null, reps: null, oneRepMax: null, duration: null, distance: null }
+  const events: PrEvent[] = []
+  for (const session of history) {
+    const durations = session.sets.map((s) => s.durationSeconds)
+    const seconds = type === 'timed' ? session.maxDurationSeconds : session.totalDurationSeconds
+    const event = (kind: PrKind, value: number, setIndex: number): PrEvent => {
+      const set = session.sets[setIndex]!
+      return { kind, sessionId: session.sessionId, date: session.date, setIndex, weightKg: set.weightKg, reps: set.reps, value }
+    }
+    if (seconds !== null) {
+      if (current.duration !== null && seconds > current.duration.seconds) {
+        events.push(event('duration', seconds, indexOfMax(durations)))
+      }
+      if (seconds > (current.duration?.seconds ?? 0)) current.duration = { seconds, date: session.date }
+    }
+    const meters = type === 'cardio' ? session.totalDistanceM : null
+    if (meters !== null) {
+      if (current.distance !== null && meters > current.distance.meters) {
+        events.push(event('distance', meters, indexOfMax(session.sets.map((s) => s.distanceM))))
+      }
+      if (meters > (current.distance?.meters ?? 0)) current.distance = { meters, date: session.date }
+    }
+  }
+  return { current, events }
+}
+
 export type SessionComparison = {
   previous: ExerciseSession
   current: ExerciseSession
@@ -179,7 +260,13 @@ export type SessionComparison = {
   topWeightKg: number | null
   totalReps: number
   volumeKg: number
+  /** Timed and cardio; null when either workout has no value. */
+  maxDurationSeconds: number | null
+  totalDurationSeconds: number | null
+  totalDistanceM: number | null
 }
+
+const diffOrNull = (a: number | null, b: number | null): number | null => (a !== null && b !== null ? a - b : null)
 
 /**
  * Compares a workout with the previous time this exercise was done (decision D).
@@ -200,6 +287,9 @@ export function compareWithPrevious(
       current.topWeightKg !== null && previous.topWeightKg !== null ? current.topWeightKg - previous.topWeightKg : null,
     totalReps: current.totalReps - previous.totalReps,
     volumeKg: current.volumeKg - previous.volumeKg,
+    maxDurationSeconds: diffOrNull(current.maxDurationSeconds, previous.maxDurationSeconds),
+    totalDurationSeconds: diffOrNull(current.totalDurationSeconds, previous.totalDurationSeconds),
+    totalDistanceM: diffOrNull(current.totalDistanceM, previous.totalDistanceM),
   }
 }
 

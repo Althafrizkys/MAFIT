@@ -1,5 +1,6 @@
 // Routine edits as pure functions (PRD 6.2). Each returns a new routine object.
 import type { Routine, RoutineDay, RoutineExercise } from '../db/types.ts'
+import type { ExerciseType } from './exercises.ts'
 import { moveItem } from './listOrder.ts'
 import type { ScheduleMode } from './schedule.ts'
 import { normalizeIndex } from './schedule.ts'
@@ -7,6 +8,24 @@ import { normalizeIndex } from './schedule.ts'
 export const DEFAULT_TARGET_SETS = 3
 export const DEFAULT_TARGET_REPS = 10
 export const DEFAULT_REST_SECONDS = 90
+/** Timed: seconds per set. Cardio: one 30-minute set, no rest (docs/exercise-types-plan.md). */
+export const DEFAULT_TARGET_SECONDS = 60
+export const DEFAULT_CARDIO_SECONDS = 30 * 60
+
+/** A new routine row with the default targets for the exercise's type. */
+export function newExerciseRow(id: string, exerciseId: string, type: ExerciseType): RoutineExercise {
+  const cardio = type === 'cardio'
+  return {
+    id,
+    exerciseId,
+    targetSets: cardio ? 1 : DEFAULT_TARGET_SETS,
+    targetReps: DEFAULT_TARGET_REPS,
+    targetWeightKg: null,
+    restSeconds: cardio ? 0 : DEFAULT_REST_SECONDS,
+    targetDurationSeconds: cardio ? DEFAULT_CARDIO_SECONDS : type === 'timed' ? DEFAULT_TARGET_SECONDS : null,
+    targetDistanceM: null,
+  }
+}
 export const WEEKDAY_COUNT = 7
 
 function mapDay(routine: Routine, dayId: string, change: (day: RoutineDay) => RoutineDay): Routine {
