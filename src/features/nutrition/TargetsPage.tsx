@@ -16,7 +16,7 @@ import { dateLocale, t } from '../../i18n/index.ts'
 import type { MessageKey } from '../../i18n/index.ts'
 import { todayString } from '../../lib/date.ts'
 import { parseLocalDate } from '../../lib/dateNav.ts'
-import { targetToForm, validateTarget } from './targetForm.ts'
+import { editTargetForm, targetToForm, validateTarget } from './targetForm.ts'
 import type { TargetField, TargetForm } from './targetForm.ts'
 
 type Recommendation = NonNullable<Awaited<ReturnType<typeof getRecommendation>>>
@@ -94,7 +94,7 @@ function TargetsView({
   }
 
   function edit(field: TargetField, value: string) {
-    setForm((f) => ({ ...f, [field]: value }))
+    setForm((f) => editTargetForm(f, field, value))
     setGoal('custom')
   }
 
@@ -158,32 +158,23 @@ function TargetsView({
             onChange={(e) => edit('calories', e.target.value)}
           />
         </Field>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label={t('targets.protein')} htmlFor={`${id}-protein`} error={errors.protein}>
-            <input
-              id={`${id}-protein`}
-              inputMode="numeric"
-              className={inputClass}
-              value={form.protein}
-              onChange={(e) => edit('protein', e.target.value)}
-            />
-          </Field>
-          <Field label={t('targets.fat')} htmlFor={`${id}-fat`} error={errors.fat}>
-            <input
-              id={`${id}-fat`}
-              inputMode="numeric"
-              className={inputClass}
-              value={form.fat}
-              onChange={(e) => edit('fat', e.target.value)}
-            />
-          </Field>
+        <div className="grid grid-cols-3 gap-3">
+          {(['protein', 'carbs', 'fat'] as const).map((field) => (
+            <Field key={field} label={t(`targets.${field}`)} htmlFor={`${id}-${field}`} error={errors[field]}>
+              <input
+                id={`${id}-${field}`}
+                inputMode="numeric"
+                className={inputClass}
+                value={form[field]}
+                onChange={(e) => edit(field, e.target.value)}
+              />
+            </Field>
+          ))}
         </div>
+        <p className="-mt-3 text-sm text-secondary">{t('targets.carbsNote')}</p>
 
-        {check && (
+        {check && (check.belowBmr || check.overBudgetKcal > 0) && (
           <div className="-mt-2 flex flex-col gap-2 text-sm">
-            <p className="text-secondary">
-              {t('targets.carbsFill')}: {Math.round(check.carbGrams)} g
-            </p>
             {check.belowBmr && (
               <p role="alert" className="glass rounded-control p-3 text-fg">
                 ⚠ {t('targets.warning.belowBmr')} ({Math.round(recommendation.bmr)} kcal)

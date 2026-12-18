@@ -1,7 +1,7 @@
 # MAFIT — Product Requirements Document
 
-**Version:** 1.19  
-**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29; v1.10 sampai v1.19 updates 2026-12-18)  
+**Version:** 1.20  
+**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29; v1.10 sampai v1.20 updates 2026-12-18)  
 **Platform:** Web — Progressive Web App (PWA), mobile-first  
 **Primary Device:** iPhone (installed to Home Screen via Safari)  
 **Product Type:** Personal Fitness Management Application  
@@ -697,7 +697,7 @@ Carbs:
 
 carbGrams = (calorieTarget - proteinCalories - fatCalories) / 4
 
-Diputuskan di v1.4: rekomendasi protein 2 g/kg dan lemak 0,8 g/kg berat badan terbaru.
+Diputuskan di v1.4: rekomendasi protein 2 g/kg dan lemak 0,8 g/kg berat badan terbaru. Sejak v1.20 angkanya berbeda per tujuan (13.24).
 
 Sistem harus memvalidasi agar total energi makro tidak melebihi target secara tidak sengaja.
 
@@ -1115,6 +1115,21 @@ Keputusan pemilik app (2026-12-18), memenuhi "Common mistakes" di 7.3:
 - Semua teks bisa diperiksa di `docs/common-mistakes-review.md` (dihasilkan dari kode).
 - Kode: `src/data/exerciseMistakes.ts`, `ExerciseGuideSection.tsx`, `ExerciseDetailPage.tsx`. Tanpa dependency baru, tanpa perubahan skema database dan format backup.
 
+## 13.24 Rekomendasi Makro per Tujuan (v1.20)
+
+Permintaan pemilik app (2026-12-18): memilih Cutting atau Bulking harus merekomendasikan semua makro, bukan hanya kalori. Menggantikan angka makro v1.4 di 11.4. Angka g/kg di bawah dipilih saat implementasi:
+
+| Tujuan | Kalori (tetap, 11.3) | Protein | Lemak | Karbo |
+|---|---|---:|---:|---|
+| Cutting | TDEE − 20% | 2,2 g/kg | 0,7 g/kg | Sisa kalori |
+| Maintenance | TDEE | 2 g/kg | 0,8 g/kg | Sisa kalori |
+| Bulking | TDEE + 10% | 1,8 g/kg | 1 g/kg | Sisa kalori |
+
+- Custom tetap angka pilihan sendiri. Mengubah angka mana pun memindahkan tujuan ke Custom, seperti sebelumnya.
+- Karbo kini kolom yang bisa diedit. Mengubah karbo menyesuaikan kalori; mengubah kalori, protein, atau lemak menyesuaikan karbo. Karbo tidak disimpan, tetap dihitung dari rumus 11.4.
+- Target yang sudah tersimpan tidak berubah. Angka baru dipakai setelah tujuan dipilih lagi dan disimpan.
+- Kode: `src/domain/targets.ts`, `targetForm.ts`, `TargetsPage.tsx`. Tanpa dependency baru, tanpa perubahan skema database dan format backup.
+
 ---
 
 # 14. NON-FUNCTIONAL REQUIREMENTS
@@ -1389,6 +1404,10 @@ Product statement:
 ---
 
 # 22. CHANGELOG
+
+## v1.20 — 2026-12-18
+
+- Rekomendasi protein dan lemak berbeda untuk Cutting, Maintenance, dan Bulking; karbo bisa diedit di halaman Targets (11.4, 13.24).
 
 ## v1.19 — 2026-12-18
 
