@@ -5,6 +5,7 @@ import { PlayIcon } from '../../../components/layout/icons.tsx'
 import { Card } from '../../../components/ui/Card.tsx'
 import { guideAttribution, guideVariantNote } from '../../../data/exerciseGuides.ts'
 import type { ExerciseGuide } from '../../../data/exerciseGuides.ts'
+import type { ExerciseMistake } from '../../../data/exerciseMistakes.ts'
 import { getLocale, t } from '../../../i18n/index.ts'
 
 /** How long each position shows while the movement plays (PRD 13.17). */
@@ -76,7 +77,7 @@ function MovementPlayer({ urls, aspect }: { urls: readonly [string, string]; asp
 }
 
 /** "How to" on the exercise detail page (PRD 7.1, 7.3; docs/phase-5-plan.md, I2–I6). */
-export function ExerciseGuideSection({ guide }: { guide: ExerciseGuide }) {
+export function ExerciseGuideSection({ guide, mistakes }: { guide: ExerciseGuide; mistakes: readonly ExerciseMistake[] }) {
   const locale = getLocale()
   const variantNote = guideVariantNote(guide)
   const attribution = guideAttribution(guide)
@@ -102,6 +103,19 @@ export function ExerciseGuideSection({ guide }: { guide: ExerciseGuide }) {
             <ul className="flex list-disc flex-col gap-1 pl-5 text-sm">
               {guide.tips.map((tip, i) => (
                 <li key={i}>{tip[locale]}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {mistakes.length > 0 && (
+          <div>
+            <h3 className="mb-1 text-sm font-semibold">{t('guide.mistakes')}</h3>
+            <ul className="flex list-disc flex-col gap-2 pl-5 text-sm">
+              {mistakes.map(({ mistake, fix }, i) => (
+                <li key={i}>
+                  <span className="block font-semibold">{mistake[locale]}</span>
+                  <span className="block text-secondary">{fix[locale]}</span>
+                </li>
               ))}
             </ul>
           </div>

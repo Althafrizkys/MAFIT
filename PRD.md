@@ -1,7 +1,7 @@
 # MAFIT — Product Requirements Document
 
-**Version:** 1.18  
-**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29; v1.10 sampai v1.18 updates 2026-12-18)  
+**Version:** 1.19  
+**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29; v1.10 sampai v1.19 updates 2026-12-18)  
 **Platform:** Web — Progressive Web App (PWA), mobile-first  
 **Primary Device:** iPhone (installed to Home Screen via Safari)  
 **Product Type:** Personal Fitness Management Application  
@@ -462,7 +462,7 @@ Detail exercise dapat memiliki:
 
 Ilustrasi dan animasi dikembangkan bertahap sesuai ketersediaan aset dan lisensi.
 
-Diputuskan di v1.8: sumber panduan = Everkinetic (`github.com/everkinetic/data`, CC BY-SA 4.0). 52 dari 68 latihan bawaan mendapat panduan (43 cocok, 9 varian dengan catatan): dua ilustrasi posisi, langkah, tips, dan otot sekunder (memenuhi sebagian 7.1). Ilustrasi line art diwarnai mengikuti tema; teks disunting dan diterjemahkan. Atribusi di Profile › Credits. Sejak v1.13 kedua ilustrasi tampil sebagai satu gambar yang bisa diputar (13.17). Sejak v1.14 ke-68 latihan bawaan punya panduan (13.18), dan sejak v1.15 semuanya bergambar: 10 ilustrasi dibuat dengan AI (13.19); animasi gerakan penuh, visualisasi otot target dan common mistakes belum ada. Latihan alternatif ada sejak v1.18 (13.22). Latihan buatan sendiri tidak punya panduan. 14 latihan timed dan cardio bawaan dari v1.16 mendapat panduan bergambar AI di v1.17 (13.21). Detail di 13.12 dan `docs/phase-5-illustration-spike.md`.
+Diputuskan di v1.8: sumber panduan = Everkinetic (`github.com/everkinetic/data`, CC BY-SA 4.0). 52 dari 68 latihan bawaan mendapat panduan (43 cocok, 9 varian dengan catatan): dua ilustrasi posisi, langkah, tips, dan otot sekunder (memenuhi sebagian 7.1). Ilustrasi line art diwarnai mengikuti tema; teks disunting dan diterjemahkan. Atribusi di Profile › Credits. Sejak v1.13 kedua ilustrasi tampil sebagai satu gambar yang bisa diputar (13.17). Sejak v1.14 ke-68 latihan bawaan punya panduan (13.18), dan sejak v1.15 semuanya bergambar: 10 ilustrasi dibuat dengan AI (13.19); animasi gerakan penuh dan visualisasi otot target belum ada. Latihan alternatif ada sejak v1.18 (13.22), common mistakes sejak v1.19 (13.23). Latihan buatan sendiri tidak punya panduan. 14 latihan timed dan cardio bawaan dari v1.16 mendapat panduan bergambar AI di v1.17 (13.21). Detail di 13.12 dan `docs/phase-5-illustration-spike.md`.
 
 ## 7.4 Filtering
 
@@ -1106,6 +1106,15 @@ Keputusan pemilik app (2026-12-18), memenuhi "Alternative exercises" di 7.3:
 - Tombol Back tetap menuju daftar latihan. Mengganti latihan di tengah sesi tidak termasuk.
 - Kode: `src/data/exerciseAlternatives.ts`, `listAlternatives` di `src/db/exercises.ts`, `ExerciseDetailPage.tsx`. Tanpa dependency baru, tanpa perubahan skema database dan format backup.
 
+## 13.23 Kesalahan Umum (v1.19)
+
+Keputusan pemilik app (2026-12-18), memenuhi "Common mistakes" di 7.3:
+
+- Panduan ke-82 latihan bawaan punya bagian "Common mistakes" di bawah tips: 2 kesalahan per latihan, masing-masing dengan cara memperbaikinya (en dan id). Latihan buatan sendiri tidak punya.
+- Teksnya ditulis untuk MAFIT dari pengetahuan latihan umum, bukan dari Everkinetic dan belum diperiksa pelatih. Profile › Credits menyebutkannya.
+- Semua teks bisa diperiksa di `docs/common-mistakes-review.md` (dihasilkan dari kode).
+- Kode: `src/data/exerciseMistakes.ts`, `ExerciseGuideSection.tsx`, `ExerciseDetailPage.tsx`. Tanpa dependency baru, tanpa perubahan skema database dan format backup.
+
 ---
 
 # 14. NON-FUNCTIONAL REQUIREMENTS
@@ -1380,6 +1389,10 @@ Product statement:
 ---
 
 # 22. CHANGELOG
+
+## v1.19 — 2026-12-18
+
+- Kesalahan umum dan cara memperbaikinya di panduan ke-82 latihan bawaan (7.3, 13.23).
 
 ## v1.18 — 2026-12-18
 
