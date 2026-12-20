@@ -1,7 +1,7 @@
 # MAFIT — Product Requirements Document
 
-**Version:** 1.22  
-**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29; v1.10 sampai v1.22 updates 2026-12-18)  
+**Version:** 1.23  
+**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29; v1.10 sampai v1.22 updates 2026-12-18; v1.23 update 2026-12-20)  
 **Platform:** Web — Progressive Web App (PWA), mobile-first  
 **Primary Device:** iPhone (installed to Home Screen via Safari)  
 **Product Type:** Personal Fitness Management Application  
@@ -1146,6 +1146,18 @@ Keputusan pemilik app (2026-12-18), menjawab open question #18. Detail di `docs/
 - **Backup:** `schemaVersion` 7, struktur file (format 2) tetap. Backup lama tetap bisa di-import. Backup schema 7 ditolak oleh app versi lama sebagai "versi lebih baru".
 - Tanpa dependency baru.
 
+## 13.26 Animasi Pindah Halaman (v1.23)
+
+Permintaan pemilik app (2026-12-20). Bentuk animasinya dipilih saat implementasi, mengikuti arah "subtle animations" (2).
+
+- Masuk ke halaman yang lebih dalam: isi halaman bergeser masuk dari kanan. Kembali lewat tombol Back: dari kiri.
+- Pindah tab: isi bergeser searah lensa tab bar, dengan jarak lebih pendek.
+- Bagian-bagian halaman muncul berurutan; seluruhnya selesai dalam 450 ms. Tab bar dan latar tidak ikut bergerak.
+- Pemilih latihan muncul dari bawah.
+- Kembali dengan geser dari tepi layar tidak diberi animasi, karena iOS sudah menganimasikannya. Mengganti tanggal atau pencarian di halaman yang sama juga tidak.
+- Reduce Motion mematikan semuanya.
+- CSS saja, tanpa dependency baru. Skema database dan format backup tidak berubah.
+
 ---
 
 # 14. NON-FUNCTIONAL REQUIREMENTS
@@ -1420,6 +1432,10 @@ Product statement:
 ---
 
 # 22. CHANGELOG
+
+## v1.23 — 2026-12-20
+
+- Animasi pindah halaman (13.26).
 
 ## v1.22 — 2026-12-18
 

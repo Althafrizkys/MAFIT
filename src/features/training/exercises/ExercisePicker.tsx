@@ -32,7 +32,7 @@ export function ExercisePicker({
       onKeyDown={(e) => {
         if (e.key === 'Escape') onClose()
       }}
-      className="fixed inset-0 z-40 overflow-y-auto overscroll-contain bg-bg"
+      className="dialog-in fixed inset-0 z-40 overflow-y-auto overscroll-contain bg-bg"
     >
       <GlassBackdrop />
       <div className="mx-auto flex max-w-md flex-col gap-4 px-5 pt-[calc(env(safe-area-inset-top)+1.25rem)] pb-[calc(env(safe-area-inset-bottom)+1.5rem)]">
