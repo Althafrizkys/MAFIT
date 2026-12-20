@@ -1,0 +1,42 @@
+import { Page } from '../../components/layout/Page.tsx'
+import { Button } from '../../components/ui/Button.tsx'
+import { Card } from '../../components/ui/Card.tsx'
+import { ConfirmButton } from '../../components/ui/ConfirmButton.tsx'
+import { t } from '../../i18n/index.ts'
+import { toLocalDateString } from '../../lib/date.ts'
+import { formatLongDate } from '../../lib/time.ts'
+import { account, useAccount } from '../../lib/useAccount.ts'
+import { AccountForm } from './AccountForm.tsx'
+
+/** Profile › Account: the form for a guest, the account itself when signed in. */
+export function AccountPage() {
+  const state = useAccount()
+  return (
+    <Page title={t('account.title')} backTo="/profile">
+      {state.session === 'signedIn' && state.account ? (
+        <>
+          <Card className="flex flex-col gap-1">
+            <p className="text-sm text-secondary">{t('account.signedInAs')}</p>
+            <p className="text-lg font-bold break-all">{state.account.email}</p>
+            <p className="text-sm text-secondary">
+              {t('account.since')} {formatLongDate(toLocalDateString(new Date(state.account.createdAt)))}
+            </p>
+          </Card>
+          <p className="text-sm text-secondary">{t('account.deviceNote')}</p>
+          <Button variant="secondary" className="min-h-12" onClick={account.signOut}>
+            {t('account.signOut')}
+          </Button>
+          <ConfirmButton
+            label={t('account.remove')}
+            confirmLabel={t('account.confirmRemove')}
+            note={t('account.removeNote')}
+            onConfirm={account.removeAccount}
+            className="min-h-12"
+          />
+        </>
+      ) : (
+        <AccountForm initialMode={state.account ? 'signIn' : 'register'} />
+      )}
+    </Page>
+  )
+}

@@ -11,6 +11,7 @@ import { t } from '../../i18n/index.ts'
 import { formatInteger } from '../../lib/number.ts'
 import { saveFile } from '../../lib/saveFile.ts'
 import { formatDateTime } from '../../lib/time.ts'
+import { account } from '../../lib/useAccount.ts'
 
 type ExportState =
   | { step: 'idle' }
@@ -120,6 +121,7 @@ export function DataSection() {
     setDeleteFailed(false)
     try {
       await deleteAllData()
+      account.reset()
       restartApp()
     } catch {
       setDeleteFailed(true)

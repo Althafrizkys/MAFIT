@@ -27,6 +27,11 @@ export function templateRows(items: readonly MealTemplateItem[], foods: readonly
   })
 }
 
+/** One serving of a food that is added to a template. */
+export function newTemplateRow(food: LoggableFood): TemplateRow {
+  return { id: crypto.randomUUID(), food, servings: 1, text: amountText(1, food) }
+}
+
 /** Servings typed in a row; null when invalid. Untouched text keeps the exact stored amount. */
 export function rowServings(row: TemplateRow): number | null {
   return row.text.trim() === amountText(row.servings, row.food) ? row.servings : parseAmount(row.text, row.food)

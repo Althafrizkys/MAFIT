@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readRows, rowsToItems, rowsTotals, templateRows } from './templateRows.ts'
+import { newTemplateRow, readRows, rowsToItems, rowsTotals, templateRows } from './templateRows.ts'
 
 const nutrition = { servingSize: 100, servingUnit: 'g', calories: 380, protein: 13, carbs: 67, fat: 7 }
 const oat = { id: 'oat', name: 'Oat', ...nutrition }
@@ -29,6 +29,12 @@ describe('templateRows', () => {
       { servings: 0.6, text: '60', food: { id: 'oat', name: 'Oat', calories: 380 } },
     ])
   })
+})
+
+it('a food added to a template starts with one serving', () => {
+  const row = newTemplateRow(oat)
+  expect(row).toMatchObject({ servings: 1, text: '100', food: oat })
+  expect(rowsToItems(readRows([row])!)).toEqual([item({ id: row.id, servings: 1 })])
 })
 
 describe('readRows', () => {

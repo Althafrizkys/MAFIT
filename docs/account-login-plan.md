@@ -1,6 +1,11 @@
 # Rancangan: Akun dan Cadangan Cloud
 
-Status: menunggu persetujuan pemilik app (2026-12-21). Belum ada kode, server, atau akun layanan yang dibuat.
+Status: database dan server ditunda ke akhir (keputusan pemilik app, 2026-12-21). Layar masuk dan daftar sudah dibuat dan bekerja di perangkat saja (PRD 13.32). Sisa dokumen ini adalah rancangan untuk bagian server, belum disetujui.
+
+Yang perlu disesuaikan saat server dikerjakan:
+
+- Layar yang ada memakai email dan password, sedangkan rancangan di bawah memakai kode lewat email. Salah satunya dipilih nanti.
+- Alternatif untuk Supabase: cadangan ke Google Drive milik tiap pengguna. Tidak perlu server atau biaya penyimpanan, tapi semua orang butuh akun Google dan loginnya dari Home Screen iPhone harus diuji dulu.
 
 Kalau disetujui, PRD 9.2 (Guest Mode, tanpa login), 13.2, dan 13.13 berubah. Ini perubahan arsitektur: MAFIT tidak lagi murni tanpa server.
 

@@ -1,7 +1,7 @@
 # MAFIT — Product Requirements Document
 
-**Version:** 1.27  
-**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29; v1.10 sampai v1.22 updates 2026-12-18; v1.23 update 2026-12-20; v1.24 sampai v1.27 updates 2026-12-21)  
+**Version:** 1.28  
+**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29; v1.10 sampai v1.22 updates 2026-12-18; v1.23 update 2026-12-20; v1.24 sampai v1.28 updates 2026-12-21)  
 **Platform:** Web — Progressive Web App (PWA), mobile-first  
 **Primary Device:** iPhone (installed to Home Screen via Safari)  
 **Product Type:** Personal Fitness Management Application  
@@ -579,7 +579,7 @@ Frekuensi merupakan rekomendasi, bukan kewajiban.
 
 ## 9.2 Account System
 
-Guest Mode. Tidak ada login dan tidak ada server.
+Akun opsional di perangkat (v1.28, 13.32). Tanpa akun (Guest Mode) semua fitur tetap jalan. Belum ada server.
 
 Seluruh data disimpan di perangkat (browser).
 
@@ -1139,7 +1139,7 @@ Keputusan pemilik app (2026-12-18), menjawab open question #18. Detail di `docs/
 
 - **Simpan:** di Nutrition, kategori yang berisi catatan punya "Save as template". Isi kategori pada hari itu disimpan dengan nama.
 - **Pakai:** template tampil di atas "Recent" di Add food saat pencarian kosong. Mengetuknya membuka isi template; "Add all" mencatat semuanya ke tanggal dan kategori yang dibuka, sebagai entri terpisah. Jumlah bisa diubah dan makanan bisa dibuang dulu tanpa mengubah templatenya.
-- **Kelola:** Nutrition › Meal templates untuk mengganti nama, mengubah jumlah, membuang makanan, atau menghapus template. Menambah makanan ke template yang sudah ada belum tersedia.
+- **Kelola:** Nutrition › Meal templates untuk mengganti nama, mengubah jumlah, membuang makanan, atau menghapus template. Sejak v1.28 makanan juga bisa ditambah ke template yang sudah ada.
 - Gizi mengikuti data makanan terbaru. Makanan yang sudah dihapus memakai salinan dari saat template disimpan.
 - Mengubah atau menghapus template tidak mengubah catatan lama. Template memakai hard delete karena tidak dirujuk histori.
 - **Skema v7:** menambah tabel `mealTemplates`; data lain tidak berubah.
@@ -1205,6 +1205,17 @@ Disetujui pemilik app (2026-12-21). Semua dihitung dari data yang sudah ada; ske
 - **Syarat:** minimal 14 hari catatan makan, 4 catatan berat, dan 14 hari antara catatan berat pertama dan terakhir. Sebelum cukup, halaman Targets menampilkan kemajuannya.
 - **Batas masuk akal:** hasil di bawah BMR atau di atas 2,5 × BMR tidak dipakai, biasanya karena makanan belum dicatat semua.
 - **Pemakaian:** pengguna memilih dasar rekomendasi, Rumus (default) atau Catatan. Target yang sudah tersimpan tidak berubah sampai disimpan lagi. Perkiraan di Profile tetap memakai rumus.
+
+## 13.32 Akun di Perangkat (v1.28)
+
+Keputusan pemilik app: layar masuk dan daftar dibuat dulu dan bisa dipakai, sedangkan domain, hosting, dan database diputuskan di akhir.
+
+- **Opsional.** Saat pertama dibuka, pengguna baru memilih Daftar, Masuk, atau Lanjut tanpa akun. Pengguna lama tidak ditanya; akun bisa dibuat dari Profile › Akun.
+- **Hanya di perangkat ini.** Belum ada server: akun tidak bisa dipakai di HP lain, data belum dicadangkan ke internet, dan email tidak diverifikasi. Layarnya mengatakan ini dengan jelas.
+- **Bukan pengaman data.** Akun tidak mengenkripsi data, dan Lanjut tanpa akun selalu membuka data yang sama.
+- **Password** minimal 8 karakter dan tidak disimpan; yang disimpan hanya hash PBKDF2-SHA-256 (600.000 putaran, salt acak). Akun disimpan di `localStorage`, di luar database, jadi tidak ikut file backup. Skema tidak berubah.
+- **Keluar dan hapus akun** tidak menghapus data. Lupa password: hapus akun dari perangkat, lalu daftar lagi. "Delete all data" ikut menghapus akun.
+- **Nanti dengan server:** semua layar memakai fungsi di `src/lib/account.ts`, jadi bagian itu yang diganti. Akun di perangkat perlu didaftarkan ulang ke server. Lihat `docs/account-login-plan.md`.
 
 ---
 
@@ -1309,7 +1320,7 @@ Disetujui pemilik app (2026-12-21). Semua dihitung dari data yang sudah ada; ske
 ## Phase 6 — Future
 
 - Notifications (dipindah dari Phase 5, v1.8; butuh server untuk web push).
-- Account system (butuh server; ditunda, v1.9).
+- Account system (v1.28: akun di perangkat, 13.32; akun lewat server ditunda ke akhir).
 - Cloud backup (butuh server; ditunda, v1.9. Pengganti: pengingat backup manual).
 - Cross-device synchronization (butuh server; ditunda, v1.9).
 - Barcode scanning (ditunda, v1.9; lihat 13.13).
@@ -1480,6 +1491,11 @@ Product statement:
 ---
 
 # 22. CHANGELOG
+
+## v1.28 — 2026-12-21
+
+- Akun opsional di perangkat: masuk, daftar, keluar, dan hapus akun (9.2, 13.32). Server, domain, dan database diputuskan di akhir.
+- Makanan bisa ditambah ke template yang sudah ada (13.25).
 
 ## v1.27 — 2026-12-21
 

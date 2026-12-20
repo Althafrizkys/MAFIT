@@ -10,6 +10,7 @@ import { calculateBmr, calculateTdee } from '../../domain/nutrition.ts'
 import { t } from '../../i18n/index.ts'
 import { formatHeight, formatWeight } from '../../lib/units.ts'
 import { useUnits } from '../../lib/unitsContext.ts'
+import { useAccount } from '../../lib/useAccount.ts'
 import { DataSection } from './DataSection.tsx'
 import { LanguageSection } from './LanguageSection.tsx'
 import { Avatar } from './ProfilePhoto.tsx'
@@ -26,6 +27,8 @@ function Row({ label, value }: { label: string; value: string }) {
 
 export function ProfilePage() {
   const units = useUnits()
+  const { session, account } = useAccount()
+  const signedIn = session === 'signedIn' ? account : null
   // Everything that depends on "now" is computed inside the query, not during render.
   const data = useLiveQuery(async () => {
     const profile = await db.profile.get('me')
@@ -93,6 +96,16 @@ export function ProfilePage() {
           </Card>
         </section>
       )}
+      <section>
+        <h2 className="mb-2 text-sm font-semibold text-secondary">{t('account.title')}</h2>
+        <LinkList
+          items={[
+            signedIn
+              ? { to: '/profile/account', title: signedIn.email, description: t('account.manage') }
+              : { to: '/profile/account', title: t('account.signInOrRegister'), description: t('account.guestNow') },
+          ]}
+        />
+      </section>
       <LanguageSection />
       <UnitsSection />
       <section>
