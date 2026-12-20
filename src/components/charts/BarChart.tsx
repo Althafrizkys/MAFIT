@@ -96,6 +96,8 @@ export function BarChart({
                   width={barW}
                   height={Math.max(0, sy(0) - top)}
                   rx="3"
+                  className="chart-bar"
+                  style={{ animationDelay: `${Math.round((i / bars.length) * 250)}ms` }}
                   fill={isSelected ? 'var(--accent)' : 'var(--accent-ink)'}
                   stroke={isSelected ? 'var(--fg)' : 'none'}
                   strokeWidth="1.5"

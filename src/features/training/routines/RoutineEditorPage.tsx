@@ -8,6 +8,7 @@ import { ConfirmButton } from '../../../components/ui/ConfirmButton.tsx'
 import { Field, inputClass } from '../../../components/ui/Field.tsx'
 import { IconButton } from '../../../components/ui/IconButton.tsx'
 import { LiveNumberInput, LiveTextInput } from '../../../components/ui/LiveInput.tsx'
+import { MotionList } from '../../../components/ui/MotionList.tsx'
 import { Segmented } from '../../../components/ui/Segmented.tsx'
 import { db } from '../../../db/db.ts'
 import { deleteRoutine, setActiveRoutine, updateRoutine } from '../../../db/routines.ts'
@@ -121,12 +122,12 @@ function RoutineEditor({ routine, exercises }: { routine: Routine; exercises: Ma
           onChange={(mode) => save((r) => setScheduleMode(r, mode))}
         />
       </Field>
-      <p className="-mt-2 text-sm text-secondary">
+      <p key={routine.scheduleMode} className="appear -mt-2 text-sm text-secondary">
         {isRotation ? t('routines.rotationNote') : t('routines.weeklyNote')}
       </p>
 
       {routine.isActive ? (
-        <p className="font-semibold">✓ {t('routines.isActive')}</p>
+        <p className="appear font-semibold">✓ {t('routines.isActive')}</p>
       ) : (
         <Button
           variant="secondary"
@@ -141,24 +142,26 @@ function RoutineEditor({ routine, exercises }: { routine: Routine; exercises: Ma
       )}
 
       <h2 className="mt-2 text-lg font-bold">{t('routines.days')}</h2>
-      {routine.days.length === 0 && <p className="text-secondary">{t('routines.noDays')}</p>}
-      {routine.days.map((day, index) => (
-        <DayCard
-          key={day.id}
-          routine={routine}
-          day={day}
-          index={index}
-          exercises={exercises}
-          save={save}
-          onAddExercise={() => setPickerDayId(day.id)}
-        />
-      ))}
+      <MotionList className="flex flex-col gap-4">
+        {routine.days.length === 0 && <p className="text-secondary">{t('routines.noDays')}</p>}
+        {routine.days.map((day, index) => (
+          <DayCard
+            key={day.id}
+            routine={routine}
+            day={day}
+            index={index}
+            exercises={exercises}
+            save={save}
+            onAddExercise={() => setPickerDayId(day.id)}
+          />
+        ))}
+      </MotionList>
       <div className={`grid gap-3 ${isRotation ? 'grid-cols-2' : 'grid-cols-1'}`}>
         <Button variant="secondary" className="min-h-12" onClick={addWorkoutDay}>
           + {t('routines.addDay')}
         </Button>
         {isRotation && (
-          <Button variant="secondary" className="min-h-12" onClick={addRestDay}>
+          <Button variant="secondary" className="appear min-h-12" onClick={addRestDay}>
             + {t('routines.addRestDay')}
           </Button>
         )}
@@ -257,23 +260,25 @@ function DayCard({
           />
         )}
       </div>
-      {isNext && <p className="text-sm font-semibold">→ {t('routines.nextTag')}</p>}
+      {isNext && <p className="appear text-sm font-semibold">→ {t('routines.nextTag')}</p>}
 
       {!day.isRest && (
         <>
-          {day.exercises.length === 0 && (
-            <p className="text-sm text-secondary">{t('routines.noExercises')}</p>
-          )}
-          {day.exercises.map((row, rowIndex) => (
-            <ExerciseRowEditor
-              key={row.id}
-              day={day}
-              row={row}
-              index={rowIndex}
-              exercise={exercises.get(row.exerciseId)}
-              save={save}
-            />
-          ))}
+          <MotionList className="flex flex-col gap-3">
+            {day.exercises.length === 0 && (
+              <p className="text-sm text-secondary">{t('routines.noExercises')}</p>
+            )}
+            {day.exercises.map((row, rowIndex) => (
+              <ExerciseRowEditor
+                key={row.id}
+                day={day}
+                row={row}
+                index={rowIndex}
+                exercise={exercises.get(row.exerciseId)}
+                save={save}
+              />
+            ))}
+          </MotionList>
           <Button variant="secondary" onClick={onAddExercise}>
             + {t('routines.addExercise')}
           </Button>
@@ -443,7 +448,7 @@ function WeeklySchedule({ routine, save }: { routine: Routine; save: Save }) {
   const id = useId()
   const workoutDays = routine.days.filter((d) => !d.isRest)
   return (
-    <section className="flex flex-col gap-2">
+    <section className="appear flex flex-col gap-2">
       <h2 className="mt-2 text-lg font-bold">{t('routines.weekSchedule')}</h2>
       <Card className="p-0!">
         <ul className="divide-y divide-border">

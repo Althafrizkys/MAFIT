@@ -161,7 +161,7 @@ export function AddEntryPage() {
         onChange={(e) => setQuery(e.target.value)}
       />
       {showTemplates && (
-        <section className="flex flex-col gap-2">
+        <section className="appear flex flex-col gap-2">
           <h2 className="text-sm font-semibold text-secondary">{t('templates.title')}</h2>
           <Card className="p-0!">
             <ul className="divide-y divide-border">
@@ -180,7 +180,7 @@ export function AddEntryPage() {
         </section>
       )}
       {showRecent && (
-        <section className="flex flex-col gap-2">
+        <section className="appear flex flex-col gap-2">
           <h2 className="text-sm font-semibold text-secondary">{t('entry.recent')}</h2>
           <Card className="p-0!">
             <ul className="divide-y divide-border">

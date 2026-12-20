@@ -1,3 +1,5 @@
+import { motionAllowed } from '../lib/motion.ts'
+
 export type ThemePreference = 'dark' | 'light' | 'system'
 
 const STORAGE_KEY = 'mafit.theme'
@@ -30,6 +32,12 @@ export function setThemePreference(preference: ThemePreference): void {
     else localStorage.setItem(STORAGE_KEY, preference)
   } catch {
     // Storage unavailable: the choice applies for this session only.
+  }
+  // Colours fade to the new theme, only for this change (index.css).
+  if (motionAllowed()) {
+    const root = document.documentElement
+    root.dataset.themeFade = ''
+    window.setTimeout(() => delete root.dataset.themeFade, 350)
   }
   applyTheme(preference)
 }

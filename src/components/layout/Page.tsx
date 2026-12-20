@@ -37,7 +37,7 @@ export function Page({ title, eyebrow, backTo, action, children }: PageProps) {
   }, [screen])
 
   return (
-    <main ref={ref} className="mx-auto max-w-md px-5 pt-[calc(env(safe-area-inset-top)+1.25rem)]">
+    <main ref={ref} className="mx-auto max-w-md px-5 pt-[var(--page-top)]">
       {backTo && (
         <Link
           to={backTo}

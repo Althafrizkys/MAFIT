@@ -8,6 +8,7 @@ import { ConfirmButton } from '../../../components/ui/ConfirmButton.tsx'
 import { EmptyState } from '../../../components/ui/EmptyState.tsx'
 import { IconButton } from '../../../components/ui/IconButton.tsx'
 import { LiveNumberInput, LiveTextInput } from '../../../components/ui/LiveInput.tsx'
+import { MotionList } from '../../../components/ui/MotionList.tsx'
 import { Segmented } from '../../../components/ui/Segmented.tsx'
 import {
   discardSession,
@@ -164,21 +165,22 @@ function SessionView({
         </div>
       )}
 
-      {session.exercises.length === 0 && (
-        <EmptyState title={t('session.emptyTitle')} description={t('session.emptyDescription')} />
-      )}
-
-      {session.exercises.map((exercise, index) => (
-        <ExerciseCard
-          key={exercise.id}
-          exercise={exercise}
-          index={index}
-          count={session.exercises.length}
-          last={last.get(exercise.exerciseId) ?? null}
-          editing={editing}
-          save={save}
-        />
-      ))}
+      <MotionList className="flex flex-col gap-4">
+        {session.exercises.length === 0 && (
+          <EmptyState title={t('session.emptyTitle')} description={t('session.emptyDescription')} />
+        )}
+        {session.exercises.map((exercise, index) => (
+          <ExerciseCard
+            key={exercise.id}
+            exercise={exercise}
+            index={index}
+            count={session.exercises.length}
+            last={last.get(exercise.exerciseId) ?? null}
+            editing={editing}
+            save={save}
+          />
+        ))}
+      </MotionList>
 
       <Button variant="secondary" className="min-h-12" onClick={() => setPicking(true)}>
         + {t('session.addExercise')}
@@ -197,7 +199,7 @@ function SessionView({
             <span className="block text-sm text-secondary">{t('session.keepScreenOnNote')}</span>
           </span>
           <span
-            className={`shrink-0 rounded-full px-3 py-1 text-sm font-semibold ${
+            className={`shrink-0 rounded-full px-3 py-1 text-sm font-semibold transition-colors duration-200 ${
               wakeLock ? 'bg-accent text-accent-fg' : 'border border-border text-secondary'
             }`}
           >
@@ -233,7 +235,7 @@ function SessionView({
             {finishArmed ? t('session.confirmFinish') : t('session.finish')}
           </Button>
           {finishArmed && (
-            <p className="-mt-2 text-sm text-secondary">
+            <p className="appear -mt-2 text-sm text-secondary">
               {totals.sets === 0 ? t('session.finishNoSets') : `${t('session.finishUndone')}: ${undone}.`}{' '}
               {t('session.tapAgainToFinish')}
             </p>
@@ -336,38 +338,40 @@ function ExerciseCard({
         </IconButton>
       </div>
 
-      {/* Same as last time (batch 3, Q1): only before any set is done, so work is never overwritten. */}
-      {!editing && last && last.sets.length > 0 && !exercise.sets.some((set) => set.done) && (
-        <Button
-          variant="secondary"
-          onClick={() => save((s) => copyLastSets(s, exercise.id, last.sets, () => crypto.randomUUID()))}
-        >
-          {t('session.sameAsLast')}
-        </Button>
-      )}
+      <MotionList className="flex flex-col gap-3">
+        {/* Same as last time (batch 3, Q1): only before any set is done, so work is never overwritten. */}
+        {!editing && last && last.sets.length > 0 && !exercise.sets.some((set) => set.done) && (
+          <Button
+            variant="secondary"
+            onClick={() => save((s) => copyLastSets(s, exercise.id, last.sets, () => crypto.randomUUID()))}
+          >
+            {t('session.sameAsLast')}
+          </Button>
+        )}
 
-      {exercise.sets.length > 0 && (
-        <div className="grid grid-cols-[2.75rem_1fr_1fr_2.75rem] gap-2 text-center text-xs font-semibold text-secondary">
-          <span>{t('session.set')}</span>
-          <span>{columns[0].header}</span>
-          <span>{columns[1].header}</span>
-          <span>{t('session.done')}</span>
-        </div>
-      )}
+        {exercise.sets.length > 0 && (
+          <div className="grid grid-cols-[2.75rem_1fr_1fr_2.75rem] gap-2 text-center text-xs font-semibold text-secondary">
+            <span>{t('session.set')}</span>
+            <span>{columns[0].header}</span>
+            <span>{columns[1].header}</span>
+            <span>{t('session.done')}</span>
+          </div>
+        )}
 
-      {exercise.sets.map((set, i) => (
-        <SetRow
-          key={set.id}
-          exercise={exercise}
-          set={set}
-          label={labels[i] ?? String(i + 1)}
-          columns={columns}
-          open={openSetId === set.id}
-          onToggleOpen={() => setOpenSetId((current) => (current === set.id ? null : set.id))}
-          editing={editing}
-          save={save}
-        />
-      ))}
+        {exercise.sets.map((set, i) => (
+          <SetRow
+            key={set.id}
+            exercise={exercise}
+            set={set}
+            label={labels[i] ?? String(i + 1)}
+            columns={columns}
+            open={openSetId === set.id}
+            onToggleOpen={() => setOpenSetId((current) => (current === set.id ? null : set.id))}
+            editing={editing}
+            save={save}
+          />
+        ))}
+      </MotionList>
 
       <Button
         variant="secondary"
@@ -473,7 +477,7 @@ function SetRow({
 }) {
   const name = `${t('session.set')} ${label}`
   return (
-    <div className="flex flex-col gap-2">
+    <div>
       <div className="grid grid-cols-[2.75rem_1fr_1fr_2.75rem] items-center gap-2">
         <button
           type="button"
@@ -484,7 +488,10 @@ function SetRow({
             open ? 'border-fg' : 'border-border'
           } ${set.isWarmup ? 'text-secondary' : ''}`}
         >
-          {label}
+          {/* The key replays the pop when the label changes: "1" becomes "W" for a warm-up. */}
+          <span key={label} className="pop">
+            {label}
+          </span>
         </button>
         {columns.map((column) => (
           <LiveNumberInput
@@ -514,56 +521,60 @@ function SetRow({
             set.done ? 'border-transparent bg-accent text-accent-fg' : 'border-border text-secondary'
           }`}
         >
-          ✓
+          <span className={set.done ? 'pop' : ''}>✓</span>
         </button>
       </div>
 
-      {open && (
-        <div className="flex flex-col gap-3 rounded-control border border-border p-3">
-          <Segmented
-            label={`${name}: ${t('session.setType')}`}
-            options={SET_TYPE_OPTIONS()}
-            value={set.isWarmup ? 'warmup' : 'working'}
-            onChange={(value) => save((s) => updateSet(s, exercise.id, set.id, { isWarmup: value === 'warmup' }))}
-          />
-          <p className="-mt-1 text-xs text-secondary">{t('session.warmupNote')}</p>
-          <div className="grid grid-cols-2 gap-3">
-            <label className="flex flex-col gap-1 text-sm text-secondary">
-              {t('session.rir')}
-              <LiveNumberInput
-                value={set.rir}
-                rule={{ min: 0, max: 10, integer: true, optional: true }}
-                onCommit={(rir) => save((s) => updateSet(s, exercise.id, set.id, { rir }))}
-                className="text-base"
+      <MotionList clip>
+        {open && (
+          <div className="pt-2">
+            <div className="flex flex-col gap-3 rounded-control border border-border p-3">
+              <Segmented
+                label={`${name}: ${t('session.setType')}`}
+                options={SET_TYPE_OPTIONS()}
+                value={set.isWarmup ? 'warmup' : 'working'}
+                onChange={(value) => save((s) => updateSet(s, exercise.id, set.id, { isWarmup: value === 'warmup' }))}
               />
-            </label>
-            <label className="flex flex-col gap-1 text-sm text-secondary">
-              {t('session.rpe')}
-              <LiveNumberInput
-                value={set.rpe}
-                rule={{ min: 1, max: 10, optional: true }}
-                onCommit={(rpe) => save((s) => updateSet(s, exercise.id, set.id, { rpe }))}
-                className="text-base"
+              <p className="-mt-1 text-xs text-secondary">{t('session.warmupNote')}</p>
+              <div className="grid grid-cols-2 gap-3">
+                <label className="flex flex-col gap-1 text-sm text-secondary">
+                  {t('session.rir')}
+                  <LiveNumberInput
+                    value={set.rir}
+                    rule={{ min: 0, max: 10, integer: true, optional: true }}
+                    onCommit={(rir) => save((s) => updateSet(s, exercise.id, set.id, { rir }))}
+                    className="text-base"
+                  />
+                </label>
+                <label className="flex flex-col gap-1 text-sm text-secondary">
+                  {t('session.rpe')}
+                  <LiveNumberInput
+                    value={set.rpe}
+                    rule={{ min: 1, max: 10, optional: true }}
+                    onCommit={(rpe) => save((s) => updateSet(s, exercise.id, set.id, { rpe }))}
+                    className="text-base"
+                  />
+                </label>
+              </div>
+              <label className="flex flex-col gap-1 text-sm text-secondary">
+                {t('session.notes')}
+                <LiveTextInput
+                  value={set.notes}
+                  maxLength={200}
+                  onCommit={(notes) => save((s) => updateSet(s, exercise.id, set.id, { notes }))}
+                  className="text-base"
+                />
+              </label>
+              <ConfirmButton
+                label={t('session.deleteSet')}
+                confirmLabel={t('session.confirmDeleteSet')}
+                onConfirm={() => save((s) => removeSet(s, exercise.id, set.id))}
+                className="self-start"
               />
-            </label>
+            </div>
           </div>
-          <label className="flex flex-col gap-1 text-sm text-secondary">
-            {t('session.notes')}
-            <LiveTextInput
-              value={set.notes}
-              maxLength={200}
-              onCommit={(notes) => save((s) => updateSet(s, exercise.id, set.id, { notes }))}
-              className="text-base"
-            />
-          </label>
-          <ConfirmButton
-            label={t('session.deleteSet')}
-            confirmLabel={t('session.confirmDeleteSet')}
-            onConfirm={() => save((s) => removeSet(s, exercise.id, set.id))}
-            className="self-start"
-          />
-        </div>
-      )}
+        )}
+      </MotionList>
     </div>
   )
 }

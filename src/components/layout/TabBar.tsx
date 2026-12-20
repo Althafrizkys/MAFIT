@@ -46,7 +46,9 @@ export function TabBar() {
                     }`
                   }
                 >
-                  {icon}
+                  <span key={String(index === active)} className={index === active ? 'pop' : ''}>
+                    {icon}
+                  </span>
                   {t(labelKey)}
                 </NavLink>
               </li>

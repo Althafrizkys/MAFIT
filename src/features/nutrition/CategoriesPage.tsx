@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { Page } from '../../components/layout/Page.tsx'
 import { Card } from '../../components/ui/Card.tsx'
 import { EmptyState } from '../../components/ui/EmptyState.tsx'
+import { MotionList } from '../../components/ui/MotionList.tsx'
 import { listActiveCategories, moveCategory } from '../../db/mealCategories.ts'
 import { t } from '../../i18n/index.ts'
 
@@ -30,7 +31,7 @@ export function CategoriesPage() {
         <EmptyState title={t('categories.emptyTitle')} description={t('categories.emptyDescription')} />
       ) : (
         <Card className="p-0!">
-          <ul className="divide-y divide-border">
+          <MotionList as="ul" className="divide-y divide-border">
             {categories.map((category, index) => (
               <li key={category.id} className="flex items-center gap-1 pr-2">
                 <Link
@@ -62,7 +63,7 @@ export function CategoriesPage() {
                 </button>
               </li>
             ))}
-          </ul>
+          </MotionList>
         </Card>
       )}
     </Page>

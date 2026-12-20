@@ -8,6 +8,7 @@ import { useWakeLock } from '../../../lib/wakeLock.ts'
 
 /** Only beep if the app noticed the end on time, not minutes later after being reopened. */
 const BEEP_WINDOW_MS = 5_000
+/** Also the length of the `toast` animation in index.css. */
 const NOTICE_MS = 5_000
 
 /**
@@ -69,7 +70,7 @@ export function WorkoutBackground() {
       role="status"
       className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+0.75rem)] z-50 flex justify-center px-5"
     >
-      <p className="rounded-full bg-accent px-5 py-3 font-semibold text-accent-fg shadow-lg">
+      <p key={noticeAt} className="toast rounded-full bg-accent px-5 py-3 font-semibold text-accent-fg shadow-lg">
         {t('rest.over')}
       </p>
     </div>

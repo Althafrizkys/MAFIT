@@ -156,7 +156,7 @@ function FoodFormView({ food, returnTo }: { food: Food | null; returnTo: string 
           </Button>
         )}
         {food && confirmDelete && (
-          <p className="-mt-2 text-sm text-secondary">{t('foods.deleteNote')}</p>
+          <p className="appear -mt-2 text-sm text-secondary">{t('foods.deleteNote')}</p>
         )}
       </form>
     </Page>

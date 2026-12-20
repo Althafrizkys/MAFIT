@@ -166,7 +166,7 @@ export function AddPhotoPage() {
         <input type="file" accept="image/*" className="hidden" disabled={busy} onChange={(e) => void choose(e)} />
       </label>
       {preview && photo && (
-        <Card className="flex flex-col gap-2 p-2!">
+        <Card className="appear flex flex-col gap-2 p-2!">
           <img src={preview} alt={t('photos.preview')} className="max-h-96 w-full rounded-control object-contain" />
           <p className="px-2 pb-1 text-xs text-secondary">
             {photo.width} × {photo.height} · {formatBytes(photo.image.byteLength)}

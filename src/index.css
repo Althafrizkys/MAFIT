@@ -30,6 +30,8 @@
   --tabbar-height: 4rem;
   --tabbar-bottom: max(calc(env(safe-area-inset-bottom) - 0.25rem), 0.75rem);
   --status-bar: env(safe-area-inset-top, 0px);
+  /* Where a screen's content starts: clear of the blur iOS draws just below the status bar. */
+  --page-top: calc(var(--status-bar) + 1.875rem);
   --tabbar-clearance: calc(var(--tabbar-height) + var(--tabbar-bottom) + 1rem);
   color-scheme: dark;
 }
@@ -196,6 +198,154 @@ a,
   -webkit-touch-callout: none;
 }
 
+/*
+  Feedback on touch (PRD 13.27). In the base layer, so utility classes still win. The
+  options of a Segmented are left out: scaling one would lift its sliding highlight
+  above the other labels.
+*/
+@layer base {
+  button:not([role='radio']),
+  .press {
+    transition:
+      scale 160ms ease-out,
+      color 200ms,
+      background-color 200ms,
+      border-color 200ms,
+      opacity 200ms;
+  }
+  button:not([role='radio'], :disabled):active,
+  .press:active {
+    scale: 0.96;
+  }
+  main a {
+    transition:
+      background-color 200ms,
+      opacity 200ms;
+  }
+  main a:not(.press):active {
+    opacity: 0.7;
+  }
+  main li > a:active {
+    background-color: var(--tint);
+  }
+}
+
+[data-theme-fade] * {
+  transition:
+    background-color 300ms,
+    border-color 300ms,
+    color 300ms,
+    fill 300ms,
+    stroke 300ms !important;
+}
+
+.motion-list > * {
+  flex-shrink: 0;
+}
+
+/* Something that shows up in a screen that is already there: a note, an error, a panel. */
+@keyframes appear {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+
+.appear,
+main [role='alert'],
+main [role='status'] {
+  animation: appear 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* A symbol that was just switched on: the ✓ of a set, its number, the active tab. */
+@keyframes pop {
+  from {
+    scale: 0.6;
+  }
+  60% {
+    scale: 1.18;
+  }
+}
+
+.pop {
+  display: inline-block;
+  animation: pop 280ms ease-out;
+}
+
+/* "Rest over": drops in, stays, leaves. As long as NOTICE_MS in WorkoutBackground.tsx. */
+@keyframes toast {
+  from,
+  to {
+    opacity: 0;
+    translate: 0 -32px;
+  }
+  6%,
+  95% {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.toast {
+  animation: toast 5s ease-out both;
+}
+
+/* Progress fills up from empty, then follows its value. */
+@keyframes bar-in {
+  from {
+    width: 0;
+  }
+}
+
+.bar-in {
+  animation: bar-in 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: width 300ms linear;
+}
+
+@keyframes ring-in {
+  from {
+    stroke-dashoffset: var(--ring-empty);
+  }
+}
+
+.ring-in {
+  animation: ring-in 800ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: stroke-dashoffset 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes chart-bar {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.chart-bar {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: chart-bar 450ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  transition: fill 200ms;
+}
+
+/* The line draws itself; its pathLength is 1. No dash is left afterwards. */
+@keyframes chart-line {
+  from {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+.chart-line {
+  animation: chart-line 800ms ease-out;
+}
+
+.chart-marker {
+  transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 /* Charts fade in once; nothing moves for people who prefer reduced motion. */
 @keyframes chart-in {
   from {
@@ -263,6 +413,17 @@ main[data-enter] > .page-content > :nth-child(n + 5) {
   animation: none;
 }
 
+/*
+  Parts with an entrance of their own (.appear) count as entered together with the screen;
+  otherwise theirs would play once more when data-enter goes away.
+*/
+main[data-enter] > .page-content > :is(.appear, [role='alert'], [role='status']) {
+  animation-name: page-in, appear;
+}
+[data-motion='none'] main[data-enter] > .page-content > :is(.appear, [role='alert'], [role='status']) {
+  animation: appear 0s;
+}
+
 /* Full-screen choosers rise from below, like an iOS sheet. */
 @keyframes dialog-in {
   from {
@@ -276,10 +437,11 @@ main[data-enter] > .page-content > :nth-child(n + 5) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .chart-in,
-  .dialog-in,
-  main[data-enter] > :not(.page-content),
-  main[data-enter] > .page-content > * {
-    animation: none;
+  *,
+  *::before,
+  *::after {
+    scale: none !important;
+    animation: none !important;
+    transition: none !important;
   }
 }

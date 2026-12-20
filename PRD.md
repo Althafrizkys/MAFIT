@@ -1,7 +1,7 @@
 # MAFIT — Product Requirements Document
 
-**Version:** 1.23  
-**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29; v1.10 sampai v1.22 updates 2026-12-18; v1.23 update 2026-12-20)  
+**Version:** 1.24  
+**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29; v1.10 sampai v1.22 updates 2026-12-18; v1.23 update 2026-12-20; v1.24 update 2026-12-21)  
 **Platform:** Web — Progressive Web App (PWA), mobile-first  
 **Primary Device:** iPhone (installed to Home Screen via Safari)  
 **Product Type:** Personal Fitness Management Application  
@@ -1158,6 +1158,19 @@ Permintaan pemilik app (2026-12-20). Bentuk animasinya dipilih saat implementasi
 - Reduce Motion mematikan semuanya.
 - CSS saja, tanpa dependency baru. Skema database dan format backup tidak berubah.
 
+## 13.27 Animasi Merata (v1.24)
+
+Permintaan pemilik app (2026-12-21): semua bagian yang memungkinkan diberi animasi, bukan hanya pindah halaman. Melengkapi 13.26.
+
+- Semua pilihan bergaya tombol berjajar (set kerja atau pemanasan, goal, tema, satuan, bahasa, rentang grafik): sorotan lime bergeser ke pilihan baru.
+- Panel yang dibuka atau ditutup (opsi set, hari lain): memanjang dan memendek, isi di bawahnya ikut bergeser.
+- Daftar (set, latihan dalam sesi, hari dan latihan dalam routine, kategori, makanan dalam template): item baru muncul, item terhapus memudar, item yang dipindah bergeser ke tempatnya.
+- Nutrition: ganti tanggal menggeser isi hari itu searah tanggalnya (menggantikan aturan tanggal di 13.26). Hasil pencarian tetap tanpa animasi per huruf.
+- Grafik: batang tumbuh, garis tergambar, penanda bergeser. Ring dan bar progres terisi.
+- Tombol mengecil sedikit saat ditekan, tanda ✓ dan ikon tab aktif memantul sekali, pemilih latihan turun saat ditutup, pesan "istirahat selesai" masuk dan keluar dari atas, warna berganti halus saat tema diubah.
+- Isi semua halaman turun 10 pt supaya judul lepas dari efek buram iOS di bawah status bar.
+- Reduce Motion mematikan semuanya. Tanpa dependency baru. Skema database dan format backup tidak berubah.
+
 ---
 
 # 14. NON-FUNCTIONAL REQUIREMENTS
@@ -1432,6 +1445,10 @@ Product statement:
 ---
 
 # 22. CHANGELOG
+
+## v1.24 — 2026-12-21
+
+- Animasi merata di seluruh app dan isi halaman turun 10 pt (13.27).
 
 ## v1.23 — 2026-12-20
 

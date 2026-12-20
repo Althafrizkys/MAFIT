@@ -119,7 +119,7 @@ function CategoryFormView({ category }: { category: MealCategory | null }) {
           </Button>
         )}
         {category && confirmDelete && (
-          <p className="-mt-2 text-sm text-secondary">{t('categories.deleteNote')}</p>
+          <p className="appear -mt-2 text-sm text-secondary">{t('categories.deleteNote')}</p>
         )}
       </form>
     </Page>

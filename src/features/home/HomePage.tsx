@@ -106,7 +106,7 @@ function CardLink({ to, label, children }: { to: string; label: string; children
   return (
     <Link
       to={to}
-      className="glass flex min-w-0 flex-col gap-3 rounded-card p-4 transition-opacity active:opacity-80"
+      className="glass flex min-w-0 flex-col gap-3 rounded-card p-4 press"
     >
       <span className="flex items-center justify-between gap-2 text-secondary">
         <span className="text-sm font-semibold">{label}</span>
@@ -120,7 +120,7 @@ function CardLink({ to, label, children }: { to: string; label: string; children
 /** Today's workout: one row with a lime icon tile, as in the mockup (docs/glass-ui-design.md, 4.6). */
 function WorkoutRowLink({ to, label, children }: { to: string; label: string; children: ReactNode }) {
   return (
-    <Link to={to} className="glass flex items-center gap-3.5 rounded-card p-4 transition-opacity active:opacity-80">
+    <Link to={to} className="glass flex items-center gap-3.5 rounded-card p-4 press">
       <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-accent text-accent-fg">
         <TrainingIcon size={26} />
       </span>
@@ -202,7 +202,7 @@ function QuickActions({ hasActiveSession }: { hasActiveSession: boolean }) {
           <Link
             key={action.to}
             to={action.to}
-            className="glass flex flex-col items-center gap-2 rounded-[1.5rem] px-1.5 py-3.5 text-center text-sm font-semibold transition-opacity active:opacity-80"
+            className="glass flex flex-col items-center gap-2 rounded-[1.5rem] px-1.5 py-3.5 text-center text-sm font-semibold press"
           >
             <span className="flex size-10 items-center justify-center rounded-full bg-tint text-accent-ink">
               {action.icon}

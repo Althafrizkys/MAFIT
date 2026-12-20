@@ -42,7 +42,7 @@ export function RestTimerBar({
 
   if (!timer) {
     return (
-      <div className="glass-chrome sticky bottom-[calc(var(--tabbar-height)+var(--tabbar-bottom)+0.5rem)] z-10 rounded-[1.5rem] px-4 py-3">
+      <div key="idle" className="appear glass-chrome sticky bottom-[calc(var(--tabbar-height)+var(--tabbar-bottom)+0.5rem)] z-10 rounded-[1.5rem] px-4 py-3">
         <Button
           variant="secondary"
           className="min-h-12 w-full"
@@ -65,8 +65,9 @@ export function RestTimerBar({
 
   return (
     <section
+      key="running"
       aria-label={t('rest.title')}
-      className="glass-chrome sticky bottom-[calc(var(--tabbar-height)+var(--tabbar-bottom)+0.5rem)] z-10 flex flex-col gap-2 rounded-[1.5rem] px-4 py-3"
+      className="appear glass-chrome sticky bottom-[calc(var(--tabbar-height)+var(--tabbar-bottom)+0.5rem)] z-10 flex flex-col gap-2 rounded-[1.5rem] px-4 py-3"
     >
       <div className="flex items-baseline justify-between gap-3">
         <span className="font-semibold">{paused ? t('rest.paused') : t('rest.title')}</span>

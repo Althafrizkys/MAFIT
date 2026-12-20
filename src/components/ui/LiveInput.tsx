@@ -49,7 +49,7 @@ export function LiveNumberInput({
         className={`${inputClass} ${className}`}
       />
       {invalid && (
-        <span id={errorId} className="text-center text-xs font-semibold text-fg">
+        <span id={errorId} className="appear text-center text-xs font-semibold text-fg">
           ⚠ <span className="sr-only">{t('common.allowedRange')} </span>
           {rule.min}–{rule.max}
         </span>

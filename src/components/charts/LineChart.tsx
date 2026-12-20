@@ -108,6 +108,8 @@ export function LineChart({
               fill="none"
               stroke="var(--accent-ink)"
               strokeWidth="2.5"
+              pathLength="1"
+              className="chart-line"
               strokeLinejoin="round"
               strokeLinecap="round"
             />
@@ -115,16 +117,24 @@ export function LineChart({
         )}
 
         {selected && (
-          <g>
+          // Moved with transforms, so the marker glides to the next tapped point.
+          <g className="chart-marker" style={{ transform: `translateX(${sx(selected.x)}px)` }}>
             <line
-              x1={sx(selected.x)}
-              x2={sx(selected.x)}
+              x1="0"
+              x2="0"
               y1={PAD.top}
               y2={H - PAD.bottom}
               stroke="var(--secondary)"
               strokeDasharray="3 3"
             />
-            <circle cx={sx(selected.x)} cy={sy(selected.y)} r="5" fill="var(--accent)" stroke="var(--fg)" strokeWidth="1.5" />
+            <circle
+              r="5"
+              fill="var(--accent)"
+              stroke="var(--fg)"
+              strokeWidth="1.5"
+              className="chart-marker"
+              style={{ transform: `translateY(${sy(selected.y)}px)` }}
+            />
           </g>
         )}
       </svg>
