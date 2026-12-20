@@ -1,6 +1,11 @@
+import { useLayoutEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { t } from '../../i18n/index.ts'
+import { screenPath } from './pageMotion.ts'
+
+/** Longer than the whole entrance in index.css (last delay + duration). */
+const ENTER_MS = 500
 
 type PageProps = {
   title: string
@@ -14,8 +19,25 @@ type PageProps = {
 }
 
 export function Page({ title, eyebrow, backTo, action, children }: PageProps) {
+  // The entrance plays once per screen. The mark is removed afterwards, so parts that
+  // appear later (a warning, search results) do not slide in too.
+  const ref = useRef<HTMLElement>(null)
+  const screen = screenPath(useLocation())
+  useLayoutEffect(() => {
+    const main = ref.current
+    if (!main) return
+    main.dataset.enter = ''
+    const id = window.setTimeout(() => delete main.dataset.enter, ENTER_MS)
+    return () => {
+      window.clearTimeout(id)
+      delete main.dataset.enter
+      // Applies the removal now, so setting the mark again restarts the animation.
+      void main.offsetWidth
+    }
+  }, [screen])
+
   return (
-    <main className="mx-auto max-w-md px-5 pt-[calc(env(safe-area-inset-top)+1.25rem)]">
+    <main ref={ref} className="mx-auto max-w-md px-5 pt-[calc(env(safe-area-inset-top)+1.25rem)]">
       {backTo && (
         <Link
           to={backTo}
@@ -32,7 +54,7 @@ export function Page({ title, eyebrow, backTo, action, children }: PageProps) {
         </div>
         {action}
       </div>
-      <div className="flex flex-col gap-4">{children}</div>
+      <div className="page-content flex flex-col gap-4">{children}</div>
     </main>
   )
 }
