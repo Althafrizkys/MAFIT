@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import type { SessionExercise, WorkoutSession } from '../db/types.ts'
 import {
+  addDrop,
   addSet,
+  canBeDrop,
   copyLastSets,
+  joinExercise,
   moveExercise,
   newSet,
   removeExercise,
@@ -23,6 +26,7 @@ function exercise(id: string, restSeconds = 90): SessionExercise {
     targetWeightKg: null,
     targetDurationSeconds: null,
     targetDistanceM: null,
+    supersetId: null,
     sets: [newSet(`${id}-1`, { weightKg: 60, reps: 8 })],
   }
 }
@@ -55,6 +59,7 @@ describe('session sets', () => {
       reps: 8,
       done: false,
       isWarmup: false,
+      isDrop: false,
       rir: null,
       rpe: null,
       notes: '',
@@ -119,5 +124,71 @@ describe('copyLastSets', () => {
     const s = session()
     expect(copyLastSets(s, 'a', [], newId)).toBe(s)
     expect(copyLastSets(s, 'missing', last, newId)).toBe(s)
+  })
+})
+
+describe('drop sets', () => {
+  const labels = (s: WorkoutSession) => s.exercises[0]!.sets.map((set) => (set.isDrop ? 'D' : set.isWarmup ? 'W' : 'S')).join('')
+  const withDrops = () => addDrop(addDrop(addSet(session(), 'a', 'a-2'), 'a', 'a-1', 'd1'), 'a', 'a-1', 'd2')
+
+  it('adds drops below their set, with its weight and no reps', () => {
+    const s = withDrops()
+    expect(s.exercises[0]!.sets.map((set) => set.id)).toEqual(['a-1', 'd1', 'd2', 'a-2'])
+    expect(s.exercises[0]!.sets[1]).toMatchObject({ weightKg: 60, reps: null, isDrop: true, done: false })
+  })
+
+  it('copies the lowered weight of the last drop', () => {
+    const s = addDrop(updateSet(addDrop(session(), 'a', 'a-1', 'd1'), 'a', 'd1', { weightKg: 45 }), 'a', 'a-1', 'd2')
+    expect(s.exercises[0]!.sets.at(-1)?.weightKg).toBe(45)
+  })
+
+  it('a new set copies the last real set, not its drop', () => {
+    const s = updateSet(addDrop(session(), 'a', 'a-1', 'd1'), 'a', 'd1', { weightKg: 40, reps: 12 })
+    expect(addSet(s, 'a', 'a-2').exercises[0]!.sets.at(-1)).toMatchObject({ weightKg: 60, reps: 8, isDrop: false })
+  })
+
+  it('rest starts only after the last drop', () => {
+    const first = toggleSetDone(withDrops(), 'a', 'a-1', 1_000)
+    expect(first.restTimer).toBeNull()
+    const second = toggleSetDone(first, 'a', 'd1', 2_000)
+    expect(second.restTimer).toBeNull()
+    expect(toggleSetDone(second, 'a', 'd2', 3_000).restTimer).toMatchObject({ status: 'running', endsAt: 93_000 })
+  })
+
+  it('removing a set removes its drops; removing a drop does not', () => {
+    expect(removeSet(withDrops(), 'a', 'a-1').exercises[0]!.sets.map((set) => set.id)).toEqual(['a-2'])
+    expect(removeSet(withDrops(), 'a', 'd1').exercises[0]!.sets.map((set) => set.id)).toEqual(['a-1', 'd2', 'a-2'])
+  })
+
+  it('a drop without a working set above it becomes a working set', () => {
+    expect(labels(updateSet(withDrops(), 'a', 'a-1', { isWarmup: true }))).toBe('WSDS')
+  })
+
+  it('only a set below a working set or a drop can become one', () => {
+    const { sets } = withDrops().exercises[0]!
+    expect(canBeDrop(sets, 'a-1')).toBe(false)
+    expect(canBeDrop(sets, 'a-2')).toBe(true)
+    const warm = updateSet(addSet(session(), 'a', 'a-2'), 'a', 'a-1', { isWarmup: true })
+    expect(canBeDrop(warm.exercises[0]!.sets, 'a-2')).toBe(false)
+  })
+
+  it('"same as last time" brings the drops back', () => {
+    const s = copyLastSets(session(), 'a', [{ weightKg: 60, reps: 10 }, { weightKg: 45, reps: 8, isDrop: true }], () => crypto.randomUUID())
+    expect(labels(s)).toBe('SD')
+  })
+})
+
+describe('supersets in a workout', () => {
+  it('rest starts after the last exercise of the round', () => {
+    const pair = { ...session(), exercises: [exercise('a'), exercise('b', 60)] }
+    const s = joinExercise(pair, 'a', 'x')
+    const first = toggleSetDone(s, 'a', 'a-1', 1_000)
+    expect(first.restTimer).toBeNull()
+    expect(toggleSetDone(first, 'b', 'b-1', 2_000).restTimer).toMatchObject({ endsAt: 62_000 })
+  })
+
+  it('a removed exercise releases its partner', () => {
+    const s = removeExercise(joinExercise(session(), 'a', 'x'), 'a')
+    expect(s.exercises.map((e) => e.supersetId)).toEqual([null])
   })
 })

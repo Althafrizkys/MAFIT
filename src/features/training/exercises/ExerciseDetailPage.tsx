@@ -26,7 +26,7 @@ import { formatLongDate, formatShortDate } from '../../../lib/time.ts'
 import { displayWeight, formatVolume, formatWeight } from '../../../lib/units.ts'
 import type { WeightUnit } from '../../../lib/units.ts'
 import { useUnits } from '../../../lib/unitsContext.ts'
-import { formatKm, formatMinutes, formatSeconds, formatSet } from '../format.ts'
+import { formatKm, formatMinutes, formatSeconds, formatSet, joinSets } from '../format.ts'
 import { exerciseSubtitle } from './exerciseForm.ts'
 import { ExerciseGuideSection } from './ExerciseGuideSection.tsx'
 import { MuscleMapSection } from './MuscleMapSection.tsx'
@@ -182,7 +182,7 @@ function ExerciseDetail({ exercise, alternatives, history }: ExerciseDetailProps
                       <span className="flex min-w-0 flex-col">
                         <span className="font-semibold">{formatLongDate(session.date)}</span>
                         <span className="text-sm text-secondary">
-                          {session.sets.map((set) => formatSet(exercise.type, set, unit)).join(' · ')}
+                          {joinSets(session.sets, (set) => formatSet(exercise.type, set, unit))}
                         </span>
                         {!isDuration && (
                           <span className="text-sm text-secondary">

@@ -46,6 +46,7 @@ async function rotationRoutine() {
       restSeconds: 120,
       targetDurationSeconds: null,
       targetDistanceM: null,
+      supersetId: null,
     })
   })
   return (await db.routines.get(id))!
@@ -168,6 +169,7 @@ describe('history', () => {
         reps,
         done,
         isWarmup,
+        isDrop: false,
         rir: null,
         rpe: null,
         notes: '',
@@ -189,10 +191,10 @@ describe('history', () => {
 
     expect(await getLastPerformance(bench.id)).toEqual({
       date: '2026-11-21',
-      sets: [{ weightKg: 65, reps: 6, durationSeconds: null, distanceM: null }],
+      sets: [{ weightKg: 65, reps: 6, durationSeconds: null, distanceM: null, isDrop: false }],
     })
     const current = await startSession({ title: 'Now' })
-    expect((await getLastPerformance(bench.id, current))?.sets).toEqual([{ weightKg: 65, reps: 6, durationSeconds: null, distanceM: null }])
+    expect((await getLastPerformance(bench.id, current))?.sets).toEqual([{ weightKg: 65, reps: 6, durationSeconds: null, distanceM: null, isDrop: false }])
     expect(await getLastPerformance('unknown')).toBeNull()
     expect((await listFinishedSessions()).map((s) => s.startedAt)).toEqual([day(22), day(21), day(20)])
     // The active workout started later, but only finished ones count.
@@ -216,6 +218,7 @@ describe('timed and cardio exercises', () => {
       restSeconds: 60,
       targetDurationSeconds: 45,
       targetDistanceM: null,
+      supersetId: null,
     }
     const timed = toSessionExercise(plank, row)
     expect(timed.sets.map((s) => [s.weightKg, s.reps, s.durationSeconds, s.distanceM])).toEqual([
@@ -225,7 +228,7 @@ describe('timed and cardio exercises', () => {
     ])
     expect(timed.targetDurationSeconds).toBe(45)
 
-    const cardio = toSessionExercise(run, { ...row, exerciseId: run.id, targetSets: 1, targetDurationSeconds: 1800, targetDistanceM: 5000 })
+    const cardio = toSessionExercise(run, { ...row, exerciseId: run.id, targetSets: 1, targetDurationSeconds: 1800, targetDistanceM: 5000, supersetId: null })
     expect(cardio.sets.map((s) => [s.weightKg, s.reps, s.durationSeconds, s.distanceM])).toEqual([[null, null, 1800, 5000]])
 
     expect(toSessionExercise(run).restSeconds).toBe(0)
@@ -240,7 +243,7 @@ describe('timed and cardio exercises', () => {
     await updateSession(id, (s) => ({ ...s, exercises: [exercise] }))
     await finishSession(id, new Date(2026, 11, 17, 8))
     expect((await getLastPerformance(run.id))?.sets).toEqual([
-      { weightKg: null, reps: 0, durationSeconds: 1800, distanceM: 5000 },
+      { weightKg: null, reps: 0, durationSeconds: 1800, distanceM: 5000, isDrop: false },
     ])
   })
 })

@@ -15,6 +15,7 @@ import { saveTarget } from './nutritionTargets.ts'
 import { logMeasurement } from './bodyMeasurements.ts'
 import { saveOnboarding } from './onboarding.ts'
 import { createRoutine, updateRoutine } from './routines.ts'
+import { setProfilePhoto } from './profile.ts'
 import { finishSession, startSession, toSessionExercise, updateSession } from './sessions.ts'
 
 beforeEach(async () => {
@@ -46,6 +47,7 @@ async function fillDatabase() {
     height: 1600,
     createdAt: 1,
   })
+  await setProfilePhoto(bytes.buffer.slice(0, 3))
   await db.weightGoals.add({ id: 'goal1', effectiveDate: '2026-11-20', targetWeightKg: 68, startWeightKg: 72.4, createdAt: 1 })
 
   const foodId = await createFood({
@@ -77,6 +79,7 @@ async function fillDatabase() {
       restSeconds: 120,
       targetDurationSeconds: null,
       targetDistanceM: null,
+      supersetId: null,
     }),
   )
   const routine = (await db.routines.get(routineId))!
@@ -133,6 +136,7 @@ describe('export and import', () => {
     // Photo bytes come back exactly, as bytes again (not base64 text).
     const photo = await db.progressPhotos.get('photo1')
     expect(photo?.image).toBeInstanceOf(ArrayBuffer)
+    expect([...new Uint8Array((await db.profile.get('me'))!.photo!)]).toEqual([0xff, 0xd8, 0xff])
     expect([...new Uint8Array(photo!.image)]).toEqual([0xff, 0xd8, 0xff, 0x00, 0x01, 0x02, 0xff, 0xd9])
   })
 

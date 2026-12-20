@@ -2,6 +2,7 @@ import { isDurationType } from '../domain/exercises.ts'
 import type { ExerciseType } from '../domain/exercises.ts'
 import { nextRotationIndex } from '../domain/schedule.ts'
 import { newSet } from '../domain/sessionEdit.ts'
+import { normalizeSupersets } from '../domain/superset.ts'
 import { isWorkingSet } from '../domain/workout.ts'
 import { toLocalDateString } from '../lib/date.ts'
 import { db } from './db.ts'
@@ -52,6 +53,7 @@ export function toSessionExercise(exercise: Exercise, target?: RoutineExercise):
     targetWeightKg: target?.targetWeightKg ?? null,
     targetDurationSeconds: target?.targetDurationSeconds ?? null,
     targetDistanceM: target?.targetDistanceM ?? null,
+    supersetId: target?.supersetId ?? null,
     sets: Array.from({ length: setCount }, () =>
       newSet(crypto.randomUUID(), target ? targetSetValues(exercise.type, target) : undefined),
     ),
@@ -101,7 +103,8 @@ export async function startSession(
       endedAt: null,
       status: 'active',
       exerciseIds: [],
-      exercises,
+      // An exercise that no longer exists may leave its superset partner alone.
+      exercises: normalizeSupersets(exercises),
       restTimer: null,
       createdAt: timestamp,
       updatedAt: timestamp,
@@ -188,7 +191,13 @@ export async function completeRestTimer(
 
 export type LastPerformance = {
   date: string
-  sets: { weightKg: number | null; reps: number; durationSeconds: number | null; distanceM: number | null }[]
+  sets: {
+    weightKg: number | null
+    reps: number
+    durationSeconds: number | null
+    distanceM: number | null
+    isDrop: boolean
+  }[]
 }
 
 /**
@@ -216,6 +225,7 @@ export async function getLastPerformance(
           reps: s.reps ?? 0,
           durationSeconds: s.durationSeconds ?? null,
           distanceM: s.distanceM ?? null,
+          isDrop: s.isDrop ?? false,
         })),
       }
     }

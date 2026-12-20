@@ -10,3 +10,8 @@ export async function updateProfile(changes: ProfileChanges, now: Date = new Dat
   const { name, sex, dateOfBirth, heightCm, activityLevel } = changes
   await db.profile.update('me', { name, sex, dateOfBirth, heightCm, activityLevel, updatedAt: now.getTime() })
 }
+
+/** Profile photo (PRD 13.29): a small square JPEG, or null to remove it. */
+export async function setProfilePhoto(photo: ArrayBuffer | null, now: Date = new Date()): Promise<void> {
+  await db.profile.update('me', { photo, updatedAt: now.getTime() })
+}

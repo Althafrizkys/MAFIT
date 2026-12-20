@@ -3,7 +3,7 @@ import { toLocalDateString } from '../lib/date.ts'
 import { db } from './db.ts'
 import type { Profile } from './types.ts'
 
-export type OnboardingData = Omit<Profile, 'id' | 'createdAt' | 'updatedAt'> & {
+export type OnboardingData = Omit<Profile, 'id' | 'photo' | 'createdAt' | 'updatedAt'> & {
   weightKg: number
 }
 
@@ -17,7 +17,7 @@ export async function saveOnboarding(data: OnboardingData, now: Date = new Date(
   const date = toLocalDateString(now)
 
   await db.transaction('rw', db.profile, db.bodyWeightLogs, db.settings, async () => {
-    await db.profile.put({ ...profileFields, id: 'me', createdAt: timestamp, updatedAt: timestamp })
+    await db.profile.put({ ...profileFields, id: 'me', photo: null, createdAt: timestamp, updatedAt: timestamp })
 
     const existing = await db.bodyWeightLogs.where('date').equals(date).first()
     await db.bodyWeightLogs.put({

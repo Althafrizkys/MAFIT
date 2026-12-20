@@ -15,6 +15,8 @@ export type Profile = {
   heightCm: number
   activityLevel: ActivityLevel
   fitnessGoal: FitnessGoal
+  /** Square JPEG (schema v8). null = none, the initial is shown. */
+  photo: ArrayBuffer | null
   createdAt: number
   updatedAt: number
 }
@@ -139,6 +141,8 @@ export type RoutineExercise = {
   targetDurationSeconds: number | null
   /** Cardio only, metres (shown as km). null = none. */
   targetDistanceM: number | null
+  /** Neighbours with the same id are a superset (schema v8). null = on its own. */
+  supersetId: string | null
 }
 
 export type RoutineDay = {
@@ -170,6 +174,8 @@ export type SessionSet = {
   reps: number | null
   done: boolean
   isWarmup: boolean
+  /** Lighter follow-up without rest (schema v8). Belongs to the working set above it. */
+  isDrop: boolean
   rir: number | null
   rpe: number | null
   notes: string
@@ -192,6 +198,8 @@ export type SessionExercise = {
   /** Copied from the routine row (schema v6). */
   targetDurationSeconds: number | null
   targetDistanceM: number | null
+  /** Copied from the routine row (schema v8); see RoutineExercise. */
+  supersetId: string | null
   sets: SessionSet[]
 }
 

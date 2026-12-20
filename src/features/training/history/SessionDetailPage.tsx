@@ -10,6 +10,7 @@ import type { WorkoutSession } from '../../../db/types.ts'
 import { compareWithPrevious, exerciseHistory, personalRecords, recordsBySet } from '../../../domain/records.ts'
 import type { ExerciseType } from '../../../domain/exercises.ts'
 import type { PrKind, SessionComparison } from '../../../domain/records.ts'
+import { supersetLabels } from '../../../domain/superset.ts'
 import { setLabels, workoutTotals } from '../../../domain/workout.ts'
 import { t } from '../../../i18n/index.ts'
 import type { MessageKey } from '../../../i18n/index.ts'
@@ -19,6 +20,7 @@ import { formatVolume, formatWeight } from '../../../lib/units.ts'
 import type { WeightUnit } from '../../../lib/units.ts'
 import { useUnits } from '../../../lib/unitsContext.ts'
 import { formatKm, formatMinutes, formatSeconds, formatSet } from '../format.ts'
+import { SupersetBadge } from '../superset.tsx'
 
 const HISTORY = '/training/history'
 
@@ -110,6 +112,7 @@ function SessionDetail({ session }: { session: WorkoutSession }) {
   const progress = useLiveQuery(() => loadProgress(session), [session])
   const shownComparison = new Set<string>()
   const totals = workoutTotals(session.exercises)
+  const supersets = supersetLabels(session.exercises)
   const duration = (session.endedAt ?? session.startedAt) - session.startedAt
   const summary: { label: MessageKey; value: string }[] = [
     { label: 'history.duration', value: formatDuration(duration) },
@@ -158,7 +161,10 @@ function SessionDetail({ session }: { session: WorkoutSession }) {
         if (showComparison) shownComparison.add(exercise.exerciseId)
         return (
           <Card key={exercise.id} className="flex flex-col gap-1">
-            <h2 className="font-bold">{exercise.name}</h2>
+            <h2 className="font-bold">
+              <SupersetBadge label={supersets.get(exercise.id)} />
+              {exercise.name}
+            </h2>
             {showComparison &&
               (info.comparison ? (
                 <ComparisonLine comparison={info.comparison} type={exercise.type} unit={unit} />

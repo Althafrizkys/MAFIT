@@ -4,6 +4,7 @@ import type { ExerciseType } from './exercises.ts'
 import { moveItem } from './listOrder.ts'
 import type { ScheduleMode } from './schedule.ts'
 import { normalizeIndex } from './schedule.ts'
+import { joinWithNext, leaveSuperset, moveInSupersets, normalizeSupersets } from './superset.ts'
 
 export const DEFAULT_TARGET_SETS = 3
 export const DEFAULT_TARGET_REPS = 10
@@ -24,6 +25,7 @@ export function newExerciseRow(id: string, exerciseId: string, type: ExerciseTyp
     restSeconds: cardio ? 0 : DEFAULT_REST_SECONDS,
     targetDurationSeconds: cardio ? DEFAULT_CARDIO_SECONDS : type === 'timed' ? DEFAULT_TARGET_SECONDS : null,
     targetDistanceM: null,
+    supersetId: null,
   }
 }
 export const WEEKDAY_COUNT = 7
@@ -112,7 +114,7 @@ export function updateExerciseRow(
 export function removeExerciseRow(routine: Routine, dayId: string, rowId: string): Routine {
   return mapDay(routine, dayId, (day) => ({
     ...day,
-    exercises: day.exercises.filter((row) => row.id !== rowId),
+    exercises: normalizeSupersets(day.exercises.filter((row) => row.id !== rowId)),
   }))
 }
 
@@ -124,6 +126,15 @@ export function moveExerciseRow(
 ): Routine {
   return mapDay(routine, dayId, (day) => ({
     ...day,
-    exercises: moveItem(day.exercises, rowId, direction),
+    exercises: moveInSupersets(day.exercises, rowId, direction),
   }))
+}
+
+/** Superset with the exercise below (docs/drop-set-superset-plan.md, section 4). */
+export function joinExerciseRow(routine: Routine, dayId: string, rowId: string, newSupersetId: string): Routine {
+  return mapDay(routine, dayId, (day) => ({ ...day, exercises: joinWithNext(day.exercises, rowId, newSupersetId) }))
+}
+
+export function releaseExerciseRow(routine: Routine, dayId: string, rowId: string): Routine {
+  return mapDay(routine, dayId, (day) => ({ ...day, exercises: leaveSuperset(day.exercises, rowId) }))
 }

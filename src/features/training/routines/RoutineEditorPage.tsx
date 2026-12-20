@@ -21,9 +21,11 @@ import {
   DEFAULT_TARGET_SETS,
   addDay,
   addExerciseRow,
+  joinExerciseRow,
   moveDay,
   moveExerciseRow,
   newExerciseRow,
+  releaseExerciseRow,
   removeDay,
   removeExerciseRow,
   renameDay,
@@ -35,6 +37,7 @@ import {
 } from '../../../domain/routineEdit.ts'
 import type { ExerciseType } from '../../../domain/exercises.ts'
 import type { RoutineExercisePatch } from '../../../domain/routineEdit.ts'
+import { supersetLabels } from '../../../domain/superset.ts'
 import { normalizeIndex } from '../../../domain/schedule.ts'
 import type { ScheduleMode } from '../../../domain/schedule.ts'
 import { t } from '../../../i18n/index.ts'
@@ -43,6 +46,8 @@ import { displayWeight, kgToLb, toKg } from '../../../lib/units.ts'
 import type { WeightUnit } from '../../../lib/units.ts'
 import { useUnits } from '../../../lib/unitsContext.ts'
 import { ExercisePicker } from '../exercises/ExercisePicker.tsx'
+import { SupersetBadge, SupersetButtons } from '../superset.tsx'
+import { supersetCardClass } from '../supersetCard.ts'
 import { WEEKDAY_KEYS } from './weekdays.ts'
 
 const ROUTINES = '/training/routines'
@@ -398,9 +403,10 @@ function ExerciseRowEditor({
     },
   ]
   return (
-    <div className="flex flex-col gap-2 rounded-control border border-border p-3">
+    <div className={`flex flex-col gap-2 rounded-control border border-border p-3 ${supersetCardClass(day.exercises, index)}`}>
       <div className="flex items-center gap-1">
         <span className="min-w-0 flex-1 truncate font-semibold">
+          <SupersetBadge label={supersetLabels(day.exercises).get(row.id)} />
           {name}
           {exercise?.deletedAt != null && (
             <span className="ml-1 text-sm font-normal text-secondary">({t('routines.hiddenExercise')})</span>
@@ -434,12 +440,23 @@ function ExerciseRowEditor({
           </label>
         ))}
       </div>
-      <ConfirmButton
-        label={t('routines.removeExercise')}
-        confirmLabel={t('routines.confirmRemoveExercise')}
-        onConfirm={() => save((r) => removeExerciseRow(r, day.id, row.id))}
-        className="self-start"
-      />
+      <div className="flex flex-wrap gap-2">
+        <SupersetButtons
+          items={day.exercises}
+          index={index}
+          name={name}
+          onJoin={() => {
+            const supersetId = crypto.randomUUID()
+            save((r) => joinExerciseRow(r, day.id, row.id, supersetId))
+          }}
+          onRelease={() => save((r) => releaseExerciseRow(r, day.id, row.id))}
+        />
+        <ConfirmButton
+          label={t('routines.removeExercise')}
+          confirmLabel={t('routines.confirmRemoveExercise')}
+          onConfirm={() => save((r) => removeExerciseRow(r, day.id, row.id))}
+        />
+      </div>
     </div>
   )
 }

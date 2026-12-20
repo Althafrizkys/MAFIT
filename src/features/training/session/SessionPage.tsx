@@ -23,17 +23,23 @@ import { db } from '../../../db/db.ts'
 import { SETTING_WORKOUT_WAKE_LOCK, getSetting, setSetting } from '../../../db/settings.ts'
 import type { SessionExercise, SessionSet, WorkoutSession } from '../../../db/types.ts'
 import {
+  addDrop,
   addExercise,
   addSet,
+  canBeDrop,
   copyLastSets,
+  joinExercise,
   moveExercise,
+  releaseExercise,
   removeExercise,
   removeSet,
   toggleSetDone,
   updateSet,
 } from '../../../domain/sessionEdit.ts'
 import type { SetPatch } from '../../../domain/sessionEdit.ts'
+import { isDurationType } from '../../../domain/exercises.ts'
 import type { ExerciseType } from '../../../domain/exercises.ts'
+import { supersetLabels, supersetTurn } from '../../../domain/superset.ts'
 import { countUndoneSets, setLabels, workoutTotals } from '../../../domain/workout.ts'
 import { t } from '../../../i18n/index.ts'
 import { unlockAudio } from '../../../lib/beep.ts'
@@ -45,6 +51,8 @@ import type { WeightUnit } from '../../../lib/units.ts'
 import { useUnits } from '../../../lib/unitsContext.ts'
 import { useNow } from '../../../lib/useNow.ts'
 import { isWakeLockSupported } from '../../../lib/wakeLock.ts'
+import { SupersetBadge, SupersetButtons } from '../superset.tsx'
+import { supersetCardClass } from '../supersetCard.ts'
 import { ExercisePicker } from '../exercises/ExercisePicker.tsx'
 import { formatExerciseTarget, formatLastPerformance, formatStarted, isFromEarlierDay } from '../format.ts'
 import { RestTimerBar } from './RestTimerBar.tsx'
@@ -112,6 +120,7 @@ function SessionView({
 
   const undone = countUndoneSets(session.exercises)
   const totals = workoutTotals(session.exercises)
+  const supersets = supersetLabels(session.exercises)
   const needsConfirm = undone > 0 || totals.sets === 0
   const detailPath = `/training/history/${session.id}`
   // Finish was forgotten on an earlier day: say so instead of showing an elapsed time of days.
@@ -174,7 +183,8 @@ function SessionView({
             key={exercise.id}
             exercise={exercise}
             index={index}
-            count={session.exercises.length}
+            exercises={session.exercises}
+            supersetLabel={supersets.get(exercise.id)}
             last={last.get(exercise.exerciseId) ?? null}
             editing={editing}
             save={save}
@@ -278,14 +288,17 @@ function ElapsedTime({ startedAt }: { startedAt: number }) {
 function ExerciseCard({
   exercise,
   index,
-  count,
+  exercises,
+  supersetLabel,
   last,
   editing,
   save,
 }: {
   exercise: SessionExercise
   index: number
-  count: number
+  exercises: SessionExercise[]
+  /** "A1" when the exercise is in a superset. */
+  supersetLabel: string | undefined
   last: LastPerformance | null
   editing: boolean
   save: Save
@@ -294,12 +307,21 @@ function ExerciseCard({
   const labels = setLabels(exercise.sets)
   const unit = useUnits().weight
   const columns = setColumns(exercise.type, unit)
+  const myTurn = !editing && supersetTurn(exercises, exercise.supersetId)?.id === exercise.id
 
   return (
-    <Card className="flex flex-col gap-3">
+    <Card className={`flex flex-col gap-3 ${supersetCardClass(exercises, index)}`}>
       <div className="flex items-start gap-1">
         <div className="min-w-0 flex-1">
-          <h2 className="font-bold">{exercise.name}</h2>
+          <h2 className="font-bold">
+            <SupersetBadge label={supersetLabel} />
+            {exercise.name}
+          </h2>
+          {myTurn && (
+            <p role="status" className="text-sm font-semibold text-accent-ink">
+              → {t('superset.yourTurn')}
+            </p>
+          )}
           {exercise.targetSets !== null && exercise.targetReps !== null && (
             <p className="text-sm text-secondary">
               {t('session.target')}:{' '}
@@ -331,7 +353,7 @@ function ExerciseCard({
         </IconButton>
         <IconButton
           label={`${t('session.moveDown')}: ${exercise.name}`}
-          disabled={index === count - 1}
+          disabled={index === exercises.length - 1}
           onClick={() => save((s) => moveExercise(s, exercise.id, 1))}
         >
           ↓
@@ -382,12 +404,23 @@ function ExerciseCard({
       >
         + {t('session.addSet')}
       </Button>
-      <ConfirmButton
-        label={t('session.removeExercise')}
-        confirmLabel={t('session.confirmRemoveExercise')}
-        onConfirm={() => save((s) => removeExercise(s, exercise.id))}
-        className="self-start"
-      />
+      <div className="flex flex-wrap gap-2">
+        <SupersetButtons
+          items={exercises}
+          index={index}
+          name={exercise.name}
+          onJoin={() => {
+            const supersetId = crypto.randomUUID()
+            save((s) => joinExercise(s, exercise.id, supersetId))
+          }}
+          onRelease={() => save((s) => releaseExercise(s, exercise.id))}
+        />
+        <ConfirmButton
+          label={t('session.removeExercise')}
+          confirmLabel={t('session.confirmRemoveExercise')}
+          onConfirm={() => save((s) => removeExercise(s, exercise.id))}
+        />
+      </div>
     </Card>
   )
 }
@@ -451,10 +484,25 @@ function setColumns(type: ExerciseType, unit: WeightUnit): [SetColumn, SetColumn
   return [weight, reps]
 }
 
-const SET_TYPE_OPTIONS = (): { value: 'working' | 'warmup'; label: string }[] => [
-  { value: 'working', label: t('session.working') },
-  { value: 'warmup', label: t('session.warmup') },
-]
+type SetType = 'working' | 'warmup' | 'drop'
+
+const SET_TYPE_PATCH: Record<SetType, SetPatch> = {
+  working: { isWarmup: false, isDrop: false },
+  warmup: { isWarmup: true, isDrop: false },
+  drop: { isWarmup: false, isDrop: true },
+}
+
+/** "Drop" only where one is possible: for lifts, below a working set or another drop. */
+function setTypeOptions(exercise: SessionExercise, set: SessionSet): { value: SetType; label: string }[] {
+  const options: { value: SetType; label: string }[] = [
+    { value: 'working', label: t('session.working') },
+    { value: 'warmup', label: t('session.warmup') },
+  ]
+  if (!isDurationType(exercise.type) && (set.isDrop || canBeDrop(exercise.sets, set.id))) {
+    options.push({ value: 'drop', label: t('session.drop') })
+  }
+  return options
+}
 
 function SetRow({
   exercise,
@@ -476,8 +524,9 @@ function SetRow({
   save: Save
 }) {
   const name = `${t('session.set')} ${label}`
+  const hasDrops = !set.isDrop && exercise.sets[exercise.sets.indexOf(set) + 1]?.isDrop === true
   return (
-    <div>
+    <div className={set.isDrop ? '-mt-1' : ''}>
       <div className="grid grid-cols-[2.75rem_1fr_1fr_2.75rem] items-center gap-2">
         <button
           type="button"
@@ -486,7 +535,7 @@ function SetRow({
           onClick={onToggleOpen}
           className={`flex size-11 items-center justify-center rounded-control border font-semibold ${
             open ? 'border-fg' : 'border-border'
-          } ${set.isWarmup ? 'text-secondary' : ''}`}
+          } ${set.isWarmup || set.isDrop ? 'text-secondary' : ''}`}
         >
           {/* The key replays the pop when the label changes: "1" becomes "W" for a warm-up. */}
           <span key={label} className="pop">
@@ -531,11 +580,11 @@ function SetRow({
             <div className="flex flex-col gap-3 rounded-control border border-border p-3">
               <Segmented
                 label={`${name}: ${t('session.setType')}`}
-                options={SET_TYPE_OPTIONS()}
-                value={set.isWarmup ? 'warmup' : 'working'}
-                onChange={(value) => save((s) => updateSet(s, exercise.id, set.id, { isWarmup: value === 'warmup' }))}
+                options={setTypeOptions(exercise, set)}
+                value={set.isDrop ? 'drop' : set.isWarmup ? 'warmup' : 'working'}
+                onChange={(value) => save((s) => updateSet(s, exercise.id, set.id, SET_TYPE_PATCH[value]))}
               />
-              <p className="-mt-1 text-xs text-secondary">{t('session.warmupNote')}</p>
+              <p className="-mt-1 text-xs text-secondary">{t(set.isDrop ? 'session.dropNote' : 'session.warmupNote')}</p>
               <div className="grid grid-cols-2 gap-3">
                 <label className="flex flex-col gap-1 text-sm text-secondary">
                   {t('session.rir')}
@@ -565,12 +614,24 @@ function SetRow({
                   className="text-base"
                 />
               </label>
-              <ConfirmButton
-                label={t('session.deleteSet')}
-                confirmLabel={t('session.confirmDeleteSet')}
-                onConfirm={() => save((s) => removeSet(s, exercise.id, set.id))}
-                className="self-start"
-              />
+              <div className="flex flex-wrap items-center gap-2">
+                {!set.isWarmup && !isDurationType(exercise.type) && (
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      const dropId = crypto.randomUUID()
+                      save((s) => addDrop(s, exercise.id, set.id, dropId))
+                    }}
+                  >
+                    + {t('session.addDrop')}
+                  </Button>
+                )}
+                <ConfirmButton
+                  label={t('session.deleteSet')}
+                  confirmLabel={t(hasDrops ? 'session.confirmDeleteSetDrops' : 'session.confirmDeleteSet')}
+                  onConfirm={() => save((s) => removeSet(s, exercise.id, set.id))}
+                />
+              </div>
             </div>
           </div>
         )}

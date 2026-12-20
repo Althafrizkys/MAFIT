@@ -16,6 +16,7 @@ import type { MessageKey } from '../../i18n/index.ts'
 import { parseDecimal } from '../../lib/number.ts'
 import { feetInchesToCm, toFeetInches } from '../../lib/units.ts'
 import { useUnits } from '../../lib/unitsContext.ts'
+import { ProfilePhotoField } from './ProfilePhoto.tsx'
 import { validateProfile } from '../onboarding/validate.ts'
 import type { ProfileForm } from '../onboarding/validate.ts'
 
@@ -95,6 +96,7 @@ function EditProfileForm({ profile }: { profile: Profile }) {
 
   return (
     <Page title={t('editProfile.title')} backTo={BACK_TO}>
+      <ProfilePhotoField name={profile.name} photo={profile.photo} />
       <form onSubmit={(e) => void handleSubmit(e)} noValidate className="flex flex-col gap-5 pb-4">
         <Field label={t('onboarding.name')} htmlFor={`${id}-name`} error={errors.name}>
           <input

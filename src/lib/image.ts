@@ -27,14 +27,27 @@ function loadImage(file: Blob): Promise<HTMLImageElement> {
   })
 }
 
-function encode(image: HTMLImageElement, max: number): Promise<{ bytes: ArrayBuffer; width: number; height: number }> {
-  const size = fitWithin(image.naturalWidth, image.naturalHeight, max)
+/** The middle square of a picture. */
+export function centerSquare(width: number, height: number): { x: number; y: number; side: number } {
+  const side = Math.min(width, height)
+  return { x: (width - side) / 2, y: (height - side) / 2, side }
+}
+
+function encode(
+  image: HTMLImageElement,
+  max: number,
+  square = false,
+): Promise<{ bytes: ArrayBuffer; width: number; height: number }> {
+  const { naturalWidth, naturalHeight } = image
+  const crop = centerSquare(naturalWidth, naturalHeight)
+  const size = square ? fitWithin(crop.side, crop.side, max) : fitWithin(naturalWidth, naturalHeight, max)
   const canvas = document.createElement('canvas')
   canvas.width = size.width
   canvas.height = size.height
   const context = canvas.getContext('2d')
   if (!context) return Promise.reject(new Error('Canvas is not available.'))
-  context.drawImage(image, 0, 0, size.width, size.height)
+  if (square) context.drawImage(image, crop.x, crop.y, crop.side, crop.side, 0, 0, size.width, size.height)
+  else context.drawImage(image, 0, 0, size.width, size.height)
   return new Promise((resolve, reject) => {
     canvas.toBlob(
       (blob) => {
@@ -57,6 +70,11 @@ export async function compressPhoto(file: Blob): Promise<CompressedPhoto> {
   const image = await loadImage(file)
   const [full, thumb] = [await encode(image, PHOTO_MAX_SIDE), await encode(image, THUMBNAIL_MAX_SIDE)]
   return { image: full.bytes, thumbnail: thumb.bytes, width: full.width, height: full.height }
+}
+
+/** A chosen picture as a profile photo: its middle square, at most 320 px (PRD 13.29). */
+export async function compressAvatar(file: Blob): Promise<ArrayBuffer> {
+  return (await encode(await loadImage(file), THUMBNAIL_MAX_SIDE, true)).bytes
 }
 
 /** "350 KB", "12.4 MB". */

@@ -12,6 +12,7 @@ import { formatHeight, formatWeight } from '../../lib/units.ts'
 import { useUnits } from '../../lib/unitsContext.ts'
 import { DataSection } from './DataSection.tsx'
 import { LanguageSection } from './LanguageSection.tsx'
+import { Avatar } from './ProfilePhoto.tsx'
 import { UnitsSection } from './UnitsSection.tsx'
 
 function Row({ label, value }: { label: string; value: string }) {
@@ -58,7 +59,16 @@ export function ProfilePage() {
   const summary = data?.summary
 
   return (
-    <Page title={profile?.name ? `${t('profile.title')}: ${profile.name}` : t('profile.title')}>
+    <Page
+      title={profile?.name ? `${t('profile.title')}: ${profile.name}` : t('profile.title')}
+      action={
+        profile && (
+          <Link to="/profile/edit" aria-label={t('photo.change')} className="press shrink-0 rounded-full">
+            <Avatar name={profile.name} photo={profile.photo} className="size-16 text-2xl" />
+          </Link>
+        )
+      }
+    >
       {profile && weight && summary && (
         <section>
           <h2 className="mb-2 text-sm font-semibold text-secondary">{t('profile.summary')}</h2>

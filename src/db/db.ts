@@ -2,6 +2,7 @@ import Dexie from 'dexie'
 import type { EntityTable } from 'dexie'
 import { BUILT_IN_EXERCISES } from './builtInExercises.ts'
 import { routineToV6, sessionToV6 } from './upgradeV6.ts'
+import { profileToV8, routineToV8, sessionToV8 } from './upgradeV8.ts'
 import type {
   BodyMeasurement,
   ProgressPhoto,
@@ -90,6 +91,22 @@ db.version(6)
 db.version(7).stores({
   mealTemplates: 'id',
 })
+
+// Version 8: drop sets, supersets and the profile photo (docs/drop-set-superset-plan.md).
+// No new tables or indexes; existing records get the new fields as "none".
+db.version(8)
+  .stores({})
+  .upgrade(async (tx) => {
+    for (const [table, upgrade] of [
+      ['profile', profileToV8],
+      ['routines', routineToV8],
+      ['workoutSessions', sessionToV8],
+    ] as const) {
+      await tx.table(table).toCollection().modify((record: Record<string, unknown>, ref) => {
+        ref.value = upgrade(record)
+      })
+    }
+  })
 
 // Default meal categories, created once on a fresh or upgraded database.
 // Deleting is soft, so the table is never empty again and they are not re-created.
