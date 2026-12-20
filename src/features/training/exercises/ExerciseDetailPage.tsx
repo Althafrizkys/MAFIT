@@ -29,6 +29,7 @@ import { useUnits } from '../../../lib/unitsContext.ts'
 import { formatKm, formatMinutes, formatSeconds, formatSet } from '../format.ts'
 import { exerciseSubtitle } from './exerciseForm.ts'
 import { ExerciseGuideSection } from './ExerciseGuideSection.tsx'
+import { MuscleMapSection } from './MuscleMapSection.tsx'
 
 const LIBRARY = '/training/exercises'
 const RANGE_OPTIONS = () => CHART_RANGES.map((value) => ({ value, label: t(`chart.range${value}`) }))
@@ -77,6 +78,8 @@ function ExerciseDetail({ exercise, alternatives, history }: ExerciseDetailProps
           {exercise.builtInKey === null ? t('exerciseDetail.edit') : t('exerciseDetail.manage')}
         </Link>
       </div>
+
+      <MuscleMapSection main={exercise.muscleGroup} secondary={guide?.secondaryMuscles ?? []} />
 
       {guide && <ExerciseGuideSection guide={guide} mistakes={mistakesFor(exercise.builtInKey)} />}
 

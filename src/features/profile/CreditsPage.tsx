@@ -1,11 +1,13 @@
 import { Page } from '../../components/layout/Page.tsx'
 import { Card } from '../../components/ui/Card.tsx'
+import { BODY_MAP_LICENSE } from '../../data/bodyMap.ts'
 import { t } from '../../i18n/index.ts'
 
 const SOURCE_URL = 'https://github.com/everkinetic/data'
 const LICENSE_URL = 'https://creativecommons.org/licenses/by-sa/4.0/'
 const WGER_URL = 'https://wger.de'
 const WGER_LICENSE_URL = 'https://creativecommons.org/licenses/by-sa/3.0/'
+const BODY_URL = 'https://github.com/HichamELBSI/react-native-body-highlighter'
 const USDA_URL = 'https://fdc.nal.usda.gov/'
 const USDA_CITATION = 'U.S. Department of Agriculture, Agricultural Research Service. FoodData Central, SR Legacy (2018).'
 
@@ -79,6 +81,38 @@ export function CreditsPage() {
           </dl>
           <p className="text-secondary">{t('credits.wgerShareAlike')}</p>
           <p className="text-secondary">{t('credits.wgerDisclaimer')}</p>
+        </Card>
+      </section>
+      <section>
+        <h2 className="mb-2 text-sm font-semibold text-secondary">{t('credits.bodyHeading')}</h2>
+        <Card className="flex flex-col gap-3 text-sm">
+          <p>{t('credits.bodyText')}</p>
+          <dl className="flex flex-col gap-2">
+            <div>
+              <dt className="text-secondary">{t('credits.creator')}</dt>
+              <dd className="font-semibold">ELABBASSI Hicham</dd>
+            </div>
+            <div>
+              <dt className="text-secondary">{t('credits.source')}</dt>
+              <dd>
+                <ExternalLink href={BODY_URL}>{BODY_URL}</ExternalLink>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-secondary">{t('credits.license')}</dt>
+              <dd>MIT</dd>
+            </div>
+            <div>
+              <dt className="text-secondary">{t('credits.changes')}</dt>
+              <dd>{t('credits.bodyChanges')}</dd>
+            </div>
+          </dl>
+          <details>
+            <summary className="min-h-11 content-center font-semibold text-accent-ink">{t('credits.showLicense')}</summary>
+            <p lang="en" className="text-xs whitespace-pre-line text-secondary">
+              {BODY_MAP_LICENSE}
+            </p>
+          </details>
         </Card>
       </section>
       <section>

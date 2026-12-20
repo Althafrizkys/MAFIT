@@ -120,12 +120,6 @@ export function ExerciseGuideSection({ guide, mistakes }: { guide: ExerciseGuide
             </ul>
           </div>
         )}
-        {guide.secondaryMuscles.length > 0 && (
-          <p className="text-sm">
-            <span className="text-secondary">{t('guide.secondaryMuscles')}:</span>{' '}
-            {guide.secondaryMuscles.map((m) => t(`muscle.${m}`)).join(', ')}
-          </p>
-        )}
         {attribution && (
           <p className="text-xs text-secondary">
             {t(attribution)}{' '}

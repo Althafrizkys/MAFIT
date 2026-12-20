@@ -1,7 +1,7 @@
 # MAFIT — Product Requirements Document
 
-**Version:** 1.24  
-**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29; v1.10 sampai v1.22 updates 2026-12-18; v1.23 update 2026-12-20; v1.24 update 2026-12-21)  
+**Version:** 1.25  
+**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29; v1.10 sampai v1.22 updates 2026-12-18; v1.23 update 2026-12-20; v1.24 update 2026-12-21; v1.25 update 2026-12-21)  
 **Platform:** Web — Progressive Web App (PWA), mobile-first  
 **Primary Device:** iPhone (installed to Home Screen via Safari)  
 **Product Type:** Personal Fitness Management Application  
@@ -464,7 +464,7 @@ Detail exercise dapat memiliki:
 
 Ilustrasi dan animasi dikembangkan bertahap sesuai ketersediaan aset dan lisensi.
 
-Diputuskan di v1.8: sumber panduan = Everkinetic (`github.com/everkinetic/data`, CC BY-SA 4.0). 52 dari 68 latihan bawaan mendapat panduan (43 cocok, 9 varian dengan catatan): dua ilustrasi posisi, langkah, tips, dan otot sekunder (memenuhi sebagian 7.1). Ilustrasi line art diwarnai mengikuti tema; teks disunting dan diterjemahkan. Atribusi di Profile › Credits. Sejak v1.13 kedua ilustrasi tampil sebagai satu gambar yang bisa diputar (13.17). Sejak v1.14 ke-68 latihan bawaan punya panduan (13.18), dan sejak v1.15 semuanya bergambar: 10 ilustrasi dibuat dengan AI (13.19); animasi gerakan penuh dan visualisasi otot target belum ada. Latihan alternatif ada sejak v1.18 (13.22), common mistakes sejak v1.19 (13.23). Latihan buatan sendiri tidak punya panduan. 14 latihan timed dan cardio bawaan dari v1.16 mendapat panduan bergambar AI di v1.17 (13.21). Detail di 13.12 dan `docs/phase-5-illustration-spike.md`.
+Diputuskan di v1.8: sumber panduan = Everkinetic (`github.com/everkinetic/data`, CC BY-SA 4.0). 52 dari 68 latihan bawaan mendapat panduan (43 cocok, 9 varian dengan catatan): dua ilustrasi posisi, langkah, tips, dan otot sekunder (memenuhi sebagian 7.1). Ilustrasi line art diwarnai mengikuti tema; teks disunting dan diterjemahkan. Atribusi di Profile › Credits. Sejak v1.13 kedua ilustrasi tampil sebagai satu gambar yang bisa diputar (13.17). Sejak v1.14 ke-68 latihan bawaan punya panduan (13.18), dan sejak v1.15 semuanya bergambar: 10 ilustrasi dibuat dengan AI (13.19); animasi gerakan penuh belum ada. Gambar otot target ada sejak v1.25 (13.28). Latihan alternatif ada sejak v1.18 (13.22), common mistakes sejak v1.19 (13.23). Latihan buatan sendiri tidak punya panduan. 14 latihan timed dan cardio bawaan dari v1.16 mendapat panduan bergambar AI di v1.17 (13.21). Detail di 13.12 dan `docs/phase-5-illustration-spike.md`.
 
 ## 7.4 Filtering
 
@@ -1171,6 +1171,16 @@ Permintaan pemilik app (2026-12-21): semua bagian yang memungkinkan diberi anima
 - Isi semua halaman turun 10 pt supaya judul lepas dari efek buram iOS di bawah status bar.
 - Reduce Motion mematikan semuanya. Tanpa dependency baru. Skema database dan format backup tidak berubah.
 
+## 13.28 Gambar Target Otot (v1.25)
+
+Memenuhi "Target muscle visualization" di 7.3.
+
+- Halaman detail latihan menampilkan tubuh dari depan dan belakang. Otot utama berwarna lime penuh, otot sekunder lime lebih redup, dan namanya tertulis di sampingnya.
+- Latihan bawaan memakai otot sekunder dari panduannya (baris "Otot sekunder" pindah dari "Cara melakukan" ke sini). Latihan buatan sendiri hanya menampilkan otot utama.
+- Full body menyalakan semua otot. Cardio tidak punya otot utama, jadi hanya otot sekundernya yang menyala; tanpa otot sekunder, bagian ini tidak tampil.
+- Gambar diambil dari `react-native-body-highlighter` 3.2.0 (lisensi MIT, © 2022 ELABBASSI Hicham), disalin sebagai data di `src/data/bodyMap.ts`, bukan dependency. Atribusi dan teks lisensi ada di Profile › Credits.
+- Skema database dan format backup tidak berubah.
+
 ---
 
 # 14. NON-FUNCTIONAL REQUIREMENTS
@@ -1445,6 +1455,10 @@ Product statement:
 ---
 
 # 22. CHANGELOG
+
+## v1.25 — 2026-12-21
+
+- Gambar target otot di halaman detail latihan (7.3, 13.28).
 
 ## v1.24 — 2026-12-21
 
