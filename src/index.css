@@ -159,7 +159,6 @@
 
 body {
   margin: 0;
-  min-height: 100dvh;
   background: var(--bg);
   color: var(--fg);
   font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
@@ -169,6 +168,17 @@ html,
 body,
 #root {
   height: 100%;
+}
+
+/*
+  iOS opens a Home Screen app one status bar too short (873 of 932 pt) and draws nothing
+  below that, whatever the size of the elements inside. It gives the app the full screen
+  once the page itself is as tall as the screen. Without a status bar inset (a browser tab,
+  Android, desktop) this is just 100%. https://bugs.webkit.org/show_bug.cgi?id=313800
+*/
+html,
+body {
+  min-height: min(100lvh, calc(100% + env(safe-area-inset-top, 0px)));
 }
 
 body {
