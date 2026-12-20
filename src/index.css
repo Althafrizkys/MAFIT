@@ -17,6 +17,7 @@
   --accent-ink: #c5f36a;
   --accent-fg: #111315;
   --border: rgb(242 243 239 / 0.1);
+  --body: #3b4240; /* unworked parts of the muscle picture */
   --glass: rgb(255 255 255 / 0.06);
   --glass-chrome: rgb(27 31 32 / 0.55);
   --glass-border: rgb(255 255 255 / 0.14);
@@ -46,6 +47,7 @@
   --accent-ink: #437000;
   --accent-fg: #111315;
   --border: rgb(17 19 21 / 0.12);
+  --body: #c9cec6;
   --glass: rgb(255 255 255 / 0.55);
   --glass-chrome: rgb(255 255 255 / 0.62);
   --glass-border: rgb(255 255 255 / 0.9);
@@ -69,6 +71,7 @@
     --accent-ink: #437000;
     --accent-fg: #111315;
     --border: rgb(17 19 21 / 0.12);
+    --body: #c9cec6;
     --glass: rgb(255 255 255 / 0.55);
     --glass-chrome: rgb(255 255 255 / 0.62);
     --glass-border: rgb(255 255 255 / 0.9);
@@ -344,6 +347,17 @@ main [role='status'] {
 
 .chart-marker {
   transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Worked muscles light up on the body picture (PRD 13.28). */
+@keyframes muscle-in {
+  from {
+    fill: var(--body);
+  }
+}
+
+.muscle-in {
+  animation: muscle-in 700ms 200ms ease-out backwards;
 }
 
 /* Charts fade in once; nothing moves for people who prefer reduced motion. */
