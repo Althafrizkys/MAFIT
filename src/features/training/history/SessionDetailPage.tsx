@@ -9,7 +9,7 @@ import { deleteSession, listFinishedSessionsWithExercise } from '../../../db/ses
 import type { WorkoutSession } from '../../../db/types.ts'
 import { compareWithPrevious, exerciseHistory, personalRecords, recordsBySet } from '../../../domain/records.ts'
 import type { ExerciseType } from '../../../domain/exercises.ts'
-import type { PrKind, SessionComparison } from '../../../domain/records.ts'
+import type { PrEvent, PrKind, SessionComparison } from '../../../domain/records.ts'
 import { supersetLabels } from '../../../domain/superset.ts'
 import { setLabels, workoutTotals } from '../../../domain/workout.ts'
 import { t } from '../../../i18n/index.ts'
@@ -19,8 +19,10 @@ import { formatClockTime, formatDuration, formatLongDate } from '../../../lib/ti
 import { formatVolume, formatWeight } from '../../../lib/units.ts'
 import type { WeightUnit } from '../../../lib/units.ts'
 import { useUnits } from '../../../lib/unitsContext.ts'
-import { formatKm, formatMinutes, formatSeconds, formatSet } from '../format.ts'
+import { formatKm, formatMinutes, formatRecord, formatSeconds, formatSet } from '../format.ts'
 import { SupersetBadge } from '../superset.tsx'
+import { PrCardSection } from './PrCardSection.tsx'
+import type { PrCardData } from './prCard.ts'
 
 const HISTORY = '/training/history'
 
@@ -42,6 +44,8 @@ type ExerciseProgress = {
   /** This workout has working sets for the exercise. */
   hasWorkingSets: boolean
   records: Map<string, PrKind[]>
+  /** The records broken in this workout, for the card to share. */
+  events: PrEvent[]
 }
 
 /** Per exercise in this workout: the change since last time and the sets that broke a record. */
@@ -56,6 +60,7 @@ async function loadProgress(session: WorkoutSession): Promise<Map<string, Exerci
       comparison: compareWithPrevious(history, session.id),
       hasWorkingSets: history.some((h) => h.sessionId === session.id),
       records: recordsBySet(session, exercise.exerciseId, events),
+      events: events.filter((event) => event.sessionId === session.id),
     })
   }
   return progress
@@ -105,11 +110,36 @@ function ComparisonLine({
   )
 }
 
+/** Null when the workout broke no record. */
+function prCardData(
+  session: WorkoutSession,
+  progress: Map<string, ExerciseProgress>,
+  unit: WeightUnit,
+): PrCardData | null {
+  const exercises = [...progress].flatMap(([exerciseId, { events }]) => {
+    const exercise = session.exercises.find((e) => e.exerciseId === exerciseId)
+    if (!exercise || events.length === 0) return []
+    const records = events.map((event) => ({
+      label: t(`exerciseDetail.pr.${event.kind}`),
+      value: formatRecord(exercise.type, event, unit),
+    }))
+    return [{ name: exercise.name, records }]
+  })
+  if (exercises.length === 0) return null
+  return {
+    heading: t('sessionDetail.newRecord'),
+    subtitle: `${session.title} · ${formatLongDate(session.date)}`,
+    exercises,
+    moreLabel: t('prCard.more'),
+  }
+}
+
 function SessionDetail({ session }: { session: WorkoutSession }) {
   const unit = useUnits().weight
   const navigate = useNavigate()
   const [failed, setFailed] = useState(false)
   const progress = useLiveQuery(() => loadProgress(session), [session])
+  const card = progress && prCardData(session, progress, unit)
   const shownComparison = new Set<string>()
   const totals = workoutTotals(session.exercises)
   const supersets = supersetLabels(session.exercises)
@@ -150,6 +180,9 @@ function SessionDetail({ session }: { session: WorkoutSession }) {
         </dl>
         <p className="mt-3 text-xs text-secondary">{t('history.totalsNote')}</p>
       </Card>
+
+      {/* A new card when the workout was corrected. */}
+      {card && <PrCardSection key={session.updatedAt} data={card} date={session.date} />}
 
       {session.exercises.length === 0 && <p className="text-secondary">{t('history.noExercises')}</p>}
 

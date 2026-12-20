@@ -44,6 +44,8 @@ const ExerciseFormPage = lazyPage(() => import('../features/training/exercises/E
 const ExercisesPage = lazyPage(() => import('../features/training/exercises/ExercisesPage.tsx'), 'ExercisesPage')
 const HistoryPage = lazyPage(() => import('../features/training/history/HistoryPage.tsx'), 'HistoryPage')
 const SessionDetailPage = lazyPage(() => import('../features/training/history/SessionDetailPage.tsx'), 'SessionDetailPage')
+const MuscleWeekPage = lazyPage(() => import('../features/training/muscles/MuscleWeekPage.tsx'), 'MuscleWeekPage')
+const PlatesPage = lazyPage(() => import('../features/training/plates/PlatesPage.tsx'), 'PlatesPage')
 const RoutineEditorPage = lazyPage(() => import('../features/training/routines/RoutineEditorPage.tsx'), 'RoutineEditorPage')
 const RoutinesPage = lazyPage(() => import('../features/training/routines/RoutinesPage.tsx'), 'RoutinesPage')
 const SessionPage = lazyPage(() => import('../features/training/session/SessionPage.tsx'), 'SessionPage')
@@ -95,6 +97,8 @@ function App() {
             <Route path="training/exercises/:exerciseId" element={<ExerciseDetailPage />} />
             <Route path="training/exercises/:exerciseId/edit" element={<ExerciseFormPage />} />
             <Route path="training/history" element={<HistoryPage />} />
+            <Route path="training/muscles" element={<MuscleWeekPage />} />
+            <Route path="training/plates" element={<PlatesPage />} />
             <Route path="training/history/:sessionId" element={<SessionDetailPage />} />
             <Route path="training/history/:sessionId/edit" element={<EditSessionPage />} />
             <Route path="progress" element={<ProgressPage />} />

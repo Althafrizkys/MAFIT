@@ -1,7 +1,7 @@
 # MAFIT — Product Requirements Document
 
-**Version:** 1.26  
-**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29; v1.10 sampai v1.22 updates 2026-12-18; v1.23 update 2026-12-20; v1.24 sampai v1.26 updates 2026-12-21)  
+**Version:** 1.27  
+**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29; v1.10 sampai v1.22 updates 2026-12-18; v1.23 update 2026-12-20; v1.24 sampai v1.27 updates 2026-12-21)  
 **Platform:** Web — Progressive Web App (PWA), mobile-first  
 **Primary Device:** iPhone (installed to Home Screen via Safari)  
 **Product Type:** Personal Fitness Management Application  
@@ -1190,6 +1190,22 @@ Disetujui pemilik app (2026-12-21). Rancangan drop set dan superset ada di `docs
 - **Foto profil:** dipilih di Ubah profil, dipotong persegi di tengah dan dikecilkan ke paling besar 320 px. Tampil di Profile dan Home; tanpa foto yang tampil huruf pertama nama. Hanya tersimpan di perangkat dan ikut di file backup.
 - **Skema v8:** `SessionSet.isDrop`, `SessionExercise.supersetId`, `RoutineExercise.supersetId`, dan `Profile.photo`. Tidak ada tabel atau indeks baru. Data lama dan backup lama terisi "tidak ada" saat dibuka atau di-import, nilai lainnya tidak berubah.
 
+## 13.30 Otot per Minggu, Kalender, Piringan, dan Kartu PR (v1.27)
+
+Disetujui pemilik app (2026-12-21). Semua dihitung dari data yang sudah ada; skema database tidak berubah.
+
+- **Otot per minggu** (Training): gambar tubuh dan daftar set per otot untuk satu minggu (Senin sampai Minggu), bisa mundur ke minggu sebelumnya. Otot utama dihitung 1 set; otot sekunder dari panduan dan latihan full body 0,5 set. Warm-up, drop, dan cardio tidak dihitung. Tingkat warna: di bawah 5, 5 sampai 9, dan 10 set atau lebih. Batas ini hanya untuk tampilan, bukan anjuran latihan.
+- **Kalender latihan** (Workout history): hari latihan berwarna lime dan membuka latihannya, dengan jumlah hari di bulan itu dan jumlah minggu beruntun. Minggu yang sedang berjalan tanpa latihan belum memutus urutan.
+- **Kalkulator piringan** (Training): piringan di tiap sisi untuk beban dan bar yang dipilih. Piringan: 25, 20, 15, 10, 5, 2.5, 1.25 kg atau 45, 35, 25, 10, 5, 2.5 lb. Bar: 20/15/10 kg atau 45/35/25 lb, pilihannya disimpan. Beban yang tidak bisa pas dibulatkan ke bawah. Di sesi, opsi set latihan barbell menampilkan piringan untuk beban set itu.
+- **Kartu PR:** latihan yang memecahkan rekor punya tombol "Buat kartu". Gambarnya dibuat di perangkat (PNG, lebar 1080 px, tanpa nama atau data badan) lalu dibuka di menu bagikan atau diunduh.
+
+## 13.31 Maintenance dari Catatan (v1.27)
+
+- **Perhitungan:** rata-rata kalori dari hari yang ada catatannya, dikurangi perubahan berat per hari × 7.700 kcal/kg. Perubahan berat memakai garis lurus terbaik dari semua catatan berat. Periodenya 28 hari sampai kemarin.
+- **Syarat:** minimal 14 hari catatan makan, 4 catatan berat, dan 14 hari antara catatan berat pertama dan terakhir. Sebelum cukup, halaman Targets menampilkan kemajuannya.
+- **Batas masuk akal:** hasil di bawah BMR atau di atas 2,5 × BMR tidak dipakai, biasanya karena makanan belum dicatat semua.
+- **Pemakaian:** pengguna memilih dasar rekomendasi, Rumus (default) atau Catatan. Target yang sudah tersimpan tidak berubah sampai disimpan lagi. Perkiraan di Profile tetap memakai rumus.
+
 ---
 
 # 14. NON-FUNCTIONAL REQUIREMENTS
@@ -1464,6 +1480,11 @@ Product statement:
 ---
 
 # 22. CHANGELOG
+
+## v1.27 — 2026-12-21
+
+- Otot per minggu, kalender latihan, kalkulator piringan, dan kartu PR (13.30).
+- Maintenance dari catatan makan dan berat sebagai dasar target (13.31).
 
 ## v1.26 — 2026-12-21
 

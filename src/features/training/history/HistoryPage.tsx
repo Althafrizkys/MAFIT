@@ -9,6 +9,7 @@ import { t } from '../../../i18n/index.ts'
 import { formatDuration, formatLongDate } from '../../../lib/time.ts'
 import { formatVolume } from '../../../lib/units.ts'
 import { useUnits } from '../../../lib/unitsContext.ts'
+import { TrainingCalendar } from './TrainingCalendar.tsx'
 import { WeeklyVolume } from './WeeklyVolume.tsx'
 
 export function HistoryPage() {
@@ -22,6 +23,7 @@ export function HistoryPage() {
         <EmptyState title={t('history.emptyTitle')} description={t('history.emptyDescription')} />
       ) : (
         <>
+          <TrainingCalendar sessions={sessions} />
           <WeeklyVolume sessions={sessions} />
           <Card className="p-0!">
             <ul className="divide-y divide-border">

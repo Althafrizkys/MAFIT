@@ -1,10 +1,11 @@
 import type { LastPerformance } from '../../db/sessions.ts'
 import type { RoutineExercise, SessionSet, WorkoutSession } from '../../db/types.ts'
 import type { ExerciseType } from '../../domain/exercises.ts'
+import type { PrEvent } from '../../domain/records.ts'
 import { t } from '../../i18n/index.ts'
 import { formatAmount } from '../../lib/number.ts'
 import { formatClockTime, formatDateTime } from '../../lib/time.ts'
-import { formatWeightValue } from '../../lib/units.ts'
+import { formatWeight, formatWeightValue } from '../../lib/units.ts'
 import type { WeightUnit } from '../../lib/units.ts'
 
 type SetShown = Pick<SessionSet, 'weightKg' | 'reps'> &
@@ -88,6 +89,18 @@ export function formatLastPerformance(
     if (type === 'bodyweight') return hasLoad ? `+${formatWeightValue(set.weightKg!, unit)} × ${set.reps}` : String(set.reps)
     return `${formatWeightValue(set.weightKg ?? 0, unit)} × ${set.reps ?? 0}`
   })
+}
+
+/** What a broken record was: "62.5 kg × 8", "75 kg" (est. 1RM), "45 s", "5 km". */
+export function formatRecord(
+  type: ExerciseType,
+  event: Pick<PrEvent, 'kind' | 'value' | 'weightKg' | 'reps'>,
+  unit: WeightUnit = 'kg',
+): string {
+  if (event.kind === 'oneRepMax') return formatWeight(event.value, unit)
+  if (event.kind === 'distance') return formatKm(event.value)
+  if (event.kind === 'duration') return type === 'timed' ? formatSeconds(event.value) : formatMinutes(event.value)
+  return formatSet(type, { weightKg: event.weightKg, reps: event.reps }, unit)
 }
 
 /** "3 × 8 @ 60 kg", or "3 × 8" without a weight. */

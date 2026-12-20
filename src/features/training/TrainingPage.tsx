@@ -57,6 +57,8 @@ export function TrainingPage() {
     { to: '/training/routines', title: t('training.routines'), description: t('training.routinesDescription') },
     { to: '/training/exercises', title: t('training.exercises'), description: t('training.exercisesDescription') },
     { to: '/training/history', title: t('training.history'), description: t('training.historyDescription') },
+    { to: '/training/muscles', title: t('muscleWeek.title'), description: t('muscleWeek.description') },
+    { to: '/training/plates', title: t('plates.title'), description: t('plates.description') },
   ]
 
   return (

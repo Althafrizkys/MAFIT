@@ -8,14 +8,23 @@ import { Card } from '../../components/ui/Card.tsx'
 import { EmptyState } from '../../components/ui/EmptyState.tsx'
 import { Field, inputClass } from '../../components/ui/Field.tsx'
 import { Segmented } from '../../components/ui/Segmented.tsx'
-import { applyTarget, getRecommendation, getTargetForDate } from '../../db/nutritionTargets.ts'
+import {
+  applyTarget,
+  getMaintenanceEstimate,
+  getRecommendation,
+  getTargetForDate,
+} from '../../db/nutritionTargets.ts'
+import { getMaintenanceBasis, setMaintenanceBasis } from '../../db/settings.ts'
+import type { MaintenanceBasis } from '../../db/settings.ts'
 import type { NutritionTarget } from '../../db/types.ts'
+import type { MaintenanceEstimate } from '../../domain/maintenance.ts'
 import { checkTarget, recommendTarget } from '../../domain/targets.ts'
 import type { TargetGoal } from '../../domain/targets.ts'
 import { dateLocale, t } from '../../i18n/index.ts'
 import type { MessageKey } from '../../i18n/index.ts'
 import { todayString } from '../../lib/date.ts'
 import { parseLocalDate } from '../../lib/dateNav.ts'
+import { MaintenanceCard } from './MaintenanceCard.tsx'
 import { EMPTY_TARGET_FORM, editTargetForm, targetToForm, validateTarget } from './targetForm.ts'
 import type { TargetField, TargetForm } from './targetForm.ts'
 
@@ -42,11 +51,15 @@ export function TargetsPage() {
       getTargetForDate(today),
       getRecommendation(),
     ])
-    return { current: current ?? null, recommendation }
+    const [estimate, basis] = await Promise.all([
+      recommendation && getMaintenanceEstimate(today, recommendation.bmr),
+      getMaintenanceBasis(),
+    ])
+    return { current: current ?? null, recommendation, estimate, basis }
   }, [today])
 
   if (data === undefined) return null
-  if (!data.recommendation) {
+  if (!data.recommendation || !data.estimate) {
     return (
       <Page title={t('targets.title')} backTo="/nutrition">
         <EmptyState title={t('targets.noProfileTitle')} description={t('targets.noProfileDescription')} />
@@ -58,6 +71,8 @@ export function TargetsPage() {
       key={data.current?.id ?? 'none'}
       current={data.current}
       recommendation={data.recommendation}
+      estimate={data.estimate}
+      savedBasis={data.basis}
       today={today}
     />
   )
@@ -66,14 +81,25 @@ export function TargetsPage() {
 function TargetsView({
   current,
   recommendation,
+  estimate,
+  savedBasis,
   today,
 }: {
   current: NutritionTarget | null
   recommendation: Recommendation
+  estimate: MaintenanceEstimate
+  savedBasis: MaintenanceBasis
   today: string
 }) {
   const navigate = useNavigate()
   const id = useId()
+  const [chosenBasis, setChosenBasis] = useState(savedBasis)
+  // The logs can only be the basis while they are enough for an estimate.
+  const basis = estimate.status === 'ready' ? chosenBasis : 'formula'
+  const tdeeFor = (b: MaintenanceBasis) =>
+    b === 'logs' && estimate.status === 'ready' ? estimate.kcal : recommendation.tdee
+  const presetForm = (next: TargetGoal, b: MaintenanceBasis) =>
+    targetToForm(recommendTarget({ tdee: tdeeFor(b), weightKg: recommendation.weightKg, goal: next }))
   const [goal, setGoal] = useState<TargetGoal>(current?.goal ?? recommendation.goal)
   const [form, setForm] = useState<TargetForm>(targetToForm(current ?? recommendation))
   const [errors, setErrors] = useState<Partial<Record<TargetField, MessageKey>>>({})
@@ -85,14 +111,15 @@ function TargetsView({
     if (next === 'custom' && goal === 'custom') return
     setGoal(next)
     // A preset goal fills in its recommendation; Custom starts empty.
-    setForm(
-      next === 'custom'
-        ? EMPTY_TARGET_FORM
-        : targetToForm(
-            recommendTarget({ tdee: recommendation.tdee, weightKg: recommendation.weightKg, goal: next }),
-          ),
-    )
+    setForm(next === 'custom' ? EMPTY_TARGET_FORM : presetForm(next, basis))
     setErrors({})
+  }
+
+  function chooseBasis(next: MaintenanceBasis) {
+    setChosenBasis(next)
+    void setMaintenanceBasis(next)
+    // Numbers the user typed stay; a preset goal follows the new maintenance.
+    if (goal !== 'custom') setForm(presetForm(goal, next))
   }
 
   function edit(field: TargetField, value: string) {
@@ -148,8 +175,10 @@ function TargetsView({
           <Segmented label={t('targets.goal')} options={GOAL_OPTIONS()} value={goal} onChange={chooseGoal} columns={2} />
         </Field>
         <p className="-mt-3 text-sm text-secondary">
-          {t(GOAL_NOTES[goal])} {t('targets.maintenanceIs')} {Math.round(recommendation.tdee)} kcal.
+          {t(GOAL_NOTES[goal])} {t('targets.maintenanceIs')} {Math.round(tdeeFor(basis))} kcal.
         </p>
+
+        <MaintenanceCard estimate={estimate} formulaKcal={recommendation.tdee} basis={basis} onChange={chooseBasis} />
 
         <Field label={t('targets.calories')} htmlFor={`${id}-kcal`} error={errors.calories}>
           <input

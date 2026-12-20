@@ -1,7 +1,12 @@
 import { calculateAgeYears } from '../domain/body.ts'
+import { caloriesPerDay } from '../domain/dailyTotals.ts'
+import { datesBetween } from '../domain/chart.ts'
+import { MAINTENANCE_DAYS, estimateMaintenance } from '../domain/maintenance.ts'
+import type { MaintenanceEstimate } from '../domain/maintenance.ts'
 import { calculateBmr, calculateTdee } from '../domain/nutrition.ts'
 import type { MacroTarget, TargetGoal } from '../domain/targets.ts'
 import { recommendTarget, targetForDate } from '../domain/targets.ts'
+import { addDays } from '../lib/dateNav.ts'
 import { db } from './db.ts'
 import type { NutritionTarget } from './types.ts'
 
@@ -52,6 +57,17 @@ export async function getRecommendation(
     tdee,
     weightKg: weight.weightKg,
   }
+}
+
+/** Maintenance from the food and weight logs of the last weeks, up to yesterday (PRD 13.31). */
+export async function getMaintenanceEstimate(todayDate: string, bmr: number): Promise<MaintenanceEstimate> {
+  const start = addDays(todayDate, -MAINTENANCE_DAYS)
+  const end = addDays(todayDate, -1)
+  const [entries, weights] = await Promise.all([
+    db.foodEntries.where('date').between(start, end, true, true).toArray(),
+    db.bodyWeightLogs.where('date').between(start, end, true, true).toArray(),
+  ])
+  return estimateMaintenance(caloriesPerDay(entries, datesBetween(start, end)), weights, bmr)
 }
 
 /**
