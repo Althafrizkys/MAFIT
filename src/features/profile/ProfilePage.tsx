@@ -13,6 +13,7 @@ import { useUnits } from '../../lib/unitsContext.ts'
 import { DataSection } from './DataSection.tsx'
 import { LanguageSection } from './LanguageSection.tsx'
 import { UnitsSection } from './UnitsSection.tsx'
+import { ViewportCheck } from './ViewportCheck.tsx'
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
@@ -59,6 +60,7 @@ export function ProfilePage() {
 
   return (
     <Page title={profile?.name ? `${t('profile.title')}: ${profile.name}` : t('profile.title')}>
+      <ViewportCheck />
       {profile && weight && summary && (
         <section>
           <h2 className="mb-2 text-sm font-semibold text-secondary">{t('profile.summary')}</h2>
