@@ -2,7 +2,7 @@
 
 Status: menunggu persetujuan pemilik app (2026-12-21). Belum ada kode, server, atau akun layanan yang dibuat.
 
-Kalau disetujui, PRD 9.1 (Guest Mode, tanpa login), 9.3, 13.2, dan 13.13 berubah. Ini perubahan arsitektur: MAFIT tidak lagi murni tanpa server.
+Kalau disetujui, PRD 9.2 (Guest Mode, tanpa login), 13.2, dan 13.13 berubah. Ini perubahan arsitektur: MAFIT tidak lagi murni tanpa server.
 
 ## 1. Tujuan
 
