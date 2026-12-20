@@ -29,6 +29,7 @@
   /* Floating tab bar: just above the home indicator, at least 12px from the bottom edge. */
   --tabbar-height: 4rem;
   --tabbar-bottom: max(calc(env(safe-area-inset-bottom) - 0.25rem), 0.75rem);
+  --status-bar: env(safe-area-inset-top, 0px);
   --tabbar-clearance: calc(var(--tabbar-height) + var(--tabbar-bottom) + 1rem);
   color-scheme: dark;
 }
@@ -128,6 +129,11 @@
       radial-gradient(circle 300px at 90% 0%, var(--glow-1), transparent),
       radial-gradient(circle 280px at 0% 40%, var(--glow-2), transparent),
       radial-gradient(circle 160px at 100% 58%, var(--glow-1), transparent);
+  }
+
+  /* A full-size copy of the backdrop, cut to the status bar, so the two line up exactly. */
+  .status-bar-cover {
+    clip-path: inset(0 0 calc(100% - var(--status-bar)) 0);
   }
 }
 

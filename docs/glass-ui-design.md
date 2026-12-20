@@ -64,6 +64,7 @@ Angka alpha di atas adalah titik awal dari mockup. **Aturan yang mengikat:** set
 - Satu lapisan `fixed`, di belakang konten, `pointer-events: none`. Berisi 2–3 `radial-gradient` statis: kanan atas (`--glow-1`), kiri tengah (`--glow-2`), opsional kanan di sepertiga tengah (`--glow-1`, lebih kecil).
 - Tanpa `filter: blur`, tanpa animasi. Lapisannya diam, kartu bergeser di atasnya saat scroll, sehingga warna kaca berubah halus. Inilah efek kacanya.
 - **Tidak ada cahaya di ~15% bawah layar,** supaya strip bug iOS di bawah tab bar tetap menyatu dengan `--bg`.
+- Latar yang sama digambar sekali lagi di atas konten, dipotong setinggi status bar iOS (`--status-bar`), supaya konten yang di-scroll tidak terlihat di belakang jam (ditambahkan 2026-12-20).
 - Dipakai di `AppLayout`, `OnboardingPage`, dan overlay `ExercisePicker`. Dibuat sebagai satu komponen (misalnya `components/layout/GlassBackdrop.tsx`).
 
 ### 4.3 Kartu dan kontrol
