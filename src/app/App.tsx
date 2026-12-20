@@ -6,8 +6,10 @@ import { db } from '../db/db.ts'
 import { getLanguage, getUnits } from '../db/settings.ts'
 import { setLocale } from '../i18n/index.ts'
 import { HomePage } from '../features/home/HomePage.tsx'
+import { WelcomePage } from '../features/account/WelcomePage.tsx'
 import { OnboardingPage } from '../features/onboarding/OnboardingPage.tsx'
 import { UnitsContext } from '../lib/unitsContext.ts'
+import { useAccount } from '../lib/useAccount.ts'
 import { lazyPage } from './lazyPage.ts'
 
 // Every screen except Home loads on first visit (smaller first download).
@@ -20,6 +22,7 @@ const FoodFormPage = lazyPage(() => import('../features/nutrition/FoodFormPage.t
 const FoodsPage = lazyPage(() => import('../features/nutrition/FoodsPage.tsx'), 'FoodsPage')
 const NewTemplatePage = lazyPage(() => import('../features/nutrition/NewTemplatePage.tsx'), 'NewTemplatePage')
 const NutritionPage = lazyPage(() => import('../features/nutrition/NutritionPage.tsx'), 'NutritionPage')
+const AccountPage = lazyPage(() => import('../features/account/AccountPage.tsx'), 'AccountPage')
 const CreditsPage = lazyPage(() => import('../features/profile/CreditsPage.tsx'), 'CreditsPage')
 const EditProfilePage = lazyPage(() => import('../features/profile/EditProfilePage.tsx'), 'EditProfilePage')
 const ProfilePage = lazyPage(() => import('../features/profile/ProfilePage.tsx'), 'ProfilePage')
@@ -57,6 +60,7 @@ function App() {
   // Read before the first screen so nothing flashes in the wrong unit.
   const units = useLiveQuery(getUnits)
   const language = useLiveQuery(getLanguage)
+  const { session } = useAccount()
 
   useEffect(() => {
     if (language) document.documentElement.lang = language
@@ -66,6 +70,8 @@ function App() {
   // Every t() call during this render uses the chosen language. Changing it re-mounts the
   // screens (key below), so nothing keeps text in the old language (phase-5 decision B).
   setLocale(language)
+  // An account is optional: people who already use the app are not asked, only new ones.
+  if (session === 'signedOut' || (session === 'undecided' && profileCount === 0)) return <WelcomePage key={language} />
   if (profileCount === 0) return <OnboardingPage key={language} />
 
   return (
@@ -115,6 +121,7 @@ function App() {
             <Route path="progress/measurements/:measurementId" element={<EditMeasurementPage />} />
             <Route path="profile" element={<ProfilePage />} />
             <Route path="profile/edit" element={<EditProfilePage />} />
+            <Route path="profile/account" element={<AccountPage />} />
             <Route path="profile/credits" element={<CreditsPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
