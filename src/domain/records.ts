@@ -26,6 +26,8 @@ export type WorkingSet = {
   durationSeconds: number | null
   /** Cardio: metres, null when not filled in. */
   distanceM: number | null
+  /** Part of the set before it (docs/drop-set-superset-plan.md). */
+  isDrop?: boolean
 }
 
 /** One finished workout as far as one exercise is concerned. */
@@ -86,6 +88,7 @@ export function exerciseHistory(
         reps: s.reps ?? 0,
         durationSeconds: s.durationSeconds ?? null,
         distanceM: s.distanceM ?? null,
+        ...(s.isDrop ? { isDrop: true } : {}),
       }))
     if (sets.length === 0) continue
     const weights = sets.map((s) => s.weightKg).filter((w): w is number => w !== null && w > 0)

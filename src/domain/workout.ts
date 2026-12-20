@@ -5,6 +5,8 @@ export type SetLike = {
   reps: number | null
   done: boolean
   isWarmup: boolean
+  /** Lighter follow-up without rest (schema v8). Missing on older test data = false. */
+  isDrop?: boolean
   /** Timed and cardio sets (schema v6). Missing on older test data = null. */
   durationSeconds?: number | null
   distanceM?: number | null
@@ -29,6 +31,7 @@ export function setVolumeKg(set: SetLike): number {
 
 export type WorkoutTotals = { sets: number; reps: number; volumeKg: number }
 
+/** Drops add reps and volume, but a set with its drops is one set (plan, section 3). */
 export function workoutTotals(exercises: readonly { sets: readonly SetLike[] }[]): WorkoutTotals {
   let sets = 0
   let reps = 0
@@ -36,7 +39,7 @@ export function workoutTotals(exercises: readonly { sets: readonly SetLike[] }[]
   for (const exercise of exercises) {
     for (const set of exercise.sets) {
       if (!isWorkingSet(set)) continue
-      sets += 1
+      if (!set.isDrop) sets += 1
       reps += set.reps ?? 0
       volumeKg += setVolumeKg(set)
     }
@@ -49,11 +52,12 @@ export function countUndoneSets(exercises: readonly { sets: readonly SetLike[] }
   return exercises.reduce((sum, exercise) => sum + exercise.sets.filter((s) => !s.done).length, 0)
 }
 
-/** Set labels as shown to the user: warm-ups are "W", working sets are numbered 1, 2, 3… */
-export function setLabels(sets: readonly { isWarmup: boolean }[]): string[] {
+/** Set labels as shown to the user: warm-ups are "W", drops "D", working sets are numbered 1, 2, 3… */
+export function setLabels(sets: readonly { isWarmup: boolean; isDrop?: boolean }[]): string[] {
   let working = 0
   return sets.map((set) => {
     if (set.isWarmup) return 'W'
+    if (set.isDrop) return 'D'
     working += 1
     return String(working)
   })

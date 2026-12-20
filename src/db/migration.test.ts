@@ -1,6 +1,7 @@
 import 'fake-indexeddb/auto'
 import Dexie from 'dexie'
 import { describe, expect, it } from 'vitest'
+import { SCHEMA_VERSION } from './backupFormat.ts'
 import { BUILT_IN_EXERCISES } from './builtInExercises.ts'
 import { db } from './db.ts'
 
@@ -29,7 +30,7 @@ describe('upgrade from schema v2 to v3', () => {
     old.close()
 
     await db.open()
-    expect(db.verno).toBe(7)
+    expect(db.verno).toBe(SCHEMA_VERSION)
     expect((await db.profile.get('me'))?.name).toBe('Mars')
     expect(await db.bodyWeightLogs.count()).toBe(1)
     expect(await db.foods.count()).toBe(1)
@@ -68,7 +69,7 @@ describe('upgrade from schema v3 to v5', () => {
     old.close()
 
     await db.open()
-    expect(db.verno).toBe(7)
+    expect(db.verno).toBe(SCHEMA_VERSION)
     expect((await db.profile.get('me'))?.name).toBe('Mars')
     expect(await db.routines.count()).toBe(1)
     expect(await db.workoutSessions.count()).toBe(1)
@@ -112,12 +113,12 @@ describe('upgrade from schema v5 to v6', () => {
     old.close()
 
     await db.open()
-    expect(db.verno).toBe(7)
+    expect(db.verno).toBe(SCHEMA_VERSION)
     const routine = await db.routines.get('r1')
-    expect(routine?.days[0]?.exercises[0]).toEqual({ ...row, targetDurationSeconds: null, targetDistanceM: null })
+    expect(routine?.days[0]?.exercises[0]).toEqual({ ...row, targetDurationSeconds: null, targetDistanceM: null, supersetId: null })
     const session = await db.workoutSessions.get('w1')
     expect(session?.exercises[0]).toMatchObject({ name: 'Bench', targetSets: 3, targetDurationSeconds: null, targetDistanceM: null })
-    expect(session?.exercises[0]?.sets[0]).toEqual({ ...set, durationSeconds: null, distanceM: null })
+    expect(session?.exercises[0]?.sets[0]).toEqual({ ...set, durationSeconds: null, distanceM: null, isDrop: false })
     expect(session?.exerciseIds).toEqual(['e1'])
   })
 })
@@ -162,11 +163,54 @@ describe('upgrade from schema v6 to v7', () => {
     old.close()
 
     await db.open()
-    expect(db.verno).toBe(7)
+    expect(db.verno).toBe(SCHEMA_VERSION)
+    // Version 8 runs too: the profile gets an empty photo.
+    records.profile = { ...records.profile, photo: null }
     for (const [table, record] of Object.entries(records)) {
       expect(await db.table(table).toArray(), table).toEqual([record])
     }
     expect(await db.exercises.count()).toBe(BUILT_IN_EXERCISES.length)
     expect(await db.mealTemplates.count()).toBe(0)
+  })
+})
+
+describe('upgrade from schema v7 to v8', () => {
+  it('adds empty drop set, superset and photo fields and keeps every value', async () => {
+    await db.delete()
+    db.close()
+    const old = new Dexie('mafit')
+    old.version(7).stores({
+      profile: 'id',
+      routines: 'id',
+      workoutSessions: 'id, startedAt, status, *exerciseIds',
+    })
+    await old.open()
+    const profile = { id: 'me', name: 'Mars', heightCm: 170 }
+    const row = { id: 'row1', exerciseId: 'e1', targetSets: 3, targetDurationSeconds: null, targetDistanceM: null }
+    const set = { id: 's1', weightKg: 60, reps: 8, done: true, isWarmup: true, durationSeconds: null, distanceM: null }
+    const session = {
+      id: 'w1',
+      startedAt: 1,
+      status: 'finished',
+      exerciseIds: ['e1'],
+      exercises: [{ id: 'x1', exerciseId: 'e1', name: 'Bench', type: 'weighted', sets: [set] }],
+    }
+    await old.table('profile').put(profile)
+    await old.table('routines').put({ id: 'r1', name: 'PPL', days: [{ id: 'd1', isRest: false, exercises: [row] }] })
+    await old.table('workoutSessions').put(session)
+    old.close()
+
+    await db.open()
+    expect(db.verno).toBe(8)
+    expect(await db.profile.get('me')).toEqual({ ...profile, photo: null })
+    expect(await db.routines.get('r1')).toEqual({
+      id: 'r1',
+      name: 'PPL',
+      days: [{ id: 'd1', isRest: false, exercises: [{ ...row, supersetId: null }] }],
+    })
+    expect(await db.workoutSessions.get('w1')).toEqual({
+      ...session,
+      exercises: [{ ...session.exercises[0]!, supersetId: null, sets: [{ ...set, isDrop: false }] }],
+    })
   })
 })

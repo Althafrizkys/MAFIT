@@ -7,7 +7,13 @@ import { formatClockTime, formatDateTime } from '../../lib/time.ts'
 import { formatWeightValue } from '../../lib/units.ts'
 import type { WeightUnit } from '../../lib/units.ts'
 
-type SetShown = Pick<SessionSet, 'weightKg' | 'reps'> & Partial<Pick<SessionSet, 'durationSeconds' | 'distanceM'>>
+type SetShown = Pick<SessionSet, 'weightKg' | 'reps'> &
+  Partial<Pick<SessionSet, 'durationSeconds' | 'distanceM' | 'isDrop'>>
+
+/** Sets as one line: " · " between sets, " → " before a drop ("60 × 10 → 45 × 8 · 60 × 9"). */
+export function joinSets<T extends { isDrop?: boolean }>(sets: readonly T[], format: (set: T) => string): string {
+  return sets.map((set, i) => `${i === 0 ? '' : set.isDrop ? ' → ' : ' · '}${format(set)}`).join('')
+}
 
 // ---- Timed and cardio (docs/exercise-types-plan.md) ----
 
@@ -77,13 +83,11 @@ export function formatLastPerformance(
 ): string {
   if (type === 'timed') return last.sets.map((set) => formatTimed(set, unit, false)).join(' · ')
   if (type === 'cardio') return last.sets.map((set) => formatCardio(set)).join(', ')
-  return last.sets
-    .map((set) => {
-      const hasLoad = set.weightKg !== null && set.weightKg > 0
-      if (type === 'bodyweight') return hasLoad ? `+${formatWeightValue(set.weightKg!, unit)} × ${set.reps}` : String(set.reps)
-      return `${formatWeightValue(set.weightKg ?? 0, unit)} × ${set.reps ?? 0}`
-    })
-    .join(' · ')
+  return joinSets<SetShown>(last.sets, (set) => {
+    const hasLoad = set.weightKg !== null && set.weightKg > 0
+    if (type === 'bodyweight') return hasLoad ? `+${formatWeightValue(set.weightKg!, unit)} × ${set.reps}` : String(set.reps)
+    return `${formatWeightValue(set.weightKg ?? 0, unit)} × ${set.reps ?? 0}`
+  })
 }
 
 /** "3 × 8 @ 60 kg", or "3 × 8" without a weight. */

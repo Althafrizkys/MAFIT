@@ -12,10 +12,12 @@ import { getActiveRoutine, markRestDayDone } from '../../db/routines.ts'
 import { getActiveSession, startSession } from '../../db/sessions.ts'
 import type { Exercise, Routine, RoutineDay } from '../../db/types.ts'
 import { plannedDay, weekdayIndex } from '../../domain/schedule.ts'
+import { supersetLabels } from '../../domain/superset.ts'
 import { t } from '../../i18n/index.ts'
 import { todayString } from '../../lib/date.ts'
 import { useUnits } from '../../lib/unitsContext.ts'
 import { formatExerciseTarget, formatStarted } from './format.ts'
+import { SupersetBadge } from './superset.tsx'
 import { WEEKDAY_KEYS } from './routines/weekdays.ts'
 
 const primaryLinkClass =
@@ -170,7 +172,10 @@ function RoutineCard({
             <ul className="flex flex-col gap-1 text-sm">
               {planned.day.exercises.map((row) => (
                 <li key={row.id} className="flex justify-between gap-3">
-                  <span className="min-w-0 truncate">{names.get(row.exerciseId)?.name ?? t('routines.unknownExercise')}</span>
+                  <span className="min-w-0 truncate">
+                    <SupersetBadge label={supersetLabels(planned.day.exercises).get(row.id)} />
+                    {names.get(row.exerciseId)?.name ?? t('routines.unknownExercise')}
+                  </span>
                   <span className="shrink-0 text-secondary">
                     {formatExerciseTarget(names.get(row.exerciseId)?.type ?? 'weighted', row, unit)}
                   </span>

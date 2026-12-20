@@ -7,6 +7,7 @@ import { GOAL_CALORIE_ADJUSTMENT } from '../domain/targets.ts'
 import { isBase64 } from '../lib/base64.ts'
 import { isValidDateString, toLocalDateString } from '../lib/date.ts'
 import { routineToV6, sessionToV6 } from './upgradeV6.ts'
+import { profileToV8, routineToV8, sessionToV8 } from './upgradeV8.ts'
 import type {
   BodyMeasurement,
   BodyWeightLog,
@@ -31,7 +32,7 @@ export const BACKUP_APP = 'mafit'
  */
 export const FORMAT_VERSION = 2
 /** Must equal the highest db.version() in db.ts (checked by a test). */
-export const SCHEMA_VERSION = 7
+export const SCHEMA_VERSION = 8
 
 /** Every database table and the schema version that added it. */
 export const TABLE_SINCE_VERSION = {
@@ -55,7 +56,7 @@ export type TableName = keyof typeof TABLE_SINCE_VERSION
 export const TABLE_NAMES = Object.keys(TABLE_SINCE_VERSION) as TableName[]
 
 export type BackupData = {
-  profile: Profile[]
+  profile: BackupProfile[]
   bodyWeightLogs: BodyWeightLog[]
   settings: Setting[]
   foods: Food[]
@@ -70,6 +71,9 @@ export type BackupData = {
   weightGoals: WeightGoal[]
   mealTemplates: MealTemplate[]
 }
+
+/** The profile as written in the file: its photo as base64 text. */
+export type BackupProfile = Omit<Profile, 'photo'> & { photo: string | null }
 
 /** A photo as written in the file: the image bytes as base64 text. */
 export type BackupPhoto = Omit<ProgressPhoto, 'image' | 'thumbnail'> & { image: string; thumbnail: string }
@@ -129,6 +133,7 @@ const RECORD_SPECS: Record<TableName, Record<string, Spec>> = {
     heightCm: 'number',
     activityLevel: { oneOf: Object.keys(ACTIVITY_FACTORS) },
     fitnessGoal: { oneOf: Object.keys(GOAL_CALORIE_ADJUSTMENT) },
+    photo: nullable('base64'),
     ...timestamps,
   },
   bodyWeightLogs: { id: 'string', date: 'date', weightKg: 'number', ...timestamps },
@@ -192,6 +197,7 @@ const RECORD_SPECS: Record<TableName, Record<string, Spec>> = {
                 restSeconds: 'number',
                 targetDurationSeconds: nullable('number'),
                 targetDistanceM: nullable('number'),
+                supersetId: nullable('string'),
               },
             },
           },
@@ -227,6 +233,7 @@ const RECORD_SPECS: Record<TableName, Record<string, Spec>> = {
           targetWeightKg: nullable('number'),
           targetDurationSeconds: nullable('number'),
           targetDistanceM: nullable('number'),
+          supersetId: nullable('string'),
           sets: {
             arrayOf: {
               fields: {
@@ -235,6 +242,7 @@ const RECORD_SPECS: Record<TableName, Record<string, Spec>> = {
                 reps: nullable('number'),
                 done: 'boolean',
                 isWarmup: 'boolean',
+                isDrop: 'boolean',
                 rir: nullable('number'),
                 rpe: nullable('number'),
                 notes: 'string',
@@ -365,13 +373,19 @@ function findDuplicate(table: TableName, records: Record<string, unknown>[]): st
 
 /**
  * Brings records from an older schema up to the current shape before they are checked,
- * the same way the database upgrade does (schema v6: duration and distance fields).
+ * the same way the database upgrades do (schema v6: duration and distance fields;
+ * v8: drop sets, supersets and the profile photo).
  */
 function upgradeRecords(table: TableName, records: unknown, schemaVersion: number): unknown {
-  if (schemaVersion >= 6 || !Array.isArray(records)) return records
-  if (table === 'routines') return records.map((r) => (isObject(r) ? routineToV6(r) : r))
-  if (table === 'workoutSessions') return records.map((s) => (isObject(s) ? sessionToV6(s) : s))
-  return records
+  if (!Array.isArray(records)) return records
+  const steps: ((record: Record<string, unknown>) => Record<string, unknown>)[] = []
+  if (schemaVersion < 6 && table === 'routines') steps.push(routineToV6)
+  if (schemaVersion < 6 && table === 'workoutSessions') steps.push(sessionToV6)
+  if (schemaVersion < 8 && table === 'routines') steps.push(routineToV8)
+  if (schemaVersion < 8 && table === 'workoutSessions') steps.push(sessionToV8)
+  if (schemaVersion < 8 && table === 'profile') steps.push(profileToV8)
+  if (steps.length === 0) return records
+  return records.map((record: unknown) => (isObject(record) ? steps.reduce((r, step) => step(r), record) : record))
 }
 
 const invalid = (detail: string): ParseResult => ({ ok: false, problem: { kind: 'invalid', detail } })

@@ -49,3 +49,19 @@ describe('setLabels', () => {
     ])
   })
 })
+
+describe('drop sets', () => {
+  const set = (weightKg: number, reps: number, isDrop = false) => ({ weightKg, reps, done: true, isWarmup: false, isDrop })
+
+  it('add reps and volume but no set', () => {
+    expect(workoutTotals([{ sets: [set(60, 10), set(45, 8, true), set(30, 8, true), set(60, 9)] }])).toEqual({
+      sets: 2,
+      reps: 35,
+      volumeKg: 600 + 360 + 240 + 540,
+    })
+  })
+
+  it('are labelled D and do not use up a number', () => {
+    expect(setLabels([set(60, 10), set(45, 8, true), set(60, 9)])).toEqual(['1', 'D', '2'])
+  })
+})

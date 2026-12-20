@@ -1,9 +1,9 @@
 // Export, import and delete-all (PRD 9.5; docs/phase-3-plan.md, decisions L–P and Q5).
 import { BACKUP_APP, FORMAT_VERSION, SCHEMA_VERSION, TABLE_NAMES } from './backupFormat.ts'
-import type { Backup, BackupData, BackupPhoto } from './backupFormat.ts'
+import type { Backup, BackupData, BackupPhoto, BackupProfile, TableName } from './backupFormat.ts'
 import { base64ToBytes, bytesToBase64 } from '../lib/base64.ts'
 import { db } from './db.ts'
-import type { ProgressPhoto } from './types.ts'
+import type { Profile, ProgressPhoto } from './types.ts'
 import { SETTING_LAST_EXPORT_AT, getSetting, setSetting } from './settings.ts'
 
 /** Every record of every table, read in one transaction so the copy is consistent. */
@@ -15,6 +15,9 @@ export async function createBackup(now: Date = new Date()): Promise<Backup> {
   // Photo bytes cannot go into JSON as they are: they are written as base64 text.
   data.progressPhotos = (data.progressPhotos as ProgressPhoto[]).map(
     (photo): BackupPhoto => ({ ...photo, image: bytesToBase64(photo.image), thumbnail: bytesToBase64(photo.thumbnail) }),
+  )
+  data.profile = (data.profile as Profile[]).map(
+    (profile): BackupProfile => ({ ...profile, photo: profile.photo && bytesToBase64(profile.photo) }),
   )
   return {
     app: BACKUP_APP,
@@ -35,10 +38,18 @@ export async function restoreBackup(backup: Backup): Promise<void> {
     for (const name of TABLE_NAMES) {
       const table = db.table(name)
       await table.clear()
-      await table.bulkAdd(name === 'progressPhotos' ? backup.data.progressPhotos.map(photoFromBackup) : backup.data[name])
+      await table.bulkAdd(recordsFromBackup(backup.data, name))
     }
     await db.settings.put({ key: SETTING_LAST_EXPORT_AT, value: String(Date.parse(backup.exportedAt)) })
   })
+}
+
+function recordsFromBackup(data: BackupData, name: TableName): unknown[] {
+  if (name === 'progressPhotos') return data.progressPhotos.map(photoFromBackup)
+  if (name === 'profile') {
+    return data.profile.map((profile): Profile => ({ ...profile, photo: profile.photo ? base64ToBytes(profile.photo) : null }))
+  }
+  return data[name]
 }
 
 function photoFromBackup(photo: BackupPhoto): ProgressPhoto {

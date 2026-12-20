@@ -25,6 +25,7 @@ import { formatDayMonth, formatDuration, formatLongDate } from '../../lib/time.t
 import { formatWeightValue } from '../../lib/units.ts'
 import { useUnits } from '../../lib/unitsContext.ts'
 import { NutritionSummary } from '../nutrition/NutritionSummary.tsx'
+import { Avatar } from '../profile/ProfilePhoto.tsx'
 import { ProgressOverviewContent } from './ProgressOverview.tsx'
 import { formatStarted } from '../training/format.ts'
 import { WEEKDAY_KEYS } from '../training/routines/weekdays.ts'
@@ -60,6 +61,7 @@ export function HomePage() {
     const [lastExportAt, profile] = await Promise.all([getLastExportAt(), db.profile.get('me')])
     const [sessions, recentEntries, targets, weights] = recent
     return {
+      profile: profile ?? null,
       session: session ?? null,
       routine: routine ?? null,
       totals: sumTotals(entries),
@@ -81,7 +83,17 @@ export function HomePage() {
   if (data === undefined) return null
 
   return (
-    <Page title={t('home.title')} eyebrow={formatDayMonth(today)}>
+    <Page
+      title={t('home.title')}
+      eyebrow={formatDayMonth(today)}
+      action={
+        data.profile && (
+          <Link to="/profile" aria-label={t('profile.title')} className="press shrink-0 rounded-full">
+            <Avatar name={data.profile.name} photo={data.profile.photo} className="size-11 text-lg" />
+          </Link>
+        )
+      }
+    >
       {data.backup.due && <BackupReminderCard reminder={data.backup} />}
       <TodayWorkoutCard session={data.session} routine={data.routine} today={today} />
       <CardLink to="/nutrition" label={t('home.nutrition')}>
