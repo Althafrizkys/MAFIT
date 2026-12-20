@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Page } from '../../components/layout/Page.tsx'
 import { Card } from '../../components/ui/Card.tsx'
@@ -14,6 +14,7 @@ import type { MessageKey } from '../../i18n/index.ts'
 import { todayString } from '../../lib/date.ts'
 import { addDays, parseLocalDate, resolveDateParam } from '../../lib/dateNav.ts'
 import { formatKcal } from '../../lib/number.ts'
+import { useSlideOnChange } from '../../lib/useSlideOnChange.ts'
 import { entryAmountLabel } from './entryForm.ts'
 import { CaloriesChart } from './CaloriesChart.tsx'
 import { NutritionSummary } from './NutritionSummary.tsx'
@@ -62,8 +63,12 @@ export function NutritionPage() {
     const deleted = (await db.mealCategories.bulkGet(missingIds)).filter(
       (c): c is MealCategory => c !== undefined,
     )
-    return { entries, categories: [...active, ...deleted], target }
+    return { date, entries, categories: [...active, ...deleted], target }
   }, [date])
+
+  // Another day slides in once its data is here (the old day shows until then).
+  const dayRef = useRef<HTMLDivElement>(null)
+  useSlideOnChange(dayRef, data?.date)
 
   if (data === undefined) return null
   const { entries, categories, target } = data
@@ -117,25 +122,27 @@ export function NutritionPage() {
           <button
             type="button"
             onClick={() => goTo(today)}
-            className="min-h-11 shrink-0 glass rounded-control px-3 font-semibold"
+            className="appear min-h-11 shrink-0 glass rounded-control px-3 font-semibold"
           >
             {t('nutrition.today')}
           </button>
         )}
       </div>
 
-      <Card className="flex flex-col gap-4">
-        <NutritionSummary totals={totals} target={target} />
-      </Card>
+      <div ref={dayRef} className="flex flex-col gap-4">
+        <Card className="flex flex-col gap-4">
+          <NutritionSummary totals={totals} target={target} />
+        </Card>
 
-      {categories.map((category) => (
-        <CategorySection
-          key={category.id}
-          category={category}
-          entries={entries.filter((e) => e.categoryId === category.id)}
-          date={date}
-        />
-      ))}
+        {categories.map((category) => (
+          <CategorySection
+            key={category.id}
+            category={category}
+            entries={entries.filter((e) => e.categoryId === category.id)}
+            date={date}
+          />
+        ))}
+      </div>
 
       <CaloriesChart />
 

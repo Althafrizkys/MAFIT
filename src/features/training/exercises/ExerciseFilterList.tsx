@@ -61,9 +61,10 @@ export function ExerciseFilterList({
         </select>
       </div>
       {visible.length === 0 ? (
-        <p className="text-center text-secondary">{t('exercises.noMatch')}</p>
+        <p className="appear text-center text-secondary">{t('exercises.noMatch')}</p>
       ) : (
-        <Card className="p-0!">
+        // The key replays the entrance for another filter, not for every typed letter.
+        <Card key={`${filter.muscleGroup}-${filter.equipment}`} className="appear p-0!">
           <ul className="divide-y divide-border">
             {visible.map((exercise) => (
               <li key={exercise.id}>{renderRow(exercise)}</li>

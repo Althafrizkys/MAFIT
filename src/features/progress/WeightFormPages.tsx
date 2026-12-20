@@ -91,7 +91,7 @@ export function LogWeightPage() {
           />
         </Field>
         {existing && (
-          <p className="-mt-2 text-sm text-secondary">
+          <p className="appear -mt-2 text-sm text-secondary">
             {t('weight.existing')} <span className="font-semibold text-fg">{formatWeight(existing.weightKg, unit)}</span>.{' '}
             {t('weight.replaces')}
           </p>

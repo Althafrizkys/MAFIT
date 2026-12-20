@@ -28,9 +28,11 @@ export function ConfirmButton({
         onClick={() => (armed ? onConfirm() : setArmed(true))}
         className={`disabled:opacity-60 ${className}`}
       >
-        {armed ? confirmLabel : label}
+        <span key={String(armed)} className={armed ? 'appear block' : 'block'}>
+          {armed ? confirmLabel : label}
+        </span>
       </Button>
-      {armed && note && <p className="-mt-2 text-sm text-secondary">{note}</p>}
+      {armed && note && <p className="appear -mt-2 text-sm text-secondary">{note}</p>}
     </>
   )
 }

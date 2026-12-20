@@ -129,7 +129,7 @@ export function LogMeasurementPage() {
             onChange={(e) => setDate(e.target.value)}
           />
         </Field>
-        {existing && <p className="-mt-2 text-sm text-secondary">{t('measurement.existing')}</p>}
+        {existing && <p className="appear -mt-2 text-sm text-secondary">{t('measurement.existing')}</p>}
         <MeasurementFields form={form} onChange={setForm} errors={errors} unit={unit} />
         {failed && <Alert message="measurement.saveFailed" />}
         <Button type="submit" disabled={saving} className="min-h-12 disabled:opacity-60">

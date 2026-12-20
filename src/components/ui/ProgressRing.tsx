@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 
 /** Circular progress. Decorative: the caller always shows the numbers as text too. */
 export function ProgressRing({
@@ -37,6 +37,8 @@ export function ProgressRing({
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={circumference * (1 - fraction)}
+          className="ring-in"
+          style={{ '--ring-empty': circumference } as CSSProperties}
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
@@ -51,7 +53,7 @@ export function ProgressBar({ value, max }: { value: number; max: number }) {
   const percent = max > 0 ? Math.min(value / max, 1) * 100 : 0
   return (
     <div aria-hidden="true" className="h-2 w-full overflow-hidden rounded-full bg-border">
-      <div className="h-full rounded-full bg-accent-ink" style={{ width: `${percent}%` }} />
+      <div className="bar-in h-full rounded-full bg-accent-ink" style={{ width: `${percent}%` }} />
     </div>
   )
 }

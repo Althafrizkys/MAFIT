@@ -6,6 +6,7 @@ import { Button } from '../../components/ui/Button.tsx'
 import { Card } from '../../components/ui/Card.tsx'
 import { EmptyState } from '../../components/ui/EmptyState.tsx'
 import { LinkList } from '../../components/ui/LinkList.tsx'
+import { MotionList } from '../../components/ui/MotionList.tsx'
 import { db } from '../../db/db.ts'
 import { getActiveRoutine, markRestDayDone } from '../../db/routines.ts'
 import { getActiveSession, startSession } from '../../db/sessions.ts'
@@ -200,7 +201,7 @@ function RoutineCard({
       )}
 
       {workoutDays.length > 0 && planned.kind !== 'empty' && (
-        <>
+        <div>
           <button
             type="button"
             aria-expanded={showOtherDays}
@@ -209,16 +210,18 @@ function RoutineCard({
           >
             {showOtherDays ? t('training.hideOtherDays') : t('training.otherDay')}
           </button>
-          {showOtherDays && (
-            <div className="flex flex-col gap-2">
-              {workoutDays.map((day) => (
-                <Button key={day.id} variant="secondary" disabled={busy} onClick={() => onStart(day)}>
-                  {day.name}
-                </Button>
-              ))}
-            </div>
-          )}
-        </>
+          <MotionList clip>
+            {showOtherDays && (
+              <div className="flex flex-col gap-2 pt-3">
+                {workoutDays.map((day) => (
+                  <Button key={day.id} variant="secondary" disabled={busy} onClick={() => onStart(day)}>
+                    {day.name}
+                  </Button>
+                ))}
+              </div>
+            )}
+          </MotionList>
+        </div>
       )}
     </Card>
   )

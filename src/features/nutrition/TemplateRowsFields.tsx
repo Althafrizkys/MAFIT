@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import { Card } from '../../components/ui/Card.tsx'
 import { inputClass } from '../../components/ui/Field.tsx'
+import { MotionList } from '../../components/ui/MotionList.tsx'
 import { t } from '../../i18n/index.ts'
 import { formatAmount } from '../../lib/number.ts'
 import { isMeasuredFood, totalsText } from './entryForm.ts'
@@ -21,7 +22,7 @@ export function TemplateRowsFields({
   return (
     <>
       <Card className="p-0!">
-        <ul className="divide-y divide-border">
+        <MotionList as="ul" className="divide-y divide-border">
           {rows.map((row) => {
             const { food } = row
             const measured = isMeasuredFood(food)
@@ -70,7 +71,7 @@ export function TemplateRowsFields({
               </li>
             )
           })}
-        </ul>
+        </MotionList>
       </Card>
       <p className="text-sm text-secondary">
         {t('templates.total')}: {totalsText(rowsTotals(rows))}

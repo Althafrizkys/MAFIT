@@ -69,8 +69,8 @@ function MovementPlayer({ urls, aspect }: { urls: readonly [string, string]; asp
         <PlayIcon size={26} />
       </span>
       <span aria-hidden="true" className="flex gap-1.5">
-        <span className={`size-1.5 rounded-full ${showSecond ? 'bg-muted' : 'bg-accent-ink'}`} />
-        <span className={`size-1.5 rounded-full ${showSecond ? 'bg-accent-ink' : 'bg-muted'}`} />
+        <span className={`size-1.5 rounded-full transition-colors duration-200 ${showSecond ? 'bg-muted' : 'bg-accent-ink'}`} />
+        <span className={`size-1.5 rounded-full transition-colors duration-200 ${showSecond ? 'bg-accent-ink' : 'bg-muted'}`} />
       </span>
     </button>
   )
