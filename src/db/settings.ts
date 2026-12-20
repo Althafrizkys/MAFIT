@@ -2,6 +2,7 @@ import { deviceLocale, isLocale } from '../i18n/index.ts'
 import type { Locale } from '../i18n/index.ts'
 import { DEFAULT_UNITS } from '../lib/units.ts'
 import type { HeightUnit, Units, WeightUnit } from '../lib/units.ts'
+import { BAR_WEIGHTS } from '../domain/plates.ts'
 import { db } from './db.ts'
 
 /** Keeps the screen on while a workout is active: 'on' (default) or 'off'. */
@@ -48,4 +49,28 @@ export async function getLanguage(): Promise<Locale> {
 
 export async function setLanguage(locale: Locale): Promise<void> {
   await setSetting(SETTING_LANGUAGE, locale)
+}
+
+/** The barbell for the plate calculator (PRD 13.30), one per unit: 20 kg and 45 lb by default. */
+const barKey = (unit: WeightUnit) => `barWeight.${unit}`
+
+export async function getBarWeight(unit: WeightUnit): Promise<number> {
+  const saved = Number(await getSetting(barKey(unit)))
+  return BAR_WEIGHTS[unit].includes(saved) ? saved : BAR_WEIGHTS[unit][0]!
+}
+
+export async function setBarWeight(unit: WeightUnit, weight: number): Promise<void> {
+  await setSetting(barKey(unit), String(weight))
+}
+
+/** Which maintenance the Targets screen starts from (PRD 13.31): the formula or the own logs. */
+export type MaintenanceBasis = 'formula' | 'logs'
+const SETTING_MAINTENANCE_BASIS = 'maintenanceBasis'
+
+export async function getMaintenanceBasis(): Promise<MaintenanceBasis> {
+  return (await getSetting(SETTING_MAINTENANCE_BASIS)) === 'logs' ? 'logs' : 'formula'
+}
+
+export async function setMaintenanceBasis(basis: MaintenanceBasis): Promise<void> {
+  await setSetting(SETTING_MAINTENANCE_BASIS, basis)
 }

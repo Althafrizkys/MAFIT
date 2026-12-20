@@ -5,7 +5,7 @@ import type { MuscleGroup } from './exercises.ts'
 export type MuscleRole = 'primary' | 'secondary'
 
 /** Groups that are a place on the body; "Full body" and "Cardio" are not. */
-const BODY_PARTS: readonly MuscleGroup[] = MUSCLE_GROUPS.filter((group) => group !== 'fullBody' && group !== 'cardio')
+export const BODY_PARTS: readonly MuscleGroup[] = MUSCLE_GROUPS.filter((group) => group !== 'fullBody' && group !== 'cardio')
 
 /**
  * Which parts of the body picture light up. "Full body" lights up everything; "Cardio"

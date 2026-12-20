@@ -20,7 +20,7 @@ import {
 } from '../../../db/sessions.ts'
 import type { LastPerformance } from '../../../db/sessions.ts'
 import { db } from '../../../db/db.ts'
-import { SETTING_WORKOUT_WAKE_LOCK, getSetting, setSetting } from '../../../db/settings.ts'
+import { SETTING_WORKOUT_WAKE_LOCK, getBarWeight, getSetting, setSetting } from '../../../db/settings.ts'
 import type { SessionExercise, SessionSet, WorkoutSession } from '../../../db/types.ts'
 import {
   addDrop,
@@ -39,6 +39,7 @@ import {
 import type { SetPatch } from '../../../domain/sessionEdit.ts'
 import { isDurationType } from '../../../domain/exercises.ts'
 import type { ExerciseType } from '../../../domain/exercises.ts'
+import { PLATES, loadPlates } from '../../../domain/plates.ts'
 import { supersetLabels, supersetTurn } from '../../../domain/superset.ts'
 import { countUndoneSets, setLabels, workoutTotals } from '../../../domain/workout.ts'
 import { t } from '../../../i18n/index.ts'
@@ -54,12 +55,23 @@ import { isWakeLockSupported } from '../../../lib/wakeLock.ts'
 import { SupersetBadge, SupersetButtons } from '../superset.tsx'
 import { supersetCardClass } from '../supersetCard.ts'
 import { ExercisePicker } from '../exercises/ExercisePicker.tsx'
+import { formatPlates } from '../plates/formatPlates.ts'
 import { formatExerciseTarget, formatLastPerformance, formatStarted, isFromEarlierDay } from '../format.ts'
 import { RestTimerBar } from './RestTimerBar.tsx'
 
 type Save = (update: (session: WorkoutSession) => WorkoutSession) => void
 
+/** The bar for the plates line under a set (PRD 13.30), and which exercises use one. */
+type BarInfo = { weight: number; exerciseIds: Set<string> }
+
+async function loadBar(session: WorkoutSession, unit: WeightUnit): Promise<BarInfo> {
+  const found = await db.exercises.bulkGet(session.exercises.map((e) => e.exerciseId))
+  const barbells = found.filter((e) => e?.equipment === 'barbell').map((e) => e!.id)
+  return { weight: await getBarWeight(unit), exerciseIds: new Set(barbells) }
+}
+
 export function SessionPage() {
+  const unit = useUnits().weight
   const data = useLiveQuery(async () => {
     const session = await getActiveSession()
     if (!session) return null
@@ -68,12 +80,12 @@ export function SessionPage() {
       last.set(exerciseId, await getLastPerformance(exerciseId, session.id))
     }
     const wakeLock = (await getSetting(SETTING_WORKOUT_WAKE_LOCK)) !== 'off'
-    return { session, last, wakeLock }
-  })
+    return { session, last, wakeLock, bar: await loadBar(session, unit) }
+  }, [unit])
 
   if (data === undefined) return null
   if (data === null) return <Navigate to="/training" replace />
-  return <SessionView session={data.session} last={data.last} wakeLock={data.wakeLock} />
+  return <SessionView {...data} />
 }
 
 const NO_LAST = new Map<string, LastPerformance | null>()
@@ -98,11 +110,14 @@ function SessionView({
   session,
   last,
   wakeLock,
+  bar,
   editing = false,
 }: {
   session: WorkoutSession
   last: Map<string, LastPerformance | null>
   wakeLock: boolean
+  /** Only while training: a finished workout needs no plates. */
+  bar?: BarInfo
   /** A finished workout: no timers, no Finish or Discard, no "Last time". */
   editing?: boolean
 }) {
@@ -186,6 +201,7 @@ function SessionView({
             exercises={session.exercises}
             supersetLabel={supersets.get(exercise.id)}
             last={last.get(exercise.exerciseId) ?? null}
+            barWeight={bar?.exerciseIds.has(exercise.exerciseId) ? bar.weight : null}
             editing={editing}
             save={save}
           />
@@ -291,6 +307,7 @@ function ExerciseCard({
   exercises,
   supersetLabel,
   last,
+  barWeight,
   editing,
   save,
 }: {
@@ -300,6 +317,8 @@ function ExerciseCard({
   /** "A1" when the exercise is in a superset. */
   supersetLabel: string | undefined
   last: LastPerformance | null
+  /** In the user's unit; null when the exercise uses no barbell. */
+  barWeight: number | null
   editing: boolean
   save: Save
 }) {
@@ -389,6 +408,7 @@ function ExerciseCard({
             columns={columns}
             open={openSetId === set.id}
             onToggleOpen={() => setOpenSetId((current) => (current === set.id ? null : set.id))}
+            barWeight={barWeight}
             editing={editing}
             save={save}
           />
@@ -504,6 +524,25 @@ function setTypeOptions(exercise: SessionExercise, set: SessionSet): { value: Se
   return options
 }
 
+/** "Per side: 20 + 2.5 kg · bar 20 kg" */
+function PlatesLine({ weightKg, bar }: { weightKg: number; bar: number }) {
+  const unit = useUnits().weight
+  const load = loadPlates(displayWeight(weightKg, unit), bar, PLATES[unit])
+  if (!load) return null
+  const plates = load.perSide.length === 0 ? t('plates.emptyBar') : `${formatPlates(load.perSide)} ${unit}`
+  const exact = Math.abs(load.total - displayWeight(weightKg, unit)) < 0.05
+  return (
+    <p className="text-sm">
+      <span className="text-secondary">{t('plates.perSide')}:</span> <span className="font-semibold">{plates}</span>
+      <span className="text-secondary">
+        {' '}
+        · {t('plates.barShort')} {bar} {unit}
+        {!exact && ` · ${t('plates.total')} ${load.total} ${unit}`}
+      </span>
+    </p>
+  )
+}
+
 function SetRow({
   exercise,
   set,
@@ -511,6 +550,7 @@ function SetRow({
   columns,
   open,
   onToggleOpen,
+  barWeight,
   editing,
   save,
 }: {
@@ -520,6 +560,7 @@ function SetRow({
   columns: [SetColumn, SetColumn]
   open: boolean
   onToggleOpen: () => void
+  barWeight: number | null
   editing: boolean
   save: Save
 }) {
@@ -585,6 +626,7 @@ function SetRow({
                 onChange={(value) => save((s) => updateSet(s, exercise.id, set.id, SET_TYPE_PATCH[value]))}
               />
               <p className="-mt-1 text-xs text-secondary">{t(set.isDrop ? 'session.dropNote' : 'session.warmupNote')}</p>
+              {barWeight !== null && set.weightKg !== null && <PlatesLine weightKg={set.weightKg} bar={barWeight} />}
               <div className="grid grid-cols-2 gap-3">
                 <label className="flex flex-col gap-1 text-sm text-secondary">
                   {t('session.rir')}

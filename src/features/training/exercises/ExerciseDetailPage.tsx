@@ -19,14 +19,14 @@ import type { ChartRange } from '../../../domain/chart.ts'
 import { isDurationType } from '../../../domain/exercises.ts'
 import type { ExerciseType } from '../../../domain/exercises.ts'
 import { exerciseHistory, personalRecords } from '../../../domain/records.ts'
-import type { ExerciseSession, PrEvent } from '../../../domain/records.ts'
+import type { ExerciseSession } from '../../../domain/records.ts'
 import { t } from '../../../i18n/index.ts'
 import { todayString } from '../../../lib/date.ts'
 import { formatLongDate, formatShortDate } from '../../../lib/time.ts'
 import { displayWeight, formatVolume, formatWeight } from '../../../lib/units.ts'
 import type { WeightUnit } from '../../../lib/units.ts'
 import { useUnits } from '../../../lib/unitsContext.ts'
-import { formatKm, formatMinutes, formatSeconds, formatSet, joinSets } from '../format.ts'
+import { formatKm, formatMinutes, formatRecord, formatSeconds, formatSet, joinSets } from '../format.ts'
 import { exerciseSubtitle } from './exerciseForm.ts'
 import { ExerciseGuideSection } from './ExerciseGuideSection.tsx'
 import { MuscleMapSection } from './MuscleMapSection.tsx'
@@ -161,7 +161,7 @@ function ExerciseDetail({ exercise, alternatives, history }: ExerciseDetailProps
                         <span className="block font-semibold">{t(`exerciseDetail.pr.${event.kind}`)}</span>
                         <span className="block text-sm text-secondary">{formatLongDate(event.date)}</span>
                       </span>
-                      <span className="shrink-0 text-right font-semibold">{prValue(event, exercise, unit)}</span>
+                      <span className="shrink-0 text-right font-semibold">{formatRecord(exercise.type, event, unit)}</span>
                     </li>
                   ))}
                 </ul>
@@ -215,13 +215,6 @@ function Stat({ label, value, note }: { label: string; value: string; note: stri
       </dd>
     </div>
   )
-}
-
-function prValue(event: PrEvent, exercise: Exercise, unit: WeightUnit): string {
-  if (event.kind === 'oneRepMax') return formatWeight(event.value, unit)
-  if (event.kind === 'distance') return formatKm(event.value)
-  if (event.kind === 'duration') return exercise.type === 'timed' ? formatSeconds(event.value) : formatMinutes(event.value)
-  return formatSet(exercise.type, { weightKg: event.weightKg, reps: event.reps }, unit)
 }
 
 type ChartValue = { y: number; text: string } | null
