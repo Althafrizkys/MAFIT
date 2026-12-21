@@ -247,3 +247,12 @@ describe('timed and cardio exercises', () => {
     ])
   })
 })
+
+describe('default rest from Settings (PRD 13.34)', () => {
+  it('is used for an exercise without a routine target, but never for cardio', async () => {
+    const bench = await builtIn('bench-press')
+    expect(toSessionExercise(bench).restSeconds).toBe(90)
+    expect(toSessionExercise(bench, undefined, 120).restSeconds).toBe(120)
+    expect(toSessionExercise({ ...bench, type: 'cardio' }, undefined, 120).restSeconds).toBe(0)
+  })
+})

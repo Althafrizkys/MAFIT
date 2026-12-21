@@ -11,6 +11,7 @@ import { getActiveRoutine } from '../../db/routines.ts'
 import { getActiveSession, getLastFinishedSession } from '../../db/sessions.ts'
 import type { BodyWeightLog, Routine, WorkoutSession } from '../../db/types.ts'
 import { getLastExportAt } from '../../db/backup.ts'
+import { getBackupReminderDays } from '../../db/settings.ts'
 import { getWeightGoalForDate } from '../../db/weightGoals.ts'
 import { backupReminder } from '../../domain/backupReminder.ts'
 import type { BackupReminder } from '../../domain/backupReminder.ts'
@@ -58,7 +59,11 @@ export function HomePage() {
       ]),
       getWeightGoalForDate(today),
     ])
-    const [lastExportAt, profile] = await Promise.all([getLastExportAt(), db.profile.get('me')])
+    const [lastExportAt, profile, reminderDays] = await Promise.all([
+      getLastExportAt(),
+      db.profile.get('me'),
+      getBackupReminderDays(),
+    ])
     const [sessions, recentEntries, targets, weights] = recent
     return {
       profile: profile ?? null,
@@ -75,7 +80,7 @@ export function HomePage() {
       goal: goal ?? null,
       // "Now" is read inside the query, not during render (docs/phase-6-plan.md, Q2).
       backup: profile
-        ? backupReminder({ lastExportAt, profileCreatedAt: profile.createdAt, now: Date.now() })
+        ? backupReminder({ lastExportAt, profileCreatedAt: profile.createdAt, now: Date.now(), reminderDays })
         : ({ due: false } as const),
     }
   }, [today])
@@ -337,10 +342,10 @@ function WeightCard({ log }: { log: BodyWeightLog | null }) {
   )
 }
 
-/** Shown when the last backup is 7 or more days old (docs/phase-6-plan.md, Q2). */
+/** Shown when the last backup is old (docs/phase-6-plan.md, Q2); how old is set in Settings. */
 function BackupReminderCard({ reminder }: { reminder: Extract<BackupReminder, { due: true }> }) {
   return (
-    <CardLink to="/profile" label={t('home.backupTitle')}>
+    <CardLink to="/profile/settings" label={t('home.backupTitle')}>
       <Hint
         title={
           reminder.neverExported

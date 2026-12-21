@@ -123,7 +123,7 @@ export function ExerciseGuideSection({ guide, mistakes }: { guide: ExerciseGuide
         {attribution && (
           <p className="text-xs text-secondary">
             {t(attribution)}{' '}
-            <Link to="/profile/credits" className="font-semibold text-accent-ink underline">
+            <Link to="/profile/settings/credits" className="font-semibold text-accent-ink underline">
               {t('guide.creditsLink')}
             </Link>
           </p>

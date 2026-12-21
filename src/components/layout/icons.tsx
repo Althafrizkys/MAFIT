@@ -77,3 +77,12 @@ export const ChevronIcon = ({ size = 18 }: IconProps) => (
     <path d="M9 6l6 6-6 6" />
   </Icon>
 )
+
+/** Settings: a gear (drawn for MAFIT). */
+export const SettingsIcon = ({ size }: IconProps) => (
+  <Icon size={size} strokeWidth={2}>
+    <circle cx="12" cy="12" r="7" />
+    <circle cx="12" cy="12" r="2.5" />
+    <path d="M19.00 12.00L21.50 12.00M16.95 16.95L18.72 18.72M12.00 19.00L12.00 21.50M7.05 16.95L5.28 18.72M5.00 12.00L2.50 12.00M7.05 7.05L5.28 5.28M12.00 5.00L12.00 2.50M16.95 7.05L18.72 5.28" />
+  </Icon>
+)

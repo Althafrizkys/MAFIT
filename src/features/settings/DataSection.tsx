@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useRef, useState } from 'react'
-import type { ChangeEvent } from 'react'
+import type { ChangeEvent, ReactNode } from 'react'
 import { Button } from '../../components/ui/Button.tsx'
 import { Card } from '../../components/ui/Card.tsx'
 import { ConfirmButton } from '../../components/ui/ConfirmButton.tsx'
@@ -51,7 +51,7 @@ function Row({ label, value }: { label: string; value: string }) {
   )
 }
 
-export function DataSection() {
+export function DataSection({ beforeDelete }: { beforeDelete?: ReactNode } = {}) {
   const lastExportAt = useLiveQuery(getLastExportAt)
   const [exportState, setExportState] = useState<ExportState>({ step: 'idle' })
   const [importState, setImportState] = useState<ImportState>({ step: 'idle' })
@@ -214,6 +214,8 @@ export function DataSection() {
           )}
           {importState.step === 'failed' && <Alert>{t('data.importFailed')}</Alert>}
         </Card>
+
+        {beforeDelete}
 
         <Card className="flex flex-col gap-3">
           <p className="text-sm text-secondary">{t('data.deleteNote')}</p>

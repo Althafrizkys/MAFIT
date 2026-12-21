@@ -22,7 +22,7 @@ function ExternalLink({ href, children }: { href: string; children: string }) {
 /** Attribution for third-party material (docs/phase-5-plan.md, I7; CC BY-SA 4.0 section 3). */
 export function CreditsPage() {
   return (
-    <Page title={t('credits.title')} backTo="/profile">
+    <Page title={t('credits.title')} backTo="/profile/settings">
       <section>
         <h2 className="mb-2 text-sm font-semibold text-secondary">{t('credits.guidesHeading')}</h2>
         <Card className="flex flex-col gap-3 text-sm">

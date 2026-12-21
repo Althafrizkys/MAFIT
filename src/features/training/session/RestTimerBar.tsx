@@ -1,5 +1,7 @@
+import { useLiveQuery } from 'dexie-react-hooks'
 import { Button } from '../../../components/ui/Button.tsx'
 import { ProgressBar } from '../../../components/ui/ProgressRing.tsx'
+import { getDefaultRestSeconds } from '../../../db/settings.ts'
 import type { WorkoutSession } from '../../../db/types.ts'
 import {
   DEFAULT_REST_SECONDS,
@@ -32,6 +34,8 @@ export function RestTimerBar({
 }) {
   const now = useNow(250)
   const timer = session.restTimer
+  // The "Start rest" button uses the default rest from Settings (PRD 13.34).
+  const restSeconds = useLiveQuery(getDefaultRestSeconds) ?? DEFAULT_REST_SECONDS
 
   // Applies a timer change to the STORED timer (fresh data), at the moment of the tap.
   function change(update: (timer: RestTimer, at: number) => RestTimer | null) {
@@ -49,10 +53,10 @@ export function RestTimerBar({
           onClick={() => {
             unlockAudio()
             const at = Date.now()
-            save((s) => setRestTimer(s, startTimer(DEFAULT_REST_SECONDS * 1000, at)))
+            save((s) => setRestTimer(s, startTimer(restSeconds * 1000, at)))
           }}
         >
-          {t('rest.start')} · {formatCountdown(DEFAULT_REST_SECONDS * 1000)}
+          {t('rest.start')} · {formatCountdown(restSeconds * 1000)}
         </Button>
       </div>
     )

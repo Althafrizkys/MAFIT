@@ -20,7 +20,13 @@ import {
 } from '../../../db/sessions.ts'
 import type { LastPerformance } from '../../../db/sessions.ts'
 import { db } from '../../../db/db.ts'
-import { SETTING_WORKOUT_WAKE_LOCK, getBarWeight, getSetting, setSetting } from '../../../db/settings.ts'
+import {
+  SETTING_WORKOUT_WAKE_LOCK,
+  getBarWeight,
+  getDefaultRestSeconds,
+  getSetting,
+  setSetting,
+} from '../../../db/settings.ts'
 import type { SessionExercise, SessionSet, WorkoutSession } from '../../../db/types.ts'
 import {
   addDrop,
@@ -286,9 +292,11 @@ function SessionView({
           returnTo={editing ? `${detailPath}/edit` : '/training/session'}
           onClose={() => setPicking(false)}
           onPick={(picked) => {
-            const exercise = toSessionExercise(picked)
             setPicking(false)
-            save((s) => addExercise(s, exercise))
+            void getDefaultRestSeconds().then((rest) => {
+              const exercise = toSessionExercise(picked, undefined, rest)
+              save((s) => addExercise(s, exercise))
+            })
           }}
         />
       )}

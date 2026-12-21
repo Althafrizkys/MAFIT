@@ -2,19 +2,15 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router'
 import { Page } from '../../components/layout/Page.tsx'
 import { Card } from '../../components/ui/Card.tsx'
-import { LinkList } from '../../components/ui/LinkList.tsx'
-import { ThemeSwitcher } from '../../components/ui/ThemeSwitcher.tsx'
+import { SettingsIcon } from '../../components/layout/icons.tsx'
 import { db } from '../../db/db.ts'
 import { calculateAgeYears, calculateBmi } from '../../domain/body.ts'
 import { calculateBmr, calculateTdee } from '../../domain/nutrition.ts'
 import { t } from '../../i18n/index.ts'
 import { formatHeight, formatWeight } from '../../lib/units.ts'
 import { useUnits } from '../../lib/unitsContext.ts'
-import { useAccount } from '../../lib/useAccount.ts'
-import { DataSection } from './DataSection.tsx'
-import { LanguageSection } from './LanguageSection.tsx'
+import { SETTINGS } from '../settings/paths.ts'
 import { Avatar } from './ProfilePhoto.tsx'
-import { UnitsSection } from './UnitsSection.tsx'
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
@@ -27,8 +23,6 @@ function Row({ label, value }: { label: string; value: string }) {
 
 export function ProfilePage() {
   const units = useUnits()
-  const { session, account } = useAccount()
-  const signedIn = session === 'signedIn' ? account : null
   // Everything that depends on "now" is computed inside the query, not during render.
   const data = useLiveQuery(async () => {
     const profile = await db.profile.get('me')
@@ -65,11 +59,21 @@ export function ProfilePage() {
     <Page
       title={profile?.name ? `${t('profile.title')}: ${profile.name}` : t('profile.title')}
       action={
-        profile && (
-          <Link to="/profile/edit" aria-label={t('photo.change')} className="press shrink-0 rounded-full">
-            <Avatar name={profile.name} photo={profile.photo} className="size-16 text-2xl" />
+        <div className="flex shrink-0 items-center gap-2">
+          <Link
+            to={SETTINGS}
+            aria-label={t('settings.title')}
+            title={t('settings.title')}
+            className="press grid size-11 place-items-center rounded-full glass text-fg"
+          >
+            <SettingsIcon size={22} />
           </Link>
-        )
+          {profile && (
+            <Link to="/profile/edit" aria-label={t('photo.change')} className="press shrink-0 rounded-full">
+              <Avatar name={profile.name} photo={profile.photo} className="size-16 text-2xl" />
+            </Link>
+          )}
+        </div>
       }
     >
       {profile && weight && summary && (
@@ -96,27 +100,6 @@ export function ProfilePage() {
           </Card>
         </section>
       )}
-      <section>
-        <h2 className="mb-2 text-sm font-semibold text-secondary">{t('account.title')}</h2>
-        <LinkList
-          items={[
-            signedIn
-              ? { to: '/profile/account', title: signedIn.email, description: t('account.manage') }
-              : { to: '/profile/account', title: t('account.signInOrRegister'), description: t('account.guestNow') },
-          ]}
-        />
-      </section>
-      <LanguageSection />
-      <UnitsSection />
-      <section>
-        <h2 className="mb-2 text-sm font-semibold text-secondary">{t('theme.label')}</h2>
-        <ThemeSwitcher />
-      </section>
-      <DataSection />
-      <section>
-        <h2 className="mb-2 text-sm font-semibold text-secondary">{t('credits.sectionLabel')}</h2>
-        <LinkList items={[{ to: '/profile/credits', title: t('credits.title'), description: t('credits.linkDescription') }]} />
-      </section>
     </Page>
   )
 }

@@ -23,7 +23,11 @@ const FoodsPage = lazyPage(() => import('../features/nutrition/FoodsPage.tsx'), 
 const NewTemplatePage = lazyPage(() => import('../features/nutrition/NewTemplatePage.tsx'), 'NewTemplatePage')
 const NutritionPage = lazyPage(() => import('../features/nutrition/NutritionPage.tsx'), 'NutritionPage')
 const AccountPage = lazyPage(() => import('../features/account/AccountPage.tsx'), 'AccountPage')
-const CreditsPage = lazyPage(() => import('../features/profile/CreditsPage.tsx'), 'CreditsPage')
+const AboutPage = lazyPage(() => import('../features/settings/AboutPage.tsx'), 'AboutPage')
+const CreditsPage = lazyPage(() => import('../features/settings/CreditsPage.tsx'), 'CreditsPage')
+const HelpPage = lazyPage(() => import('../features/settings/TextPages.tsx'), 'HelpPage')
+const PrivacyPage = lazyPage(() => import('../features/settings/TextPages.tsx'), 'PrivacyPage')
+const SettingsPage = lazyPage(() => import('../features/settings/SettingsPage.tsx'), 'SettingsPage')
 const EditProfilePage = lazyPage(() => import('../features/profile/EditProfilePage.tsx'), 'EditProfilePage')
 const ProfilePage = lazyPage(() => import('../features/profile/ProfilePage.tsx'), 'ProfilePage')
 const EditMeasurementPage = lazyPage(() => import('../features/progress/MeasurementPages.tsx'), 'EditMeasurementPage')
@@ -121,8 +125,12 @@ function App() {
             <Route path="progress/measurements/:measurementId" element={<EditMeasurementPage />} />
             <Route path="profile" element={<ProfilePage />} />
             <Route path="profile/edit" element={<EditProfilePage />} />
-            <Route path="profile/account" element={<AccountPage />} />
-            <Route path="profile/credits" element={<CreditsPage />} />
+            <Route path="profile/settings" element={<SettingsPage />} />
+            <Route path="profile/settings/account" element={<AccountPage />} />
+            <Route path="profile/settings/about" element={<AboutPage />} />
+            <Route path="profile/settings/privacy" element={<PrivacyPage />} />
+            <Route path="profile/settings/help" element={<HelpPage />} />
+            <Route path="profile/settings/credits" element={<CreditsPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>

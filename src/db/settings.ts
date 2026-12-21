@@ -74,3 +74,33 @@ export async function getMaintenanceBasis(): Promise<MaintenanceBasis> {
 export async function setMaintenanceBasis(basis: MaintenanceBasis): Promise<void> {
   await setSetting(SETTING_MAINTENANCE_BASIS, basis)
 }
+
+/** Rest for exercises newly added to a routine or a workout (PRD 13.34). Cardio keeps none. */
+export const REST_CHOICES = [60, 90, 120, 180] as const
+export const DEFAULT_REST_CHOICE = 90
+const SETTING_DEFAULT_REST = 'defaultRestSeconds'
+
+export async function getDefaultRestSeconds(): Promise<number> {
+  const saved = Number(await getSetting(SETTING_DEFAULT_REST))
+  return (REST_CHOICES as readonly number[]).includes(saved) ? saved : DEFAULT_REST_CHOICE
+}
+
+export async function setDefaultRestSeconds(seconds: number): Promise<void> {
+  await setSetting(SETTING_DEFAULT_REST, String(seconds))
+}
+
+/** Days before the backup reminder shows on Home (PRD 13.34). null = never. */
+export const BACKUP_REMINDER_CHOICES = [3, 7, 14] as const
+export const DEFAULT_BACKUP_REMINDER_DAYS = 7
+const SETTING_BACKUP_REMINDER = 'backupReminderDays'
+
+export async function getBackupReminderDays(): Promise<number | null> {
+  const saved = await getSetting(SETTING_BACKUP_REMINDER)
+  if (saved === 'off') return null
+  const days = Number(saved)
+  return (BACKUP_REMINDER_CHOICES as readonly number[]).includes(days) ? days : DEFAULT_BACKUP_REMINDER_DAYS
+}
+
+export async function setBackupReminderDays(days: number | null): Promise<void> {
+  await setSetting(SETTING_BACKUP_REMINDER, days === null ? 'off' : String(days))
+}
