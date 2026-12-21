@@ -1,7 +1,7 @@
 # MAFIT — Product Requirements Document
 
-**Version:** 1.31  
-**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29; v1.10 sampai v1.22 updates 2026-12-18; v1.23 update 2026-12-20; v1.24 sampai v1.31 updates 2026-12-21)  
+**Version:** 1.32  
+**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29; v1.10 sampai v1.22 updates 2026-12-18; v1.23 update 2026-12-20; v1.24 sampai v1.32 updates 2026-12-21)  
 **Platform:** Web — Progressive Web App (PWA), mobile-first  
 **Primary Device:** iPhone (installed to Home Screen via Safari)  
 **Product Type:** Personal Fitness Management Application  
@@ -1189,7 +1189,7 @@ Disetujui pemilik app (2026-12-21). Rancangan drop set dan superset ada di `docs
 
 - **Drop set:** lanjutan satu set dengan beban lebih ringan tanpa istirahat, berlabel "D", hanya untuk latihan beban dan bodyweight. Reps dan volumenya dihitung, jumlah set tidak bertambah. Timer istirahat baru mulai setelah drop terakhir. Menghapus set juga menghapus drop-nya.
 - **Superset:** dua gerakan atau lebih yang berurutan dikerjakan bergantian, berlabel A1, A2, B1, dan seterusnya. Diatur di routine atau langsung di sesi. Istirahat mulai setelah satu putaran selesai; gerakan yang tertinggal ditandai "Giliran gerakan ini". Gerakan lain yang dipindah melewati superset melompati seluruh grupnya. Warm-up memakai istirahat biasa.
-- **Foto profil:** dipilih di Ubah profil, dipotong persegi di tengah dan dikecilkan ke paling besar 320 px. Tampil di Profile dan Home; tanpa foto yang tampil huruf pertama nama. Hanya tersimpan di perangkat dan ikut di file backup.
+- **Foto profil:** dipilih di Ubah profil, dipotong persegi di tengah dan dikecilkan ke paling besar 320 px. Tampil di Profile (sampai v1.31 juga di Home; dihapus di v1.32); tanpa foto yang tampil huruf pertama nama. Hanya tersimpan di perangkat dan ikut di file backup.
 - **Skema v8:** `SessionSet.isDrop`, `SessionExercise.supersetId`, `RoutineExercise.supersetId`, dan `Profile.photo`. Tidak ada tabel atau indeks baru. Data lama dan backup lama terisi "tidak ada" saat dibuka atau di-import, nilai lainnya tidak berubah.
 
 ## 13.30 Otot per Minggu, Kalender, Piringan, dan Kartu PR (v1.27)
@@ -1541,6 +1541,10 @@ Product statement:
 ---
 
 # 22. CHANGELOG
+
+## v1.32 — 2026-12-21
+
+- Foto profil tidak lagi tampil di Home; Profile tetap dibuka dari tab Profil (13.29).
 
 ## v1.31 — 2026-12-21
 
