@@ -12,6 +12,7 @@ import { formatInteger } from '../../lib/number.ts'
 import { saveFile } from '../../lib/saveFile.ts'
 import { formatDateTime } from '../../lib/time.ts'
 import { account } from '../../lib/useAccount.ts'
+import { restartApp } from './restartApp.ts'
 
 type ExportState =
   | { step: 'idle' }
@@ -28,13 +29,8 @@ type ImportState =
   | { step: 'importing' }
   | { step: 'failed' }
 
-/** Opens the app fresh on Home: after the data was replaced or deleted, nothing on screen is valid. */
-function restartApp() {
-  window.history.replaceState(null, '', window.location.pathname)
-  window.location.reload()
-}
 
-function Alert({ children }: { children: string }) {
+export function Alert({ children }: { children: string }) {
   return (
     <p role="alert" className="text-sm text-fg">
       ⚠ {children}
@@ -121,7 +117,7 @@ export function DataSection({ beforeDelete }: { beforeDelete?: ReactNode } = {})
     setDeleteFailed(false)
     try {
       await deleteAllData()
-      account.reset()
+      await account.reset()
       restartApp()
     } catch {
       setDeleteFailed(true)
@@ -233,14 +229,17 @@ export function DataSection({ beforeDelete }: { beforeDelete?: ReactNode } = {})
   )
 }
 
-function ImportReview({
+export function ImportReview({
   summary,
   onConfirm,
   onCancel,
+  keepsPhotos = false,
 }: {
   summary: BackupSummary
   onConfirm: () => void
   onCancel: () => void
+  /** An online backup: it has no progress photos, and the ones on the device stay. */
+  keepsPhotos?: boolean
 }) {
   return (
     <div className="flex flex-col gap-3">
@@ -251,9 +250,10 @@ function ImportReview({
         <Row label={t('data.workouts')} value={formatInteger(summary.workouts)} />
         <Row label={t('data.foodEntries')} value={formatInteger(summary.foodEntries)} />
         <Row label={t('data.weightLogs')} value={formatInteger(summary.weightLogs)} />
-        <Row label={t('data.photos')} value={formatInteger(summary.photos)} />
+        {!keepsPhotos && <Row label={t('data.photos')} value={formatInteger(summary.photos)} />}
       </dl>
       <p className="text-sm text-secondary">{t('data.replaceNote')}</p>
+      {keepsPhotos && <p className="text-sm text-secondary">{t('onlineBackup.photosKept')}</p>}
       <ConfirmButton label={t('data.replace')} confirmLabel={t('data.replaceConfirm')} onConfirm={onConfirm} />
       <Button variant="secondary" onClick={onCancel}>
         {t('common.cancel')}

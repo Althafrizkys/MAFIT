@@ -1,6 +1,6 @@
 # Rencana Server: Akun, Backup Online, Sync, Notifikasi
 
-Status: **ARAH DISETUJUI** (2026-12-21, lihat bagian 10). Belum ada kode, akun layanan, atau dependency. Dokumen ini menggantikan bagian server di `docs/account-login-plan.md`.
+Status: **DISETUJUI, tahap 1 dan 2 dibangun** (2026-12-21, lihat bagian 10 dan PRD 13.35). Dokumen ini menggantikan bagian server di `docs/account-login-plan.md`.
 
 Kalau disetujui, ini perubahan arsitektur: MAFIT tidak lagi murni tanpa server (PRD 13.2, 13.13, 13.32 berubah).
 
@@ -107,3 +107,5 @@ Masih perlu disetujui sebelum kode dimulai:
 
 - **Dependency `@supabase/supabase-js`** (login, sesi yang diperbarui otomatis, penyimpanan file). Alternatifnya memanggil API Supabase langsung dengan `fetch`: tanpa dependency, tapi pembaruan sesi dan unggah file harus ditulis sendiri.
 - **Akun dan proyek Supabase** dibuat oleh pemilik app. Yang dibutuhkan app hanya URL proyek dan publishable key (aman ditaruh di app). Kunci rahasia (service role) tidak pernah masuk ke app atau repo.
+
+Disetujui 2026-12-21: dependency `@supabase/supabase-js`. Proyek Supabase `mafit` dibuat di organisasi pemilik app, paket gratis (US$0), region Singapura.

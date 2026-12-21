@@ -11,7 +11,7 @@ import { getActiveRoutine } from '../../db/routines.ts'
 import { getActiveSession, getLastFinishedSession } from '../../db/sessions.ts'
 import type { BodyWeightLog, Routine, WorkoutSession } from '../../db/types.ts'
 import { getLastExportAt } from '../../db/backup.ts'
-import { getBackupReminderDays } from '../../db/settings.ts'
+import { getBackupReminderDays, getLastOnlineBackupAt } from '../../db/settings.ts'
 import { getWeightGoalForDate } from '../../db/weightGoals.ts'
 import { backupReminder } from '../../domain/backupReminder.ts'
 import type { BackupReminder } from '../../domain/backupReminder.ts'
@@ -59,11 +59,14 @@ export function HomePage() {
       ]),
       getWeightGoalForDate(today),
     ])
-    const [lastExportAt, profile, reminderDays] = await Promise.all([
+    const [lastFileAt, lastOnlineAt, profile, reminderDays] = await Promise.all([
       getLastExportAt(),
+      getLastOnlineBackupAt(),
       db.profile.get('me'),
       getBackupReminderDays(),
     ])
+    // An online backup counts as a backup too (PRD 13.35).
+    const lastExportAt = Math.max(lastFileAt ?? 0, lastOnlineAt ?? 0) || null
     const [sessions, recentEntries, targets, weights] = recent
     return {
       profile: profile ?? null,

@@ -25,6 +25,7 @@ import { useAccount } from '../../lib/useAccount.ts'
 import { isWakeLockSupported } from '../../lib/wakeLock.ts'
 import { DataSection } from './DataSection.tsx'
 import { LanguageSection } from './LanguageSection.tsx'
+import { OnlineBackupSection } from './OnlineBackupSection.tsx'
 import { UnitsSection } from './UnitsSection.tsx'
 
 import { SETTINGS } from './paths.ts'
@@ -87,6 +88,8 @@ export function SettingsPage() {
           </div>
         )}
       </Section>
+
+      <OnlineBackupSection />
 
       <DataSection
         beforeDelete={
