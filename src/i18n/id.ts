@@ -300,6 +300,8 @@ export const id: Messages = {
     muscleGroup: 'Kelompok otot',
     equipment: 'Alat',
     type: 'Jenis',
+    secondaryMuscles: 'Otot sekunder (opsional)',
+    secondaryNote: 'Tiap set dihitung 0,5 untuk otot ini di Otot per minggu.',
     choose: 'Pilih salah satu',
     save: 'Simpan',
     saveFailed: 'Gagal menyimpan. Coba lagi.',
@@ -540,7 +542,7 @@ export const id: Messages = {
     level1: 'Di bawah 5 set',
     level2: '5 sampai 9 set',
     level3: '10 set atau lebih',
-    note: 'Otot utama dihitung 1 set, otot sekunder dan latihan full body 0,5 set. Warm-up, drop, dan cardio tidak dihitung. Latihan buatanmu hanya punya otot utama.',
+    note: 'Otot utama dihitung 1 set, otot sekunder dan latihan full body 0,5 set. Warm-up, drop, dan cardio tidak dihitung. Untuk latihan buatanmu, otot sekunder yang kamu pilih ikut dihitung.',
   },
   calendar: {
     title: 'Kalender latihan',

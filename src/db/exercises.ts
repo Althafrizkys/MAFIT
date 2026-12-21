@@ -1,4 +1,5 @@
 import { EXERCISE_ALTERNATIVES } from '../data/exerciseAlternatives.ts'
+import { guideFor } from '../data/exerciseGuides.ts'
 import type { Equipment, ExerciseType, MuscleGroup } from '../domain/exercises.ts'
 import { db } from './db.ts'
 import type { Exercise } from './types.ts'
@@ -8,6 +9,14 @@ export type ExerciseInput = {
   muscleGroup: MuscleGroup
   equipment: Equipment
   type: ExerciseType
+  /** Already cleaned (see cleanSecondary). */
+  secondaryMuscles: MuscleGroup[]
+}
+
+/** Secondary muscles: a built-in exercise's come from its guide, an own exercise's from the user. */
+export function secondaryMusclesOf(exercise: Pick<Exercise, 'builtInKey' | 'secondaryMuscles'>): readonly MuscleGroup[] {
+  if (exercise.builtInKey !== null) return guideFor(exercise.builtInKey)?.secondaryMuscles ?? []
+  return exercise.secondaryMuscles ?? []
 }
 
 const byName = (a: Exercise, b: Exercise) =>

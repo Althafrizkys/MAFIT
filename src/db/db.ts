@@ -3,6 +3,7 @@ import type { EntityTable } from 'dexie'
 import { BUILT_IN_EXERCISES } from './builtInExercises.ts'
 import { routineToV6, sessionToV6 } from './upgradeV6.ts'
 import { profileToV8, routineToV8, sessionToV8 } from './upgradeV8.ts'
+import { exerciseToV9 } from './upgradeV9.ts'
 import type {
   BodyMeasurement,
   ProgressPhoto,
@@ -108,6 +109,16 @@ db.version(8)
     }
   })
 
+// Version 9: secondary muscles for own exercises (PRD 13.33). No new tables or indexes;
+// existing exercises get an empty list, so past weeks count exactly as before.
+db.version(9)
+  .stores({})
+  .upgrade(async (tx) => {
+    await tx.table('exercises').toCollection().modify((exercise: Record<string, unknown>, ref) => {
+      ref.value = exerciseToV9(exercise)
+    })
+  })
+
 // Default meal categories, created once on a fresh or upgraded database.
 // Deleting is soft, so the table is never empty again and they are not re-created.
 export const DEFAULT_CATEGORY_NAMES = ['Breakfast', 'Lunch', 'Dinner', 'Snack'] as const
@@ -158,6 +169,7 @@ db.on(
           muscleGroup,
           equipment,
           type,
+          secondaryMuscles: [],
           builtInKey: key,
           createdAt: now,
           updatedAt: now,

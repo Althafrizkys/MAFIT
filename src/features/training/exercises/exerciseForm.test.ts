@@ -4,11 +4,27 @@ import { EMPTY_EXERCISE_FORM, safeReturnTo, validateExercise } from './exerciseF
 describe('validateExercise', () => {
   it('accepts a complete form and trims the name', () => {
     expect(
-      validateExercise({ name: '  Cable Pullover ', muscleGroup: 'back', equipment: 'cable', type: 'weighted' }),
+      validateExercise({
+        name: '  Cable Pullover ',
+        muscleGroup: 'back',
+        equipment: 'cable',
+        type: 'weighted',
+        secondaryMuscles: [],
+      }),
     ).toEqual({
       ok: true,
-      value: { name: 'Cable Pullover', muscleGroup: 'back', equipment: 'cable', type: 'weighted' },
+      value: { name: 'Cable Pullover', muscleGroup: 'back', equipment: 'cable', type: 'weighted', secondaryMuscles: [] },
     })
+  })
+
+  it('drops the main muscle from the secondary ones, and all of them for full body', () => {
+    const form = { name: 'Dip', muscleGroup: 'chest', equipment: 'bodyweight', type: 'bodyweight' } as const
+    const secondary = (result: ReturnType<typeof validateExercise>) => result.ok && result.value.secondaryMuscles
+    expect(secondary(validateExercise({ ...form, secondaryMuscles: ['triceps', 'chest', 'shoulders'] }))).toEqual([
+      'shoulders',
+      'triceps',
+    ])
+    expect(secondary(validateExercise({ ...form, muscleGroup: 'fullBody', secondaryMuscles: ['triceps'] }))).toEqual([])
   })
 
   it('requires a name, a muscle group and equipment', () => {

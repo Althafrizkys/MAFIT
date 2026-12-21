@@ -12,6 +12,7 @@ import { db } from '../../../db/db.ts'
 import { createExercise, deleteExercise, setExerciseHidden, updateExercise } from '../../../db/exercises.ts'
 import type { Exercise } from '../../../db/types.ts'
 import { EQUIPMENT, MUSCLE_GROUPS } from '../../../domain/exercises.ts'
+import { BODY_PARTS } from '../../../domain/muscles.ts'
 import type { Equipment, ExerciseType, MuscleGroup } from '../../../domain/exercises.ts'
 import { t } from '../../../i18n/index.ts'
 import type { MessageKey } from '../../../i18n/index.ts'
@@ -161,6 +162,15 @@ function OwnExerciseForm({ exercise, returnTo }: { exercise: Exercise | null; re
           </select>
         </Field>
 
+        {/* "Full body" already lights up every muscle, so it has no secondary ones. */}
+        {form.muscleGroup !== 'fullBody' && (
+          <SecondaryMuscles
+            main={form.muscleGroup}
+            value={form.secondaryMuscles}
+            onChange={(groups) => update('secondaryMuscles', groups)}
+          />
+        )}
+
         <Field label={t('exercises.equipment')} htmlFor={`${id}-equipment`} error={errors.equipment}>
           <select
             id={`${id}-equipment`}
@@ -210,5 +220,47 @@ function OwnExerciseForm({ exercise, returnTo }: { exercise: Exercise | null; re
         )}
       </form>
     </Page>
+  )
+}
+
+/** Optional secondary muscles of an own exercise (PRD 13.33): toggle buttons, any number. */
+function SecondaryMuscles({
+  main,
+  value,
+  onChange,
+}: {
+  main: MuscleGroup | ''
+  value: readonly MuscleGroup[]
+  onChange: (groups: MuscleGroup[]) => void
+}) {
+  const id = useId()
+  const toggle = (group: MuscleGroup) =>
+    onChange(value.includes(group) ? value.filter((g) => g !== group) : [...value, group])
+  return (
+    <div className="flex flex-col gap-1.5">
+      <p id={`${id}-label`} className="text-sm font-semibold text-secondary">
+        {t('exercises.secondaryMuscles')}
+      </p>
+      <div role="group" aria-labelledby={`${id}-label`} className="flex flex-wrap gap-2">
+        {BODY_PARTS.filter((group) => group !== main).map((group) => {
+          const selected = value.includes(group)
+          return (
+            <button
+              key={group}
+              type="button"
+              aria-pressed={selected}
+              onClick={() => toggle(group)}
+              className={`press min-h-11 rounded-control px-3 text-sm font-semibold transition-colors duration-200 ${
+                selected ? 'bg-accent text-accent-fg' : 'glass text-secondary'
+              }`}
+            >
+              {selected ? '✓ ' : ''}
+              {t(`muscle.${group}`)}
+            </button>
+          )
+        })}
+      </div>
+      <p className="text-sm text-secondary">{t('exercises.secondaryNote')}</p>
+    </div>
   )
 }

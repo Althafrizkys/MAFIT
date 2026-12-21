@@ -11,7 +11,7 @@ import { Segmented } from '../../../components/ui/Segmented.tsx'
 import { guideFor } from '../../../data/exerciseGuides.ts'
 import { mistakesFor } from '../../../data/exerciseMistakes.ts'
 import { db } from '../../../db/db.ts'
-import { listAlternatives } from '../../../db/exercises.ts'
+import { listAlternatives, secondaryMusclesOf } from '../../../db/exercises.ts'
 import { listFinishedSessionsWithExercise } from '../../../db/sessions.ts'
 import type { Exercise } from '../../../db/types.ts'
 import { CHART_RANGES, dayNumber, rangeStartDate } from '../../../domain/chart.ts'
@@ -79,7 +79,7 @@ function ExerciseDetail({ exercise, alternatives, history }: ExerciseDetailProps
         </Link>
       </div>
 
-      <MuscleMapSection main={exercise.muscleGroup} secondary={guide?.secondaryMuscles ?? []} />
+      <MuscleMapSection main={exercise.muscleGroup} secondary={secondaryMusclesOf(exercise)} />
 
       {guide && <ExerciseGuideSection guide={guide} mistakes={mistakesFor(exercise.builtInKey)} />}
 

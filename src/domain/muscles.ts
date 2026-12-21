@@ -22,3 +22,13 @@ export function muscleRoles(main: MuscleGroup, secondary: readonly MuscleGroup[]
   for (const group of secondary) mark(group, 'secondary')
   return roles
 }
+
+/**
+ * The secondary muscles an own exercise may keep (PRD 13.33): places on the body, without
+ * the main group and without repeats, in body order. "Full body" already lights up
+ * everything, so it keeps none.
+ */
+export function cleanSecondary(main: MuscleGroup, secondary: readonly MuscleGroup[]): MuscleGroup[] {
+  if (main === 'fullBody') return []
+  return BODY_PARTS.filter((part) => part !== main && secondary.includes(part))
+}

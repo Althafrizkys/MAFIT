@@ -1,7 +1,7 @@
 # MAFIT — Product Requirements Document
 
-**Version:** 1.28  
-**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29; v1.10 sampai v1.22 updates 2026-12-18; v1.23 update 2026-12-20; v1.24 sampai v1.28 updates 2026-12-21)  
+**Version:** 1.29  
+**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29; v1.10 sampai v1.22 updates 2026-12-18; v1.23 update 2026-12-20; v1.24 sampai v1.29 updates 2026-12-21)  
 **Platform:** Web — Progressive Web App (PWA), mobile-first  
 **Primary Device:** iPhone (installed to Home Screen via Safari)  
 **Product Type:** Personal Fitness Management Application  
@@ -1176,7 +1176,7 @@ Permintaan pemilik app (2026-12-21): semua bagian yang memungkinkan diberi anima
 Memenuhi "Target muscle visualization" di 7.3.
 
 - Halaman detail latihan menampilkan tubuh dari depan dan belakang. Otot utama berwarna lime penuh, otot sekunder lime lebih redup, dan namanya tertulis di sampingnya.
-- Latihan bawaan memakai otot sekunder dari panduannya (baris "Otot sekunder" pindah dari "Cara melakukan" ke sini). Latihan buatan sendiri hanya menampilkan otot utama.
+- Latihan bawaan memakai otot sekunder dari panduannya (baris "Otot sekunder" pindah dari "Cara melakukan" ke sini). Latihan buatan sendiri menampilkan otot sekunder yang dipilih pengguna (sejak v1.29, 13.33).
 - Full body menyalakan semua otot. Cardio tidak punya otot utama, jadi hanya otot sekundernya yang menyala; tanpa otot sekunder, bagian ini tidak tampil.
 - Gambar diambil dari `react-native-body-highlighter` 3.2.0 (lisensi MIT, © 2022 ELABBASSI Hicham), disalin sebagai data di `src/data/bodyMap.ts`, bukan dependency. Atribusi dan teks lisensi ada di Profile › Credits.
 - Skema database dan format backup tidak berubah.
@@ -1194,7 +1194,7 @@ Disetujui pemilik app (2026-12-21). Rancangan drop set dan superset ada di `docs
 
 Disetujui pemilik app (2026-12-21). Semua dihitung dari data yang sudah ada; skema database tidak berubah.
 
-- **Otot per minggu** (Training): gambar tubuh dan daftar set per otot untuk satu minggu (Senin sampai Minggu), bisa mundur ke minggu sebelumnya. Otot utama dihitung 1 set; otot sekunder dari panduan dan latihan full body 0,5 set. Warm-up, drop, dan cardio tidak dihitung. Tingkat warna: di bawah 5, 5 sampai 9, dan 10 set atau lebih. Batas ini hanya untuk tampilan, bukan anjuran latihan.
+- **Otot per minggu** (Training): gambar tubuh dan daftar set per otot untuk satu minggu (Senin sampai Minggu), bisa mundur ke minggu sebelumnya. Otot utama dihitung 1 set; otot sekunder (dari panduan, atau pilihan pengguna untuk latihan buatan sendiri sejak v1.29) dan latihan full body 0,5 set. Warm-up, drop, dan cardio tidak dihitung. Tingkat warna: di bawah 5, 5 sampai 9, dan 10 set atau lebih. Batas ini hanya untuk tampilan, bukan anjuran latihan.
 - **Kalender latihan** (Workout history): hari latihan berwarna lime dan membuka latihannya, dengan jumlah hari di bulan itu dan jumlah minggu beruntun. Minggu yang sedang berjalan tanpa latihan belum memutus urutan.
 - **Kalkulator piringan** (Training): piringan di tiap sisi untuk beban dan bar yang dipilih. Piringan: 25, 20, 15, 10, 5, 2.5, 1.25 kg atau 45, 35, 25, 10, 5, 2.5 lb. Bar: 20/15/10 kg atau 45/35/25 lb, pilihannya disimpan. Beban yang tidak bisa pas dibulatkan ke bawah. Di sesi, opsi set latihan barbell menampilkan piringan untuk beban set itu.
 - **Kartu PR:** latihan yang memecahkan rekor punya tombol "Buat kartu". Gambarnya dibuat di perangkat (PNG, lebar 1080 px, tanpa nama atau data badan) lalu dibuka di menu bagikan atau diunduh.
@@ -1216,6 +1216,16 @@ Keputusan pemilik app: layar masuk dan daftar dibuat dulu dan bisa dipakai, seda
 - **Password** minimal 8 karakter dan tidak disimpan; yang disimpan hanya hash PBKDF2-SHA-256 (600.000 putaran, salt acak). Akun disimpan di `localStorage`, di luar database, jadi tidak ikut file backup. Skema tidak berubah.
 - **Keluar dan hapus akun** tidak menghapus data. Lupa password: hapus akun dari perangkat, lalu daftar lagi. "Delete all data" ikut menghapus akun.
 - **Nanti dengan server:** semua layar memakai fungsi di `src/lib/account.ts`, jadi bagian itu yang diganti. Akun di perangkat perlu didaftarkan ulang ke server. Lihat `docs/account-login-plan.md`.
+
+## 13.33 Otot Sekunder untuk Latihan Buatan Sendiri (v1.29)
+
+Disetujui pemilik app (2026-12-21).
+
+- **Form latihan:** latihan buatan sendiri bisa punya otot sekunder (opsional, boleh lebih dari satu). Pilihannya otot di tubuh tanpa otot utamanya. Latihan full body tidak punya pilihan ini, karena semua otot sudah menyala.
+- **Pemakaian:** otot sekunder tampil di gambar target otot (13.28) dan dihitung 0,5 set di Otot per minggu (13.30). Mengubah otot sekunder latihan lama ikut mengubah hitungan minggu-minggu sebelumnya, karena hitungannya dibaca dari latihan saat ini.
+- **Latihan bawaan** tidak berubah: otot sekundernya tetap dari panduan dan tidak bisa diubah.
+- **Hapus latihan** tetap soft delete; riwayatnya tidak hilang.
+- **Skema v9:** `Exercise.secondaryMuscles` (daftar otot). Tidak ada tabel atau indeks baru. Latihan lama dan backup lama terisi daftar kosong saat dibuka atau di-import. File backup baru tidak bisa di-import di versi app yang lebih lama.
 
 ---
 
@@ -1491,6 +1501,10 @@ Product statement:
 ---
 
 # 22. CHANGELOG
+
+## v1.29 — 2026-12-21
+
+- Otot sekunder untuk latihan buatan sendiri, ikut dihitung di Otot per minggu (13.33). Skema database v9.
 
 ## v1.28 — 2026-12-21
 
