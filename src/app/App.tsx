@@ -70,6 +70,18 @@ function App() {
     if (language) document.documentElement.lang = language
   }, [language])
 
+  // Online backup once a day, when the app is opened or comes back (PRD 13.35).
+  useEffect(() => {
+    if (session !== 'signedIn') return
+    const run = () => {
+      if (document.visibilityState !== 'visible') return
+      void import('../lib/onlineBackup.ts').then((m) => m.autoBackupIfDue(true))
+    }
+    run()
+    document.addEventListener('visibilitychange', run)
+    return () => document.removeEventListener('visibilitychange', run)
+  }, [session])
+
   if (profileCount === undefined || units === undefined || language === undefined) return null
   // Every t() call during this render uses the chosen language. Changing it re-mounts the
   // screens (key below), so nothing keeps text in the old language (phase-5 decision B).

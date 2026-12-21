@@ -1,5 +1,7 @@
 # Rancangan: Akun dan Cadangan Cloud
 
+> Bagian server di dokumen ini digantikan oleh `docs/server-plan.md` (2026-12-21).
+
 Status: database dan server ditunda ke akhir (keputusan pemilik app, 2026-12-21). Layar masuk dan daftar sudah dibuat dan bekerja di perangkat saja (PRD 13.32). Sisa dokumen ini adalah rancangan untuk bagian server, belum disetujui.
 
 Yang perlu disesuaikan saat server dikerjakan:

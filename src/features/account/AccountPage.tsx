@@ -4,6 +4,7 @@ import { Card } from '../../components/ui/Card.tsx'
 import { ConfirmButton } from '../../components/ui/ConfirmButton.tsx'
 import { t } from '../../i18n/index.ts'
 import { toLocalDateString } from '../../lib/date.ts'
+import { useState } from 'react'
 import { formatLongDate } from '../../lib/time.ts'
 import { account, useAccount } from '../../lib/useAccount.ts'
 import { AccountForm } from './AccountForm.tsx'
@@ -11,6 +12,13 @@ import { AccountForm } from './AccountForm.tsx'
 /** Settings › Account: the form for a guest, the account itself when signed in. */
 export function AccountPage() {
   const state = useAccount()
+  const [removeFailed, setRemoveFailed] = useState(false)
+
+  async function remove() {
+    setRemoveFailed(false)
+    const result = await account.removeAccount()
+    if (!result.ok) setRemoveFailed(true)
+  }
   return (
     <Page title={t('account.title')} backTo="/profile/settings">
       {state.session === 'signedIn' && state.account ? (
@@ -23,19 +31,24 @@ export function AccountPage() {
             </p>
           </Card>
           <p className="text-sm text-secondary">{t('account.deviceNote')}</p>
-          <Button variant="secondary" className="min-h-12" onClick={account.signOut}>
+          <Button variant="secondary" className="min-h-12" onClick={() => void account.signOut()}>
             {t('account.signOut')}
           </Button>
           <ConfirmButton
             label={t('account.remove')}
             confirmLabel={t('account.confirmRemove')}
             note={t('account.removeNote')}
-            onConfirm={account.removeAccount}
+            onConfirm={() => void remove()}
             className="min-h-12"
           />
+          {removeFailed && (
+            <p role="alert" className="text-sm text-fg">
+              ⚠ {t('account.removeFailed')}
+            </p>
+          )}
         </>
       ) : (
-        <AccountForm initialMode={state.account ? 'signIn' : 'register'} />
+        <AccountForm initialMode={state.moved ? 'register' : 'signIn'} />
       )}
     </Page>
   )

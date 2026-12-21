@@ -1,12 +1,12 @@
 # MAFIT — Product Requirements Document
 
-**Version:** 1.30  
-**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29; v1.10 sampai v1.22 updates 2026-12-18; v1.23 update 2026-12-20; v1.24 sampai v1.30 updates 2026-12-21)  
+**Version:** 1.31  
+**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29; v1.10 sampai v1.22 updates 2026-12-18; v1.23 update 2026-12-20; v1.24 sampai v1.31 updates 2026-12-21)  
 **Platform:** Web — Progressive Web App (PWA), mobile-first  
 **Primary Device:** iPhone (installed to Home Screen via Safari)  
 **Product Type:** Personal Fitness Management Application  
 **Development:** Solo Developer  
-**Architecture Direction:** Offline-first, Local-first, no backend server  
+**Architecture Direction:** Offline-first, Local-first; server hanya untuk akun dan backup online (v1.31)  
 **Repository:** https://github.com/Althafrizkys/MAFIT
 
 > Perubahan dari v1.0 dicatat di bagian 22 (Changelog). Hasil technical spike ada di bagian 13.6.
@@ -579,11 +579,11 @@ Frekuensi merupakan rekomendasi, bukan kewajiban.
 
 ## 9.2 Account System
 
-Akun opsional di perangkat (v1.28, 13.32). Tanpa akun (Guest Mode) semua fitur tetap jalan. Belum ada server.
+Akun opsional (v1.28, 13.32). Sejak v1.31 akun tersimpan di server (Supabase) dan dipakai untuk backup online (13.35). Tanpa akun (Guest Mode) semua fitur tetap jalan.
 
-Seluruh data disimpan di perangkat (browser).
+Data yang dipakai app tetap disimpan di perangkat (browser). Backup online hanya salinan.
 
-Cloud account dan cross-device sync masuk pengembangan lanjutan.
+Cross-device sync masuk pengembangan lanjutan (docs/server-plan.md, tahap 4).
 
 ## 9.3 Settings
 
@@ -619,7 +619,7 @@ Diputuskan di v1.6: satu file JSON tanpa enkripsi (berisi versi format dan versi
 
 Diputuskan di v1.8: format backup 2 (skema v5) menyertakan progress photos sebagai base64 dan weight goals, sehingga file bisa jauh lebih besar. Backup format 1 tetap bisa di-import.
 
-Diputuskan di v1.9: tidak ada cloud backup selama MAFIT tanpa server. Home menampilkan pengingat bila backup terakhir 7 hari atau lebih (tanpa backup: dihitung dari tanggal profil dibuat), dengan arahan ke Profile › Data (sejak v1.30: Settings › Data, dan jaraknya bisa diubah, 13.34). Pengingat hilang setelah export.
+Diputuskan di v1.9: tidak ada cloud backup selama MAFIT tanpa server (sejak v1.31 ada backup online, 13.35). Home menampilkan pengingat bila backup terakhir 7 hari atau lebih (tanpa backup: dihitung dari tanggal profil dibuat), dengan arahan ke Profile › Data (sejak v1.30: Settings › Data, dan jaraknya bisa diubah, 13.34). Pengingat hilang setelah export.
 
 ---
 
@@ -821,7 +821,7 @@ Versi package harus divalidasi kompatibilitasnya sebelum instalasi.
 ## 13.2 Principles
 
 - Offline-first.
-- Local-first.
+- Local-first. Server hanya untuk akun dan backup online (v1.31, 13.35); semua fitur lain tetap jalan tanpa server dan tanpa internet.
 - Modular architecture.
 - Reusable components.
 - Separation of UI and business logic.
@@ -1210,6 +1210,8 @@ Disetujui pemilik app (2026-12-21). Semua dihitung dari data yang sudah ada; ske
 
 ## 13.32 Akun di Perangkat (v1.28)
 
+> Sejak v1.31 akun tersimpan di server, lihat 13.35. Bagian ini tetap sebagai catatan.
+
 Keputusan pemilik app: layar masuk dan daftar dibuat dulu dan bisa dipakai, sedangkan domain, hosting, dan database diputuskan di akhir.
 
 - **Opsional.** Saat pertama dibuka, pengguna baru memilih Daftar, Masuk, atau Lanjut tanpa akun. Pengguna lama tidak ditanya; akun bisa dibuat dari Profile › Akun.
@@ -1245,6 +1247,25 @@ Disetujui pemilik app (2026-12-21). Rancangan di `docs/settings-plan.md`.
 - **Versi app:** tanggal build (UTC) dan commit, misalnya `2026.12.21 · a1cdf6c`, diisi otomatis saat build.
 - **Kebijakan privasi** dan **Bantuan & FAQ** berisi teks tetap (en dan id), hanya fakta tentang cara MAFIT bekerja.
 - Pengaturan baru disimpan di tabel `settings` yang sudah ada (`defaultRestSeconds`, `backupReminderDays`), jadi ikut file backup. Skema database dan format backup tidak berubah. Tanpa dependency baru.
+
+## 13.35 Akun di Server dan Backup Online (v1.31)
+
+Disetujui pemilik app (2026-12-21). Rancangan dan keputusan di `docs/server-plan.md` (bagian 10).
+
+- **Penyedia:** Supabase, proyek `mafit`, region Singapura (ap-southeast-1), paket gratis. Hosting web tetap Cloudflare. Dependency baru: `@supabase/supabase-js`, dimuat hanya saat akun atau backup online dipakai.
+- **Pengguna:** pemilik app sendiri untuk saat ini.
+- **Akun:** layar yang sama dengan 13.32 (daftar, masuk, keluar, hapus akun), tapi lewat server. Setelah daftar, email harus dikonfirmasi lewat link sebelum bisa masuk. Masuk butuh internet; app lainnya tetap jalan offline dan tanpa akun. Sesi tetap tersimpan setelah app ditutup.
+- **Akun lama di perangkat (13.32)** tidak bisa dipindah karena password-nya tidak tersimpan. Saat app pertama dibuka setelah update, akun lama dilepas, dan pengguna diminta daftar sekali lagi. Data di perangkat tidak berubah.
+- **Hapus akun** menghapus semua backup online lalu akunnya di server. Data di perangkat tidak terhapus. "Hapus semua data" tidak menghapus akun.
+- **Lupa password:** reset lewat email belum ada di app.
+- **Backup online:** file backup yang sama dengan export (9.5), **tanpa foto progres**, dan **tanpa enkripsi**. Disimpan di bucket privat `backups`, di folder milik akun; aturan akses di server memastikan setiap akun hanya bisa membaca, mengunggah, dan menghapus file miliknya. Migrasi server ada di `supabase/migrations`.
+- **Kapan:** dinyalakan sendiri di Settings › Backup online (itu persetujuan unggahnya; langsung mencadangkan sekali). Setelah itu otomatis paling sering sekali per 20 jam saat app dibuka atau kembali dibuka dan online, plus tombol "Cadangkan sekarang". Gagal unggah tidak memunculkan pesan; dicoba lagi lain kali.
+- **Disimpan:** 5 backup terakhir; yang lebih lama dihapus setelah unggah berhasil.
+- **Pulihkan:** pilih salah satu backup online, lalu konfirmasi seperti impor (9.5): semua data diganti, kecuali foto progres di perangkat yang tetap ada. App tidak pernah mengganti data tanpa bertanya.
+- **Pengingat backup di Home** menghitung backup online juga.
+- **Kebijakan privasi** dan **Bantuan & FAQ** diperbarui: apa yang dikirim, ke mana, dan bahwa backup online tidak dienkripsi.
+- Skema database di perangkat dan format backup tidak berubah. Pilihan backup online dan waktunya disimpan di tabel `settings` (`onlineBackup`, `lastOnlineBackupAt`).
+- Belum termasuk: sync antar perangkat, notifikasi, reset password (docs/server-plan.md).
 
 ---
 
@@ -1520,6 +1541,10 @@ Product statement:
 ---
 
 # 22. CHANGELOG
+
+## v1.31 — 2026-12-21
+
+- Akun di server (Supabase) dan backup online tanpa foto progres, otomatis sekali sehari, dengan pemulihan (9.2, 13.2, 13.35). Akun lama di perangkat harus didaftarkan ulang.
 
 ## v1.30 — 2026-12-21
 

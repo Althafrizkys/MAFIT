@@ -104,3 +104,21 @@ export async function getBackupReminderDays(): Promise<number | null> {
 export async function setBackupReminderDays(days: number | null): Promise<void> {
   await setSetting(SETTING_BACKUP_REMINDER, days === null ? 'off' : String(days))
 }
+
+/** Online backup (PRD 13.35): 'on' once turned on in Settings; absent or 'off' = off. */
+export const SETTING_ONLINE_BACKUP = 'onlineBackup'
+/** When the last online backup was uploaded (ms since epoch, as text). Absent = never. */
+export const SETTING_LAST_ONLINE_BACKUP_AT = 'lastOnlineBackupAt'
+
+export async function isOnlineBackupOn(): Promise<boolean> {
+  return (await getSetting(SETTING_ONLINE_BACKUP)) === 'on'
+}
+
+export async function setOnlineBackupOn(on: boolean): Promise<void> {
+  await setSetting(SETTING_ONLINE_BACKUP, on ? 'on' : 'off')
+}
+
+export async function getLastOnlineBackupAt(): Promise<number | null> {
+  const value = Number(await getSetting(SETTING_LAST_ONLINE_BACKUP_AT))
+  return Number.isFinite(value) && value > 0 ? value : null
+}

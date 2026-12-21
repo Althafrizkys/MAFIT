@@ -33,9 +33,11 @@ export async function createBackup(now: Date = new Date()): Promise<Backup> {
  * current data stays as it was. Only call with a backup that passed parseBackup.
  * The restored data is exactly what the backup holds, so "last backup" becomes its date.
  */
-export async function restoreBackup(backup: Backup): Promise<void> {
+export async function restoreBackup(backup: Backup, options: { keepProgressPhotos?: boolean } = {}): Promise<void> {
   await db.transaction('rw', db.tables, async () => {
     for (const name of TABLE_NAMES) {
+      // An online backup has no progress photos (PRD 13.35): the ones on the device stay.
+      if (name === 'progressPhotos' && options.keepProgressPhotos) continue
       const table = db.table(name)
       await table.clear()
       await table.bulkAdd(recordsFromBackup(backup.data, name))

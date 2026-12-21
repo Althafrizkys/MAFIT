@@ -146,6 +146,16 @@ describe('export and import', () => {
     expect([...new Uint8Array(photo!.image)]).toEqual([0xff, 0xd8, 0xff, 0x00, 0x01, 0x02, 0xff, 0xd9])
   })
 
+  it('an online backup restores everything but keeps the progress photos on the device', async () => {
+    await fillDatabase()
+    const backup = await createBackup()
+    const online: Backup = { ...backup, data: { ...backup.data, progressPhotos: [] } }
+    await db.workoutSessions.clear()
+    await restoreBackup(online, { keepProgressPhotos: true })
+    expect(await db.progressPhotos.get('photo1')).toBeDefined()
+    expect(await db.workoutSessions.count()).toBe(backup.data.workoutSessions.length)
+  })
+
   it('keeps the current data when the restore fails half way', async () => {
     await fillDatabase()
     const before = await snapshot()

@@ -1,31 +1,32 @@
 import { useId, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Button } from '../../components/ui/Button.tsx'
-import { ConfirmButton } from '../../components/ui/ConfirmButton.tsx'
 import { Field, inputClass } from '../../components/ui/Field.tsx'
 import { Segmented } from '../../components/ui/Segmented.tsx'
 import { t } from '../../i18n/index.ts'
 import type { AccountProblem } from '../../lib/account.ts'
-import { account, useAccount } from '../../lib/useAccount.ts'
+import { account } from '../../lib/useAccount.ts'
 
 type Mode = 'signIn' | 'register'
 
 /** Sign in or register, with one switch between them (PRD 13.32). */
 export function AccountForm({ initialMode }: { initialMode: Mode }) {
   const id = useId()
-  const known = useAccount().account
   const [mode, setMode] = useState<Mode>(initialMode)
-  const [email, setEmail] = useState(known?.email ?? '')
+  const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [visible, setVisible] = useState(false)
   const [forgot, setForgot] = useState(false)
   const [problem, setProblem] = useState<AccountProblem | null>(null)
   const [busy, setBusy] = useState(false)
+  // Registered; the email has to be confirmed before signing in.
+  const [confirmSent, setConfirmSent] = useState(false)
 
   function choose(next: Mode) {
     setMode(next)
     setProblem(null)
     setForgot(false)
+    setConfirmSent(false)
   }
 
   async function handleSubmit(event: FormEvent) {
@@ -36,10 +37,15 @@ export function AccountForm({ initialMode }: { initialMode: Mode }) {
     const result = await (mode === 'register' ? account.register(email, password) : account.signIn(email, password))
     // On success the screen around the form changes by itself.
     if (!result.ok) setProblem(result.problem)
+    else if (result.confirmEmail) {
+      setConfirmSent(true)
+      setPassword('')
+      setMode('signIn')
+    }
     setBusy(false)
   }
 
-  const general = problem === 'exists' || problem === 'wrong' || problem === 'failed' ? problem : null
+  const general = problem === 'email' || problem === 'password' ? null : problem
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
       <Segmented
@@ -97,6 +103,11 @@ export function AccountForm({ initialMode }: { initialMode: Mode }) {
         {mode === 'register' && <p className="text-sm text-secondary">{t('account.passwordNote')}</p>}
       </Field>
 
+      {confirmSent && (
+        <p role="status" className="-mt-2 text-sm text-fg">
+          ✓ {t('account.confirmSent')}
+        </p>
+      )}
       {general && (
         <p role="alert" className="-mt-2 text-sm text-fg">
           ⚠ {t(`account.error.${general}`)}
@@ -106,7 +117,7 @@ export function AccountForm({ initialMode }: { initialMode: Mode }) {
         {busy ? t('account.busy') : mode === 'register' ? t('account.createAccount') : t('account.signIn')}
       </Button>
 
-      {mode === 'signIn' && known && (
+      {mode === 'signIn' && (
         <div>
           <button
             type="button"
@@ -116,20 +127,7 @@ export function AccountForm({ initialMode }: { initialMode: Mode }) {
           >
             {t('account.forgot')}
           </button>
-          {forgot && (
-            <div className="appear flex flex-col gap-3 pt-1">
-              <p className="text-sm text-secondary">{t('account.forgotNote')}</p>
-              <ConfirmButton
-                label={t('account.remove')}
-                confirmLabel={t('account.confirmRemove')}
-                onConfirm={() => {
-                  account.removeAccount()
-                  setPassword('')
-                  choose('register')
-                }}
-              />
-            </div>
-          )}
+          {forgot && <p className="appear pt-1 text-sm text-secondary">{t('account.forgotNote')}</p>}
         </div>
       )}
       <p className="text-sm text-secondary">{t('account.deviceNote')}</p>
