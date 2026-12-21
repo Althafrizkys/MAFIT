@@ -422,3 +422,31 @@ describe('schema v7 (meal templates)', () => {
     expect(parseBackup(v7(undefined))).toMatchObject({ ok: false, problem: { kind: 'invalid' } })
   })
 })
+
+describe('schema v9 (secondary muscles)', () => {
+  const v9 = (change: (exercise: Record<string, unknown>) => void) => {
+    const old = parseBackup(JSON.stringify(validBackup()))
+    if (!old.ok) throw new Error('fixture should be valid')
+    const exercise: Record<string, unknown> = { ...old.backup.data.exercises[0]!, builtInKey: null }
+    change(exercise)
+    return JSON.stringify({ ...old.backup, schemaVersion: 9, data: { ...old.backup.data, exercises: [exercise] } })
+  }
+
+  it('gives exercises in an older backup an empty list', () => {
+    const result = parseBackup(JSON.stringify(validBackup()))
+    expect(result.ok && result.backup.data.exercises.map((e) => e.secondaryMuscles)).toEqual([[]])
+  })
+
+  it('reads the list and rejects one that is missing or names no place on the body', () => {
+    const result = parseBackup(v9((e) => (e.secondaryMuscles = ['triceps', 'shoulders'])))
+    expect(result.ok && result.backup.data.exercises[0]!.secondaryMuscles).toEqual(['triceps', 'shoulders'])
+    expect(parseBackup(v9((e) => delete e.secondaryMuscles))).toEqual({
+      ok: false,
+      problem: { kind: 'invalid', detail: 'exercises[0].secondaryMuscles' },
+    })
+    expect(parseBackup(v9((e) => (e.secondaryMuscles = ['fullBody'])))).toEqual({
+      ok: false,
+      problem: { kind: 'invalid', detail: 'exercises[0].secondaryMuscles[0]' },
+    })
+  })
+})

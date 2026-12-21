@@ -201,7 +201,7 @@ describe('upgrade from schema v7 to v8', () => {
     old.close()
 
     await db.open()
-    expect(db.verno).toBe(8)
+    expect(db.verno).toBe(SCHEMA_VERSION)
     expect(await db.profile.get('me')).toEqual({ ...profile, photo: null })
     expect(await db.routines.get('r1')).toEqual({
       id: 'r1',
@@ -212,5 +212,41 @@ describe('upgrade from schema v7 to v8', () => {
       ...session,
       exercises: [{ ...session.exercises[0]!, supersetId: null, sets: [{ ...set, isDrop: false }] }],
     })
+  })
+})
+
+describe('upgrade from schema v8 to v9', () => {
+  it('gives every exercise an empty secondary muscle list and keeps every value', async () => {
+    await db.delete()
+    db.close()
+    const old = new Dexie('mafit')
+    old.version(8).stores({
+      exercises: 'id, name, &builtInKey',
+      workoutSessions: 'id, startedAt, status, *exerciseIds',
+    })
+    await old.open()
+    const own = {
+      id: 'e1',
+      name: 'Sled push',
+      muscleGroup: 'quads',
+      equipment: 'other',
+      type: 'weighted',
+      builtInKey: null,
+      createdAt: 1,
+      updatedAt: 1,
+      deletedAt: 5,
+    }
+    const session = { id: 'w1', startedAt: 1, status: 'finished', exerciseIds: ['e1'], exercises: [] }
+    await old.table('exercises').put(own)
+    await old.table('workoutSessions').put(session)
+    old.close()
+
+    await db.open()
+    expect(db.verno).toBe(SCHEMA_VERSION)
+    expect(await db.exercises.get('e1')).toEqual({ ...own, secondaryMuscles: [] })
+    expect(await db.workoutSessions.get('w1')).toEqual(session)
+    const builtIns = await db.exercises.where('builtInKey').notEqual('').toArray()
+    expect(builtIns.length).toBe(BUILT_IN_EXERCISES.length)
+    expect(builtIns.every((e) => Array.isArray(e.secondaryMuscles))).toBe(true)
   })
 })

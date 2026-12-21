@@ -297,6 +297,8 @@ export const en = {
     muscleGroup: 'Muscle group',
     equipment: 'Equipment',
     type: 'Type',
+    secondaryMuscles: 'Secondary muscles (optional)',
+    secondaryNote: 'Each set counts 0.5 for these muscles in Muscles per week.',
     choose: 'Choose one',
     save: 'Save',
     saveFailed: 'Could not save. Please try again.',
@@ -537,7 +539,7 @@ export const en = {
     level1: 'Under 5 sets',
     level2: '5 to 9 sets',
     level3: '10 sets or more',
-    note: 'A main muscle counts 1 set; a secondary muscle or a full body exercise counts 0.5. Warm-ups, drops and cardio do not count. Your own exercises only have a main muscle.',
+    note: 'A main muscle counts 1 set; a secondary muscle or a full body exercise counts 0.5. Warm-ups, drops and cardio do not count. For your own exercises, the secondary muscles you picked count.',
   },
   calendar: {
     title: 'Training calendar',

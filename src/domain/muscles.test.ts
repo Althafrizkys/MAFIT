@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { BODY_BACK, BODY_FRONT } from '../data/bodyMap.ts'
 import { MUSCLE_GROUPS } from './exercises.ts'
-import { muscleRoles } from './muscles.ts'
+import { cleanSecondary, muscleRoles } from './muscles.ts'
 
 describe('muscleRoles', () => {
   it('marks the main muscle and the secondary ones', () => {
@@ -34,5 +34,19 @@ describe('muscleRoles', () => {
     for (const part of muscleRoles('fullBody', []).keys()) {
       expect(BODY_FRONT.muscles[part] ?? BODY_BACK.muscles[part], part).toBeTruthy()
     }
+  })
+})
+
+describe('cleanSecondary', () => {
+  it('keeps places on the body in body order, without the main muscle or repeats', () => {
+    expect(cleanSecondary('chest', ['triceps', 'chest', 'shoulders', 'triceps', 'cardio', 'fullBody'])).toEqual([
+      'shoulders',
+      'triceps',
+    ])
+  })
+
+  it('keeps none for full body, and all for cardio', () => {
+    expect(cleanSecondary('fullBody', ['quads'])).toEqual([])
+    expect(cleanSecondary('cardio', ['quads', 'calves'])).toEqual(['quads', 'calves'])
   })
 })

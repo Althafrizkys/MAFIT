@@ -121,6 +121,11 @@ export type Exercise = {
   muscleGroup: MuscleGroup
   equipment: Equipment
   type: ExerciseType
+  /**
+   * Own exercises: the secondary muscles the user picked (schema v9), never the main group.
+   * Built-in exercises keep this empty and use the list in their guide.
+   */
+  secondaryMuscles: MuscleGroup[]
   /** Stable key of a built-in exercise; null for the user's own exercises. */
   builtInKey: string | null
   createdAt: number

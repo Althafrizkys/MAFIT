@@ -66,7 +66,13 @@ async function fillDatabase() {
 
   const bench = (await db.exercises.where('builtInKey').equals('bench-press').first())!
   await setExerciseHidden((await db.exercises.where('builtInKey').equals('dumbbell-fly').first())!.id, true)
-  const ownId = await createExercise({ name: 'Sled push', muscleGroup: 'quads', equipment: 'other', type: 'weighted' })
+  const ownId = await createExercise({
+    name: 'Sled push',
+    muscleGroup: 'quads',
+    equipment: 'other',
+    type: 'weighted',
+    secondaryMuscles: ['glutes', 'calves'],
+  })
 
   const routineId = await createRoutine('PPL')
   await updateRoutine(routineId, (r) =>

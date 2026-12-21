@@ -8,15 +8,23 @@ import {
   listAlternatives,
   listExercises,
   setExerciseHidden,
+  secondaryMusclesOf,
   updateExercise,
 } from './exercises.ts'
+import type { ExerciseInput } from './exercises.ts'
 
 beforeEach(async () => {
   await db.delete()
   await db.open()
 })
 
-const own = { name: 'Cable Pullover', muscleGroup: 'back', equipment: 'cable', type: 'weighted' } as const
+const own = {
+  name: 'Cable Pullover',
+  muscleGroup: 'back',
+  equipment: 'cable',
+  type: 'weighted',
+  secondaryMuscles: ['chest', 'triceps'],
+} as const satisfies ExerciseInput
 
 describe('built-in exercises', () => {
   it('have unique keys and names', () => {
@@ -75,5 +83,20 @@ describe('own exercises', () => {
     expect((await listExercises({ includeHidden: true })).some((e) => e.id === id)).toBe(false)
     expect((await db.exercises.get(id))?.deletedAt).not.toBeNull()
     await expect(setExerciseHidden(id, true)).rejects.toThrow()
+  })
+})
+
+describe('secondary muscles (schema v9)', () => {
+  it('are stored for own exercises and changed when edited', async () => {
+    const id = await createExercise(own)
+    expect(secondaryMusclesOf((await db.exercises.get(id))!)).toEqual(['chest', 'triceps'])
+    await updateExercise(id, { ...own, secondaryMuscles: [] })
+    expect(secondaryMusclesOf((await db.exercises.get(id))!)).toEqual([])
+  })
+
+  it('come from the guide for built-in exercises, which store none', async () => {
+    const bench = (await db.exercises.where('builtInKey').equals('bench-press').first())!
+    expect(bench.secondaryMuscles).toEqual([])
+    expect(secondaryMusclesOf(bench)).toEqual(['triceps'])
   })
 })

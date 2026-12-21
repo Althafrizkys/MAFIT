@@ -4,8 +4,8 @@ import { Page } from '../../../components/layout/Page.tsx'
 import { Card } from '../../../components/ui/Card.tsx'
 import { EmptyState } from '../../../components/ui/EmptyState.tsx'
 import { PeriodNav } from '../../../components/ui/PeriodNav.tsx'
-import { guideFor } from '../../../data/exerciseGuides.ts'
 import { db } from '../../../db/db.ts'
+import { secondaryMusclesOf } from '../../../db/exercises.ts'
 import { listFinishedSessions } from '../../../db/sessions.ts'
 import type { Exercise, WorkoutSession } from '../../../db/types.ts'
 import { weekStart } from '../../../domain/chart.ts'
@@ -48,7 +48,7 @@ function MuscleWeek({ sessions, exercises }: { sessions: WorkoutSession[]; exerc
   const totals = muscleSets(inWeek, (id) => {
     const exercise = exercises.get(id)
     if (!exercise) return undefined
-    return { main: exercise.muscleGroup, secondary: guideFor(exercise.builtInKey)?.secondaryMuscles ?? [] }
+    return { main: exercise.muscleGroup, secondary: secondaryMusclesOf(exercise) }
   })
   const rows = BODY_PARTS.map((group) => ({ group, sets: totals.get(group) ?? 0 })).sort((a, b) => b.sets - a.sets)
   const most = Math.max(1, rows[0]!.sets)
