@@ -17,9 +17,12 @@ import type {
 
 export const DEFAULT_SESSION_REST_SECONDS = 90
 
-/** Default rest between sets: none for cardio (docs/exercise-types-plan.md, 2.1). */
-export function defaultRestSeconds(type: ExerciseType): number {
-  return type === 'cardio' ? 0 : DEFAULT_SESSION_REST_SECONDS
+/**
+ * Default rest between sets: none for cardio (docs/exercise-types-plan.md, 2.1); otherwise
+ * `seconds`, the choice in Settings (PRD 13.34).
+ */
+export function defaultRestSeconds(type: ExerciseType, seconds: number = DEFAULT_SESSION_REST_SECONDS): number {
+  return type === 'cardio' ? 0 : seconds
 }
 
 export async function getActiveSession(): Promise<WorkoutSession | undefined> {
@@ -40,14 +43,18 @@ function withDerived(session: WorkoutSession, now: number): WorkoutSession {
  * From a routine: one set per target set, pre-filled with the target weight and reps.
  * Otherwise: one empty set.
  */
-export function toSessionExercise(exercise: Exercise, target?: RoutineExercise): SessionExercise {
+export function toSessionExercise(
+  exercise: Exercise,
+  target?: RoutineExercise,
+  restSeconds: number = DEFAULT_SESSION_REST_SECONDS,
+): SessionExercise {
   const setCount = target ? Math.max(1, target.targetSets) : 1
   return {
     id: crypto.randomUUID(),
     exerciseId: exercise.id,
     name: exercise.name,
     type: exercise.type,
-    restSeconds: target?.restSeconds ?? defaultRestSeconds(exercise.type),
+    restSeconds: target?.restSeconds ?? defaultRestSeconds(exercise.type, restSeconds),
     targetSets: target?.targetSets ?? null,
     targetReps: target?.targetReps ?? null,
     targetWeightKg: target?.targetWeightKg ?? null,

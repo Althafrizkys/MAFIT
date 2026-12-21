@@ -3,6 +3,7 @@ import type { Routine, RoutineDay } from '../db/types.ts'
 import {
   addExerciseRow,
   moveDay,
+  newExerciseRow,
   moveExerciseRow,
   removeDay,
   removeExerciseRow,
@@ -91,5 +92,13 @@ describe('routine exercises', () => {
     r = removeExerciseRow(r, 'push', 'b')
     expect(r.days[0]?.exercises.map((e) => e.id)).toEqual(['a'])
     expect(r.days[1]?.exercises).toEqual([])
+  })
+})
+
+describe('newExerciseRow', () => {
+  it('takes the default rest from Settings, except for cardio (PRD 13.34)', () => {
+    expect(newExerciseRow('r1', 'e1', 'weighted').restSeconds).toBe(90)
+    expect(newExerciseRow('r1', 'e1', 'weighted', 60).restSeconds).toBe(60)
+    expect(newExerciseRow('r1', 'e1', 'cardio', 60).restSeconds).toBe(0)
   })
 })

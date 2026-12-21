@@ -1,7 +1,7 @@
 # MAFIT — Product Requirements Document
 
-**Version:** 1.29  
-**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29; v1.10 sampai v1.22 updates 2026-12-18; v1.23 update 2026-12-20; v1.24 sampai v1.29 updates 2026-12-21)  
+**Version:** 1.30  
+**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29; v1.10 sampai v1.22 updates 2026-12-18; v1.23 update 2026-12-20; v1.24 sampai v1.30 updates 2026-12-21)  
 **Platform:** Web — Progressive Web App (PWA), mobile-first  
 **Primary Device:** iPhone (installed to Home Screen via Safari)  
 **Product Type:** Personal Fitness Management Application  
@@ -596,6 +596,8 @@ Cloud account dan cross-device sync masuk pengembangan lanjutan.
 - Data import.
 - Privacy settings.
 
+Diputuskan di v1.30 (13.34): Settings menjadi halaman sendiri, dibuka dari ikon ⚙ di Profile. Profile hanya berisi profil (foto, nama, ringkasan badan, Ubah profil).
+
 ## 9.4 Units
 
 - Kilogram / Pounds.
@@ -603,7 +605,7 @@ Cloud account dan cross-device sync masuk pengembangan lanjutan.
 
 Perubahan satuan hanya mengubah representasi nilai, bukan merusak nilai dasar data.
 
-Diputuskan di v1.6: nilai tetap disimpan dalam kg dan cm tanpa pembulatan. Tampilan lb maksimal 1 desimal, tinggi ft/in dibulatkan ke inci utuh. Input dalam lb atau ft/in dikonversi ke kg/cm tanpa pembulatan. Onboarding memakai kg/cm; pilihan satuan ada di Profile.
+Diputuskan di v1.6: nilai tetap disimpan dalam kg dan cm tanpa pembulatan. Tampilan lb maksimal 1 desimal, tinggi ft/in dibulatkan ke inci utuh. Input dalam lb atau ft/in dikonversi ke kg/cm tanpa pembulatan. Onboarding memakai kg/cm; pilihan satuan ada di Settings (sejak v1.30, sebelumnya Profile).
 
 ## 9.5 Data Export & Import (MVP)
 
@@ -617,7 +619,7 @@ Diputuskan di v1.6: satu file JSON tanpa enkripsi (berisi versi format dan versi
 
 Diputuskan di v1.8: format backup 2 (skema v5) menyertakan progress photos sebagai base64 dan weight goals, sehingga file bisa jauh lebih besar. Backup format 1 tetap bisa di-import.
 
-Diputuskan di v1.9: tidak ada cloud backup selama MAFIT tanpa server. Home menampilkan pengingat bila backup terakhir 7 hari atau lebih (tanpa backup: dihitung dari tanggal profil dibuat), dengan arahan ke Profile › Data. Pengingat hilang setelah export.
+Diputuskan di v1.9: tidak ada cloud backup selama MAFIT tanpa server. Home menampilkan pengingat bila backup terakhir 7 hari atau lebih (tanpa backup: dihitung dari tanggal profil dibuat), dengan arahan ke Profile › Data (sejak v1.30: Settings › Data, dan jaraknya bisa diubah, 13.34). Pengingat hilang setelah export.
 
 ---
 
@@ -1227,6 +1229,23 @@ Disetujui pemilik app (2026-12-21).
 - **Hapus latihan** tetap soft delete; riwayatnya tidak hilang.
 - **Skema v9:** `Exercise.secondaryMuscles` (daftar otot). Tidak ada tabel atau indeks baru. Latihan lama dan backup lama terisi daftar kosong saat dibuka atau di-import. File backup baru tidak bisa di-import di versi app yang lebih lama.
 
+## 13.34 Halaman Settings (v1.30)
+
+Disetujui pemilik app (2026-12-21). Rancangan di `docs/settings-plan.md`.
+
+- **Pintu masuk:** ikon ⚙ di kanan atas Profile, di sebelah foto. Tab bar tetap 5 tab. Alamatnya `/profile/settings`, jadi tab Profile tetap menyala.
+- **Profile** tinggal foto, nama, ringkasan badan (usia, tinggi, berat, BMI, maintenance), dan Ubah profil.
+- **Isi Settings, berurutan:** Akun; Bahasa; Tema; Satuan; Latihan (istirahat default, layar tetap menyala); Data (export, import, pengingat backup, hapus semua data); Dukungan (Bantuan & FAQ, Laporkan masalah, Bagikan MAFIT); Tentang (Tentang MAFIT, Kebijakan privasi, Credits); versi app di paling bawah.
+- **Istirahat default:** 1:00, 1:30 (default), 2:00, atau 3:00. Dipakai untuk gerakan yang baru ditambahkan ke program atau latihan, dan tombol "Mulai timer istirahat". Cardio tetap tanpa istirahat; program dan latihan yang sudah ada tidak berubah.
+- **Layar tetap menyala:** pengaturan yang sama dengan sakelar di layar latihan, kini juga ada di Settings.
+- **Pengingat backup:** 3, 7 (default), atau 14 hari, atau Mati.
+- **Laporkan masalah:** membuka aplikasi Mail dengan draf ke althafrizkys@gmail.com (alamat ini terlihat oleh semua pengguna app), berisi versi app, perangkat, dan bahasa. Tidak ada server.
+- **Bagikan MAFIT:** menu bagikan iPhone berisi link app; tanpa menu bagikan, link disalin.
+- **Tentang MAFIT:** slogan, deskripsi dari PRD 1.1, fitur utama, cara kerja (data di perangkat, tanpa iklan dan pelacakan, offline), versi, dan tombol Cek update. Tanpa nama pembuat.
+- **Versi app:** tanggal build (UTC) dan commit, misalnya `2026.12.21 · a1cdf6c`, diisi otomatis saat build.
+- **Kebijakan privasi** dan **Bantuan & FAQ** berisi teks tetap (en dan id), hanya fakta tentang cara MAFIT bekerja.
+- Pengaturan baru disimpan di tabel `settings` yang sudah ada (`defaultRestSeconds`, `backupReminderDays`), jadi ikut file backup. Skema database dan format backup tidak berubah. Tanpa dependency baru.
+
 ---
 
 # 14. NON-FUNCTIONAL REQUIREMENTS
@@ -1501,6 +1520,10 @@ Product statement:
 ---
 
 # 22. CHANGELOG
+
+## v1.30 — 2026-12-21
+
+- Halaman Settings terpisah dari Profile, dengan istirahat default, pengingat backup, bantuan, laporan masalah, bagikan, tentang, dan kebijakan privasi (9.3, 13.34).
 
 ## v1.29 — 2026-12-21
 

@@ -8,11 +8,11 @@ import { formatLongDate } from '../../lib/time.ts'
 import { account, useAccount } from '../../lib/useAccount.ts'
 import { AccountForm } from './AccountForm.tsx'
 
-/** Profile › Account: the form for a guest, the account itself when signed in. */
+/** Settings › Account: the form for a guest, the account itself when signed in. */
 export function AccountPage() {
   const state = useAccount()
   return (
-    <Page title={t('account.title')} backTo="/profile">
+    <Page title={t('account.title')} backTo="/profile/settings">
       {state.session === 'signedIn' && state.account ? (
         <>
           <Card className="flex flex-col gap-1">

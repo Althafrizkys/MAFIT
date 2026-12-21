@@ -5,7 +5,7 @@
 // (https://creativecommons.org/licenses/by-sa/4.0/). Changes: illustration background
 // removed and recoloured, text edited (typos, unclear or wrong steps, inches to cm,
 // "Note" lines moved to tips) and translated to Indonesian. This file and the files in
-// public/guides are shared under the same license. Credits: Profile › Credits.
+// public/guides are shared under the same license. Credits: Settings › Credits.
 //
 // The 30 built-in exercises Everkinetic has no guide for are in ./mafitGuides.ts (PRD 13.18, 13.21).
 //

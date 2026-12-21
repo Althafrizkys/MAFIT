@@ -12,6 +12,7 @@ import { MotionList } from '../../../components/ui/MotionList.tsx'
 import { Segmented } from '../../../components/ui/Segmented.tsx'
 import { db } from '../../../db/db.ts'
 import { deleteRoutine, setActiveRoutine, updateRoutine } from '../../../db/routines.ts'
+import { getDefaultRestSeconds } from '../../../db/settings.ts'
 import type { Exercise, Routine, RoutineDay, RoutineExercise } from '../../../db/types.ts'
 import {
   DEFAULT_CARDIO_SECONDS,
@@ -223,7 +224,9 @@ function RoutineEditor({ routine, exercises }: { routine: Routine; exercises: Ma
             const dayId = pickerDayId
             const rowId = crypto.randomUUID()
             setPickerDayId(null)
-            save((r) => addExerciseRow(r, dayId, newExerciseRow(rowId, exercise.id, exercise.type)))
+            void getDefaultRestSeconds().then((rest) =>
+              save((r) => addExerciseRow(r, dayId, newExerciseRow(rowId, exercise.id, exercise.type, rest))),
+            )
           }}
         />
       )}

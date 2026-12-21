@@ -27,3 +27,14 @@ describe('backupReminder', () => {
     })
   })
 })
+
+describe('backupReminder with a chosen interval (PRD 13.34)', () => {
+  const DAY_MS = 86_400_000
+  const now = 100 * DAY_MS
+  it('uses the chosen number of days, or never reminds when it is off', () => {
+    const fourDaysAgo = { lastExportAt: now - 4 * DAY_MS, profileCreatedAt: 0, now }
+    expect(backupReminder({ ...fourDaysAgo, reminderDays: 3 })).toMatchObject({ due: true, daysSince: 4 })
+    expect(backupReminder({ ...fourDaysAgo, reminderDays: 7 })).toEqual({ due: false })
+    expect(backupReminder({ ...fourDaysAgo, lastExportAt: null, reminderDays: null })).toEqual({ due: false })
+  })
+})

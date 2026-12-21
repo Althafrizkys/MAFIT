@@ -13,8 +13,13 @@ export const DEFAULT_REST_SECONDS = 90
 export const DEFAULT_TARGET_SECONDS = 60
 export const DEFAULT_CARDIO_SECONDS = 30 * 60
 
-/** A new routine row with the default targets for the exercise's type. */
-export function newExerciseRow(id: string, exerciseId: string, type: ExerciseType): RoutineExercise {
+/** A new routine row with the default targets for the exercise's type and the default rest. */
+export function newExerciseRow(
+  id: string,
+  exerciseId: string,
+  type: ExerciseType,
+  restSeconds: number = DEFAULT_REST_SECONDS,
+): RoutineExercise {
   const cardio = type === 'cardio'
   return {
     id,
@@ -22,7 +27,7 @@ export function newExerciseRow(id: string, exerciseId: string, type: ExerciseTyp
     targetSets: cardio ? 1 : DEFAULT_TARGET_SETS,
     targetReps: DEFAULT_TARGET_REPS,
     targetWeightKg: null,
-    restSeconds: cardio ? 0 : DEFAULT_REST_SECONDS,
+    restSeconds: cardio ? 0 : restSeconds,
     targetDurationSeconds: cardio ? DEFAULT_CARDIO_SECONDS : type === 'timed' ? DEFAULT_TARGET_SECONDS : null,
     targetDistanceM: null,
     supersetId: null,
