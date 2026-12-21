@@ -6,6 +6,7 @@ import { Segmented } from '../../components/ui/Segmented.tsx'
 import { t } from '../../i18n/index.ts'
 import type { AccountProblem } from '../../lib/account.ts'
 import { account } from '../../lib/useAccount.ts'
+import { ResetPasswordForm } from './ResetPasswordForm.tsx'
 
 type Mode = 'signIn' | 'register'
 
@@ -16,7 +17,7 @@ export function AccountForm({ initialMode }: { initialMode: Mode }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [visible, setVisible] = useState(false)
-  const [forgot, setForgot] = useState(false)
+  const [resetting, setResetting] = useState(false)
   const [problem, setProblem] = useState<AccountProblem | null>(null)
   const [busy, setBusy] = useState(false)
   // Registered; the email has to be confirmed before signing in.
@@ -25,7 +26,6 @@ export function AccountForm({ initialMode }: { initialMode: Mode }) {
   function choose(next: Mode) {
     setMode(next)
     setProblem(null)
-    setForgot(false)
     setConfirmSent(false)
   }
 
@@ -43,6 +43,18 @@ export function AccountForm({ initialMode }: { initialMode: Mode }) {
       setMode('signIn')
     }
     setBusy(false)
+  }
+
+  if (resetting) {
+    return (
+      <ResetPasswordForm
+        initialEmail={email}
+        onBack={() => {
+          setResetting(false)
+          setProblem(null)
+        }}
+      />
+    )
   }
 
   const general = problem === 'email' || problem === 'password' ? null : problem
@@ -118,17 +130,16 @@ export function AccountForm({ initialMode }: { initialMode: Mode }) {
       </Button>
 
       {mode === 'signIn' && (
-        <div>
-          <button
-            type="button"
-            aria-expanded={forgot}
-            onClick={() => setForgot((v) => !v)}
-            className="min-h-11 font-semibold text-accent-ink"
-          >
-            {t('account.forgot')}
-          </button>
-          {forgot && <p className="appear pt-1 text-sm text-secondary">{t('account.forgotNote')}</p>}
-        </div>
+        <button
+          type="button"
+          onClick={() => {
+            setResetting(true)
+            setConfirmSent(false)
+          }}
+          className="-mt-2 min-h-11 self-start font-semibold text-accent-ink"
+        >
+          {t('account.forgot')}
+        </button>
       )}
       <p className="text-sm text-secondary">{t('account.deviceNote')}</p>
     </form>

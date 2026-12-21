@@ -19,7 +19,17 @@ export type AccountState = {
   moved: boolean
 }
 
-export type AccountProblem = 'email' | 'password' | 'exists' | 'wrong' | 'unconfirmed' | 'offline' | 'failed'
+/** code: the reset code is wrong or expired. limit: too many emails asked for, wait a minute. */
+export type AccountProblem =
+  | 'email'
+  | 'password'
+  | 'exists'
+  | 'wrong'
+  | 'unconfirmed'
+  | 'code'
+  | 'limit'
+  | 'offline'
+  | 'failed'
 /** `confirmEmail`: registered, but the email has to be confirmed before signing in. */
 export type AccountResult = { ok: true; confirmEmail?: boolean } | { ok: false; problem: AccountProblem }
 
@@ -33,6 +43,10 @@ export type AuthBackend = {
   signOut(): Promise<void>
   /** Deletes the account and its online backups. */
   deleteAccount(): Promise<{ ok: true } | { problem: AccountProblem }>
+  /** Emails a reset code. Answers the same for an email without an account. */
+  sendPasswordReset(email: string): Promise<{ ok: true } | { problem: AccountProblem }>
+  /** Checks the code and sets the new password; signed in on success, signed out otherwise. */
+  resetPassword(email: string, code: string, password: string): Promise<{ ok: true } | { problem: AccountProblem }>
 }
 
 export const MIN_PASSWORD_LENGTH = 8
@@ -42,6 +56,15 @@ const LEGACY_ACCOUNT_KEY = 'mafit.account'
 const MOVED_KEY = 'mafit.accountMoved'
 
 type DeviceStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
+
+/** The code from the reset email, without spaces. Supabase sends 6 to 10 digits. */
+export function normalizeCode(code: string): string {
+  return code.replace(/\s/g, '')
+}
+
+export function isResetCode(code: string): boolean {
+  return /^\d{6,10}$/.test(normalizeCode(code))
+}
 
 export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase()
@@ -120,6 +143,24 @@ export function createAccountStore(storage: DeviceStorage, backend: AuthBackend)
     async signIn(email: string, password: string): Promise<AccountResult> {
       if (!isEmail(email) || password === '') return { ok: false, problem: 'wrong' }
       const result = await backend.signIn(normalizeEmail(email), password)
+      if ('problem' in result) return { ok: false, problem: result.problem }
+      update('signedIn')
+      return { ok: true }
+    },
+
+    /** Step 1 of a forgotten password: a code is sent to the email (PRD 13.35). */
+    async requestPasswordReset(email: string): Promise<AccountResult> {
+      if (!isEmail(email)) return { ok: false, problem: 'email' }
+      const result = await backend.sendPasswordReset(normalizeEmail(email))
+      return 'problem' in result ? { ok: false, problem: result.problem } : { ok: true }
+    },
+
+    /** Step 2: the code and a new password. Signs in on success. */
+    async resetPassword(email: string, code: string, password: string): Promise<AccountResult> {
+      if (!isEmail(email)) return { ok: false, problem: 'email' }
+      if (!isResetCode(code)) return { ok: false, problem: 'code' }
+      if (password.length < MIN_PASSWORD_LENGTH) return { ok: false, problem: 'password' }
+      const result = await backend.resetPassword(normalizeEmail(email), normalizeCode(code), password)
       if ('problem' in result) return { ok: false, problem: result.problem }
       update('signedIn')
       return { ok: true }
