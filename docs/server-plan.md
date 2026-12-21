@@ -1,6 +1,6 @@
 # Rencana Server: Akun, Backup Online, Sync, Notifikasi
 
-Status: **USULAN, belum disetujui** (2026-12-21). Belum ada kode, akun layanan, atau dependency. Dokumen ini menggantikan bagian server di `docs/account-login-plan.md`.
+Status: **ARAH DISETUJUI** (2026-12-21, lihat bagian 10). Belum ada kode, akun layanan, atau dependency. Dokumen ini menggantikan bagian server di `docs/account-login-plan.md`.
 
 Kalau disetujui, ini perubahan arsitektur: MAFIT tidak lagi murni tanpa server (PRD 13.2, 13.13, 13.32 berubah).
 
@@ -92,3 +92,18 @@ Akun di layanan yang dipilih harus kamu buat sendiri. Saya tidak membuat akun at
 4. Backup online dan pemulihan.
 5. Kebijakan privasi, persetujuan sebelum unggah, dan hapus akun.
 6. PRD dicatat (versi baru, 9.2, 13.2, 13.32, bagian baru).
+
+## 10. Keputusan pemilik app (2026-12-21)
+
+| # | Keputusan |
+|---|---|
+| 1 | Penyedia: **Supabase** untuk login dan backup. Hosting web tetap Cloudflare. |
+| 2 | Cakupan: **tahap 1 dan 2** (akun di server, backup online), lalu dipakai dulu. Sync dan notifikasi nanti. |
+| 3 | Pengguna: **pemilik app sendiri**. Paket gratis cukup. |
+| 4 | Foto progres **tidak** ikut backup online; tetap ikut backup file manual. |
+| 5 | Backup online **tidak dienkripsi** dulu; dijelaskan di Kebijakan privasi. |
+
+Masih perlu disetujui sebelum kode dimulai:
+
+- **Dependency `@supabase/supabase-js`** (login, sesi yang diperbarui otomatis, penyimpanan file). Alternatifnya memanggil API Supabase langsung dengan `fetch`: tanpa dependency, tapi pembaruan sesi dan unggah file harus ditulis sendiri.
+- **Akun dan proyek Supabase** dibuat oleh pemilik app. Yang dibutuhkan app hanya URL proyek dan publishable key (aman ditaruh di app). Kunci rahasia (service role) tidak pernah masuk ke app atau repo.
