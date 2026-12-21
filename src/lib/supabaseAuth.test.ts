@@ -10,7 +10,9 @@ describe('Supabase answers', () => {
     expect(problemOf({ code: 'weak_password' })).toBe('password')
     expect(problemOf({ code: 'email_address_invalid' })).toBe('email')
     expect(problemOf({ name: 'AuthRetryableFetchError', status: 0 })).toBe('offline')
-    expect(problemOf({ code: 'over_email_send_rate_limit' })).toBe('failed')
+    expect(problemOf({ code: 'over_email_send_rate_limit' })).toBe('limit')
+    expect(problemOf({ code: 'otp_expired' })).toBe('code')
+    expect(problemOf({ code: 'something_new' })).toBe('failed')
     expect(problemOf(null)).toBe('failed')
   })
 

@@ -21,6 +21,11 @@ export function problemOf(error: ErrorLike): AccountProblem {
     case 'email_address_invalid':
     case 'validation_failed':
       return 'email'
+    case 'otp_expired':
+      return 'code'
+    case 'over_email_send_rate_limit':
+    case 'over_request_rate_limit':
+      return 'limit'
     default:
       return typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'failed'
   }
@@ -44,8 +49,23 @@ export function createSupabaseAuth(options: {
   onAuthChange: () => void
   deleteBackups: () => Promise<void>
 }): AuthBackend {
-  const supabase = () => getSupabase(options.onAuthChange)
+  // While a reset is under way the screens are not told: the code signs in before the new
+  // password is saved, and they should change only once both worked.
+  let quiet = false
+  const notify = () => {
+    if (!quiet) options.onAuthChange()
+  }
+  const supabase = () => getSupabase(notify)
   const fail = (error: unknown) => ({ problem: problemOf(error as ErrorLike) })
+
+  async function signOutHere() {
+    try {
+      await (await supabase()).auth.signOut({ scope: 'local' })
+    } catch {
+      // Offline or the library failed to load: forget the session here anyway.
+    }
+    options.storage.removeItem(SESSION_STORAGE_KEY)
+  }
 
   return {
     currentUser: () => storedUser(options.storage.getItem(SESSION_STORAGE_KEY)),
@@ -76,12 +96,35 @@ export function createSupabaseAuth(options: {
     },
 
     async signOut() {
+      await signOutHere()
+    },
+
+    async sendPasswordReset(email) {
       try {
-        await (await supabase()).auth.signOut({ scope: 'local' })
-      } catch {
-        // Offline or the library failed to load: forget the session here anyway.
+        const { error } = await (await supabase()).auth.resetPasswordForEmail(email, { redirectTo: APP_URL })
+        return error ? fail(error) : { ok: true as const }
+      } catch (error) {
+        return fail(error)
       }
-      options.storage.removeItem(SESSION_STORAGE_KEY)
+    },
+
+    async resetPassword(email, code, password) {
+      quiet = true
+      try {
+        const client = await supabase()
+        const verified = await client.auth.verifyOtp({ email, token: code, type: 'recovery' })
+        if (verified.error) return fail(verified.error)
+        const { error } = await client.auth.updateUser({ password })
+        // The same password as before: it is still the account's password, so stay signed in.
+        if (!error || (error as ErrorLike)?.code === 'same_password') return { ok: true as const }
+        await signOutHere()
+        return fail(error)
+      } catch (error) {
+        await signOutHere()
+        return fail(error)
+      } finally {
+        quiet = false
+      }
     },
 
     async deleteAccount() {

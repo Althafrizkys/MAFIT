@@ -102,6 +102,7 @@ Akun di layanan yang dipilih harus kamu buat sendiri. Saya tidak membuat akun at
 | 3 | Pengguna: **pemilik app sendiri**. Paket gratis cukup. |
 | 4 | Foto progres **tidak** ikut backup online; tetap ikut backup file manual. |
 | 5 | Backup online **tidak dienkripsi** dulu; dijelaskan di Kebijakan privasi. |
+| 6 | Reset password lewat **kode di email** yang diketik di app, bukan link: link di email terbuka di Safari, yang di iPhone tidak berbagi penyimpanan dengan MAFIT di Layar Utama. Template email "Reset password" di Supabase harus memuat `{{ .Token }}`. |
 
 Masih perlu disetujui sebelum kode dimulai:
 
