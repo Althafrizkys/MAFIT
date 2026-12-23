@@ -1,20 +1,34 @@
 import { describe, expect, it } from 'vitest'
-import { clearAuthRedirect, isAuthRedirect } from './authRedirect.ts'
+import { takeEmailLink } from './authRedirect.ts'
 
-describe('the link from a confirmation email', () => {
-  it('is recognised in the # or the ?', () => {
-    expect(isAuthRedirect({ hash: '#access_token=a&type=signup', search: '' })).toBe(true)
-    expect(isAuthRedirect({ hash: '#error=access_denied&error_code=otp_expired', search: '' })).toBe(true)
-    expect(isAuthRedirect({ hash: '', search: '?code=abc' })).toBe(true)
-    expect(isAuthRedirect({ hash: '#/profile/settings', search: '' })).toBe(false)
-    expect(isAuthRedirect({ hash: '', search: '' })).toBe(false)
+function open(hash: string, search = '') {
+  const urls: string[] = []
+  const history = { replaceState: (_: unknown, __: string, url?: string | URL | null) => void urls.push(String(url)) }
+  return { link: takeEmailLink({ hash, search, pathname: '/' }, history), urls }
+}
+
+describe('a link from an email', () => {
+  it('to reset the password gives its tokens and leaves the address clean', () => {
+    expect(open('#access_token=a.b.c&expires_in=3600&refresh_token=r&token_type=bearer&type=recovery')).toEqual({
+      link: { kind: 'reset', link: { accessToken: 'a.b.c', refreshToken: 'r' } },
+      urls: ['/#/'],
+    })
   })
 
-  it('is replaced by Home, and app links are left alone', () => {
-    const calls: string[] = []
-    const history = { replaceState: (_: unknown, __: string, url?: string | URL | null) => void calls.push(String(url)) }
-    clearAuthRedirect({ hash: '#access_token=a', search: '', pathname: '/' }, history)
-    clearAuthRedirect({ hash: '#/training', search: '', pathname: '/' }, history)
-    expect(calls).toEqual(['/#/'])
+  it('that is used or too old is invalid', () => {
+    const invalid = { link: { kind: 'invalid' }, urls: ['/#/'] }
+    expect(open('#error=access_denied&error_code=otp_expired&sb=')).toEqual(invalid)
+    expect(open('', '?error=access_denied')).toEqual(invalid)
+    expect(open('#type=recovery&access_token=a')).toEqual(invalid)
+  })
+
+  it('that confirmed an email opens the app as usual', () => {
+    expect(open('#access_token=a&refresh_token=r&type=signup')).toEqual({ link: null, urls: ['/#/'] })
+    expect(open('', '?code=abc')).toEqual({ link: null, urls: ['/#/'] })
+  })
+
+  it('is not mistaken for a screen of the app', () => {
+    expect(open('#/training')).toEqual({ link: null, urls: [] })
+    expect(open('')).toEqual({ link: null, urls: [] })
   })
 })

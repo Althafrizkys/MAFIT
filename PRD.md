@@ -1,7 +1,7 @@
 # MAFIT — Product Requirements Document
 
-**Version:** 1.33  
-**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29; v1.10 sampai v1.22 updates 2026-12-18; v1.23 update 2026-12-20; v1.24 sampai v1.33 updates 2026-12-21)  
+**Version:** 1.34  
+**Status:** APPROVED (v1.1 on 2026-11-18; v1.2 dan v1.3 updates 2026-11-18; v1.4 update 2026-11-21; v1.5 update 2026-11-23; v1.6 dan v1.7 updates 2026-11-24; v1.8 update 2026-11-27; v1.9 update 2026-11-29; v1.10 sampai v1.22 updates 2026-12-18; v1.23 update 2026-12-20; v1.24 sampai v1.33 updates 2026-12-21; v1.34 update 2026-12-23)  
 **Platform:** Web — Progressive Web App (PWA), mobile-first  
 **Primary Device:** iPhone (installed to Home Screen via Safari)  
 **Product Type:** Personal Fitness Management Application  
@@ -1257,7 +1257,7 @@ Disetujui pemilik app (2026-12-21). Rancangan dan keputusan di `docs/server-plan
 - **Akun:** layar yang sama dengan 13.32 (daftar, masuk, keluar, hapus akun), tapi lewat server. Setelah daftar, email harus dikonfirmasi lewat link sebelum bisa masuk. Masuk butuh internet; app lainnya tetap jalan offline dan tanpa akun. Sesi tetap tersimpan setelah app ditutup.
 - **Akun lama di perangkat (13.32)** tidak bisa dipindah karena password-nya tidak tersimpan. Saat app pertama dibuka setelah update, akun lama dilepas, dan pengguna diminta daftar sekali lagi. Data di perangkat tidak berubah.
 - **Hapus akun** menghapus semua backup online lalu akunnya di server. Data di perangkat tidak terhapus. "Hapus semua data" tidak menghapus akun.
-- **Lupa password (v1.33):** di layar masuk, "Lupa password?" membuka reset. Isi email, lalu MAFIT meminta server mengirim kode ke email itu. Jawabannya sama untuk email yang tidak punya akun. Kode diketik di app bersama password baru (minimal 8 karakter); kalau benar, password diganti dan perangkat langsung masuk. Kode salah atau kedaluwarsa memunculkan pesan, dan kode baru bisa diminta. Pakai kode, bukan link, karena link di email terbuka di Safari, yang di iPhone tidak berbagi penyimpanan dengan MAFIT di Layar Utama. Template email "Reset password" di dashboard Supabase harus memuat `{{ .Token }}`.
+- **Lupa password (v1.34):** di layar masuk, "Lupa password?" meminta email, lalu server mengirim link ke email itu. Jawabannya sama untuk email yang tidak punya akun. Link membuka layar "Password baru" (minimal 8 karakter); di iPhone layar ini terbuka di Safari, yang tidak berbagi penyimpanan dengan MAFIT di Layar Utama. Setelah disimpan, perangkat itu **tidak** otomatis masuk dan akun yang sedang masuk di sana tidak berubah; pengguna kembali ke MAFIT dan masuk dengan password baru. Link hanya bisa dipakai sekali; link yang sudah dipakai atau kedaluwarsa memunculkan penjelasan. Cara kode di email (v1.33) diganti karena paket gratis Supabase tidak mengizinkan template email diubah. Site URL di Supabase harus alamat MAFIT.
 - **Backup online:** file backup yang sama dengan export (9.5), **tanpa foto progres**, dan **tanpa enkripsi**. Disimpan di bucket privat `backups`, di folder milik akun; aturan akses di server memastikan setiap akun hanya bisa membaca, mengunggah, dan menghapus file miliknya. Migrasi server ada di `supabase/migrations`.
 - **Kapan:** dinyalakan sendiri di Settings › Backup online (itu persetujuan unggahnya; langsung mencadangkan sekali). Setelah itu otomatis paling sering sekali per 20 jam saat app dibuka atau kembali dibuka dan online, plus tombol "Cadangkan sekarang". Gagal unggah tidak memunculkan pesan; dicoba lagi lain kali.
 - **Disimpan:** 5 backup terakhir; yang lebih lama dihapus setelah unggah berhasil.
@@ -1541,6 +1541,10 @@ Product statement:
 ---
 
 # 22. CHANGELOG
+
+## v1.34 — 2026-12-23
+
+- Reset password memakai link di email, menggantikan kode (13.35).
 
 ## v1.33 — 2026-12-21
 

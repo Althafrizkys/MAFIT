@@ -2,19 +2,20 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './app/App.tsx'
-import { clearAuthRedirect } from './lib/authRedirect.ts'
+import { takeEmailLink } from './lib/authRedirect.ts'
 import { startAutoUpdate } from './lib/autoUpdate.ts'
 import { initTheme } from './theme/theme.ts'
 
 initTheme()
-clearAuthRedirect(window.location, window.history)
+const emailLink = takeEmailLink(window.location, window.history)
 
-if ('serviceWorker' in navigator) {
+// Not while a reset link is open: a reload would lose the link, which works only once.
+if (!emailLink && 'serviceWorker' in navigator) {
   startAutoUpdate({ worker: navigator.serviceWorker, doc: document, reload: () => location.reload() })
 }
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <App emailLink={emailLink} />
   </StrictMode>,
 )

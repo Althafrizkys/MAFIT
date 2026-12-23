@@ -1,6 +1,6 @@
 // The account backend on Supabase (PRD 13.35). See account.ts for what the screens use.
 import type { AccountProblem, AccountUser, AuthBackend } from './account.ts'
-import { APP_URL, SESSION_STORAGE_KEY, getSupabase } from './supabaseClient.ts'
+import { APP_URL, SESSION_STORAGE_KEY, createResetClient, getSupabase } from './supabaseClient.ts'
 
 type ErrorLike = { name?: string; code?: string; status?: number; message?: string } | null
 
@@ -22,7 +22,14 @@ export function problemOf(error: ErrorLike): AccountProblem {
     case 'validation_failed':
       return 'email'
     case 'otp_expired':
-      return 'code'
+    case 'bad_jwt':
+    case 'invalid_jwt':
+    case 'session_expired':
+    case 'session_not_found':
+    case 'refresh_token_not_found':
+    case 'refresh_token_already_used':
+    case 'user_not_found':
+      return 'link'
     case 'over_email_send_rate_limit':
     case 'over_request_rate_limit':
       return 'limit'
@@ -49,23 +56,8 @@ export function createSupabaseAuth(options: {
   onAuthChange: () => void
   deleteBackups: () => Promise<void>
 }): AuthBackend {
-  // While a reset is under way the screens are not told: the code signs in before the new
-  // password is saved, and they should change only once both worked.
-  let quiet = false
-  const notify = () => {
-    if (!quiet) options.onAuthChange()
-  }
-  const supabase = () => getSupabase(notify)
+  const supabase = () => getSupabase(options.onAuthChange)
   const fail = (error: unknown) => ({ problem: problemOf(error as ErrorLike) })
-
-  async function signOutHere() {
-    try {
-      await (await supabase()).auth.signOut({ scope: 'local' })
-    } catch {
-      // Offline or the library failed to load: forget the session here anyway.
-    }
-    options.storage.removeItem(SESSION_STORAGE_KEY)
-  }
 
   return {
     currentUser: () => storedUser(options.storage.getItem(SESSION_STORAGE_KEY)),
@@ -96,7 +88,12 @@ export function createSupabaseAuth(options: {
     },
 
     async signOut() {
-      await signOutHere()
+      try {
+        await (await supabase()).auth.signOut({ scope: 'local' })
+      } catch {
+        // Offline or the library failed to load: forget the session here anyway.
+      }
+      options.storage.removeItem(SESSION_STORAGE_KEY)
     },
 
     async sendPasswordReset(email) {
@@ -108,22 +105,19 @@ export function createSupabaseAuth(options: {
       }
     },
 
-    async resetPassword(email, code, password) {
-      quiet = true
+    async setNewPassword(link, password) {
       try {
-        const client = await supabase()
-        const verified = await client.auth.verifyOtp({ email, token: code, type: 'recovery' })
-        if (verified.error) return fail(verified.error)
-        const { error } = await client.auth.updateUser({ password })
-        // The same password as before: it is still the account's password, so stay signed in.
-        if (!error || (error as ErrorLike)?.code === 'same_password') return { ok: true as const }
-        await signOutHere()
-        return fail(error)
+        const { auth } = await createResetClient()
+        const opened = await auth.setSession({ access_token: link.accessToken, refresh_token: link.refreshToken })
+        if (opened.error) return fail(opened.error)
+        const { error } = await auth.updateUser({ password })
+        // The same password as before is still the account's password: nothing went wrong.
+        if (error && error.code !== 'same_password') return fail(error)
+        // The link's session has done its job. If ending it fails, the password is still saved.
+        await auth.signOut({ scope: 'local' }).catch(() => {})
+        return { ok: true as const }
       } catch (error) {
-        await signOutHere()
         return fail(error)
-      } finally {
-        quiet = false
       }
     },
 

@@ -7,7 +7,9 @@ import { getLanguage, getUnits } from '../db/settings.ts'
 import { setLocale } from '../i18n/index.ts'
 import { HomePage } from '../features/home/HomePage.tsx'
 import { WelcomePage } from '../features/account/WelcomePage.tsx'
+import { NewPasswordPage } from '../features/account/NewPasswordPage.tsx'
 import { OnboardingPage } from '../features/onboarding/OnboardingPage.tsx'
+import type { EmailLink } from '../lib/authRedirect.ts'
 import { UnitsContext } from '../lib/unitsContext.ts'
 import { useAccount } from '../lib/useAccount.ts'
 import { lazyPage } from './lazyPage.ts'
@@ -58,7 +60,7 @@ const RoutinesPage = lazyPage(() => import('../features/training/routines/Routin
 const SessionPage = lazyPage(() => import('../features/training/session/SessionPage.tsx'), 'SessionPage')
 const EditSessionPage = lazyPage(() => import('../features/training/session/SessionPage.tsx'), 'EditSessionPage')
 
-function App() {
+function App({ emailLink }: { emailLink: EmailLink | null }) {
   // undefined = still reading the database; 0 = first launch (no profile yet).
   const profileCount = useLiveQuery(() => db.profile.count())
   // Read before the first screen so nothing flashes in the wrong unit.
@@ -86,6 +88,8 @@ function App() {
   // Every t() call during this render uses the chosen language. Changing it re-mounts the
   // screens (key below), so nothing keeps text in the old language (phase-5 decision B).
   setLocale(language)
+  // A reset link from an email comes before everything else, also in a browser without data.
+  if (emailLink) return <NewPasswordPage key={language} emailLink={emailLink} />
   // An account is optional: people who already use the app are not asked, only new ones.
   if (session === 'signedOut' || (session === 'undecided' && profileCount === 0)) return <WelcomePage key={language} />
   if (profileCount === 0) return <OnboardingPage key={language} />
