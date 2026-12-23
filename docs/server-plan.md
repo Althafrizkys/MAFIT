@@ -102,7 +102,7 @@ Akun di layanan yang dipilih harus kamu buat sendiri. Saya tidak membuat akun at
 | 3 | Pengguna: **pemilik app sendiri**. Paket gratis cukup. |
 | 4 | Foto progres **tidak** ikut backup online; tetap ikut backup file manual. |
 | 5 | Backup online **tidak dienkripsi** dulu; dijelaskan di Kebijakan privasi. |
-| 6 | Reset password lewat **kode di email** yang diketik di app, bukan link: link di email terbuka di Safari, yang di iPhone tidak berbagi penyimpanan dengan MAFIT di Layar Utama. Template email "Reset password" di Supabase harus memuat `{{ .Token }}`. |
+| 6 | Reset password lewat **link di email** (2026-12-23). Awalnya kode yang diketik di app (v1.33), tapi sejak 3 Juni 2026 proyek baru di paket gratis Supabase tidak bisa mengubah template email selama memakai pengirim bawaan, jadi kode tidak bisa dikirim. Kode baru mungkin kalau nanti memakai SMTP sendiri. Site URL di Supabase harus `https://mafit.althafrizkys.workers.dev`. |
 
 Masih perlu disetujui sebelum kode dimulai:
 

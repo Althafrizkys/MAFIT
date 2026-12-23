@@ -7,7 +7,7 @@ export const SUPABASE_URL = 'https://bzyoxkpnbpvcxuryzpdv.supabase.co'
 export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_lvGmJrGLKKGiHp43puOsgg_RGfAxrNr'
 /** Where supabase-js keeps the session in localStorage. Read directly by supabaseAuth.ts. */
 export const SESSION_STORAGE_KEY = 'mafit.supabase'
-/** Where confirmation emails lead back to. */
+/** Where the links in emails lead back to. */
 export const APP_URL = 'https://mafit.althafrizkys.workers.dev'
 
 let client: Promise<SupabaseClient> | null = null
@@ -33,4 +33,20 @@ export function getSupabase(onAuthChange?: () => void): Promise<SupabaseClient> 
     return supabase
   })
   return client
+}
+
+/**
+ * A client for one password reset. Its session stays in memory, so opening a reset link
+ * never signs this browser in, and never replaces the account signed in here.
+ */
+export async function createResetClient(): Promise<SupabaseClient> {
+  const { createClient } = await import('@supabase/supabase-js')
+  return createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    auth: {
+      storageKey: `${SESSION_STORAGE_KEY}.reset`,
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+    },
+  })
 }

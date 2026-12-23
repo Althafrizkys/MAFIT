@@ -6,6 +6,7 @@ import { Segmented } from '../../components/ui/Segmented.tsx'
 import { t } from '../../i18n/index.ts'
 import type { AccountProblem } from '../../lib/account.ts'
 import { account } from '../../lib/useAccount.ts'
+import { PasswordField } from './PasswordField.tsx'
 import { ResetPasswordForm } from './ResetPasswordForm.tsx'
 
 type Mode = 'signIn' | 'register'
@@ -16,7 +17,6 @@ export function AccountForm({ initialMode }: { initialMode: Mode }) {
   const [mode, setMode] = useState<Mode>(initialMode)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [visible, setVisible] = useState(false)
   const [resetting, setResetting] = useState(false)
   const [problem, setProblem] = useState<AccountProblem | null>(null)
   const [busy, setBusy] = useState(false)
@@ -49,7 +49,9 @@ export function AccountForm({ initialMode }: { initialMode: Mode }) {
     return (
       <ResetPasswordForm
         initialEmail={email}
-        onBack={() => {
+        onBack={(used) => {
+          setEmail(used)
+          setPassword('')
           setResetting(false)
           setProblem(null)
         }}
@@ -86,34 +88,13 @@ export function AccountForm({ initialMode }: { initialMode: Mode }) {
           onChange={(e) => setEmail(e.target.value)}
         />
       </Field>
-      <Field
+      <PasswordField
         label={t('account.password')}
-        htmlFor={`${id}-password`}
-        error={problem === 'password' ? 'account.error.password' : undefined}
-      >
-        <div className="relative">
-          <input
-            id={`${id}-password`}
-            type={visible ? 'text' : 'password'}
-            name="password"
-            autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
-            autoCapitalize="none"
-            spellCheck={false}
-            className={`${inputClass} pr-28`}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-          <button
-            type="button"
-            aria-pressed={visible}
-            onClick={() => setVisible((v) => !v)}
-            className="absolute inset-y-0 right-0 px-4 text-sm font-semibold text-accent-ink"
-          >
-            {visible ? t('account.hide') : t('account.show')}
-          </button>
-        </div>
-        {mode === 'register' && <p className="text-sm text-secondary">{t('account.passwordNote')}</p>}
-      </Field>
+        value={password}
+        onChange={setPassword}
+        isNew={mode === 'register'}
+        invalid={problem === 'password'}
+      />
 
       {confirmSent && (
         <p role="status" className="-mt-2 text-sm text-fg">

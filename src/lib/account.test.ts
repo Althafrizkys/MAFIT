@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createAccountStore, isEmail, isResetCode } from './account.ts'
+import { createAccountStore, isEmail } from './account.ts'
 import type { AccountProblem, AccountUser, AuthBackend } from './account.ts'
 
 /** A server in memory: accounts by email, and the signed-in user as supabase-js would keep it. */
@@ -11,8 +11,8 @@ function setup(options: { confirm?: boolean; offline?: boolean } = {}) {
     removeItem: (key: string) => void data.delete(key),
   }
   const accounts = new Map<string, { password: string; confirmed: boolean }>()
-  /** The reset code last sent to each email. */
-  const codes = new Map<string, string>()
+  /** Reset links that were sent and not used yet, with the email they are for. */
+  const links = new Map<string, string>()
   let current: AccountUser | null = null
   const calls: string[] = []
   const offline = { problem: 'offline' as AccountProblem }
@@ -49,18 +49,16 @@ function setup(options: { confirm?: boolean; offline?: boolean } = {}) {
     async sendPasswordReset(email) {
       calls.push(`sendPasswordReset ${email}`)
       if (options.offline) return offline
-      if (accounts.has(email)) codes.set(email, '123456')
+      if (accounts.has(email)) links.set(`link for ${email}`, email)
       return { ok: true }
     },
-    async resetPassword(email, code, password) {
-      calls.push(`resetPassword ${email} ${code}`)
+    async setNewPassword(link, password) {
+      calls.push('setNewPassword')
       if (options.offline) return offline
-      const found = accounts.get(email)
-      if (!found || codes.get(email) !== code) return { problem: 'code' }
-      codes.delete(email)
+      const found = accounts.get(links.get(link.accessToken) ?? '')
+      if (!found) return { problem: 'link' }
+      links.delete(link.accessToken)
       found.password = password
-      found.confirmed = true
-      current = { email, createdAt: 5 }
       return { ok: true }
     },
   }
@@ -187,7 +185,7 @@ describe('account', () => {
         signOut: async () => {},
         deleteAccount: async () => ({ problem: 'failed' }),
         sendPasswordReset: async () => ({ problem: 'failed' }),
-        resetPassword: async () => ({ problem: 'failed' }),
+        setNewPassword: async () => ({ problem: 'failed' }),
       },
     )
     expect(store.getState()).toEqual({ session: 'guest', account: null, moved: false })
@@ -195,42 +193,32 @@ describe('account', () => {
     expect(store.getState().session).toBe('guest')
   })
 
-  it('a forgotten password is reset with the code from the email, and signs in', async () => {
-    const { open, calls } = setup()
-    const first = open()
-    await first.register('mars@example.com', PASSWORD)
-    await first.signOut()
-
+  it('a forgotten password is replaced with the link from the email, then used to sign in', async () => {
+    const { open } = setup()
     const store = open()
+    await store.register('mars@example.com', PASSWORD)
+    await store.signOut()
+
     expect(await store.requestPasswordReset('nope')).toEqual({ ok: false, problem: 'email' })
     expect(await store.requestPasswordReset(' Mars@Example.com ')).toEqual({ ok: true })
     // An email without an account gets the same answer.
     expect(await store.requestPasswordReset('venus@example.com')).toEqual({ ok: true })
 
-    expect(await store.resetPassword('mars@example.com', '12', 'baru sekali')).toEqual({ ok: false, problem: 'code' })
-    expect(await store.resetPassword('mars@example.com', '123456', 'pendek')).toEqual({ ok: false, problem: 'password' })
-    expect(await store.resetPassword('mars@example.com', '654321', 'baru sekali')).toEqual({ ok: false, problem: 'code' })
+    const link = { accessToken: 'link for mars@example.com', refreshToken: 'r' }
+    expect(await store.setNewPassword(link, 'pendek')).toEqual({ ok: false, problem: 'password' })
+    expect(await store.setNewPassword(link, 'baru sekali')).toEqual({ ok: true })
     expect(store.getState().session).toBe('signedOut')
-    expect(await store.resetPassword('MARS@example.com', ' 123 456 ', 'baru sekali')).toEqual({ ok: true })
-    expect(store.getState()).toEqual({ session: 'signedIn', account: { email: 'mars@example.com', createdAt: 5 }, moved: false })
-    expect(calls).toContain('resetPassword mars@example.com 123456')
+    expect(await store.setNewPassword(link, 'dipakai lagi')).toEqual({ ok: false, problem: 'link' })
 
-    await store.signOut()
-    expect(await open().signIn('mars@example.com', PASSWORD)).toEqual({ ok: false, problem: 'wrong' })
-    expect(await open().signIn('mars@example.com', 'baru sekali')).toEqual({ ok: true })
+    expect(await store.signIn('mars@example.com', PASSWORD)).toEqual({ ok: false, problem: 'wrong' })
+    expect(await store.signIn('mars@example.com', 'baru sekali')).toEqual({ ok: true })
   })
 
-  it('a reset offline says so and stays signed out', async () => {
-    const { open } = setup({ offline: true })
-    const store = open()
+  it('a reset offline says so', async () => {
+    const store = setup({ offline: true }).open()
     expect(await store.requestPasswordReset('mars@example.com')).toEqual({ ok: false, problem: 'offline' })
-    expect(await store.resetPassword('mars@example.com', '123456', 'baru sekali')).toEqual({ ok: false, problem: 'offline' })
-    expect(store.getState().session).toBe('undecided')
-  })
-
-  it('isResetCode', () => {
-    for (const good of ['123456', '12345678', ' 123 456 ', '1234567890']) expect(isResetCode(good), good).toBe(true)
-    for (const bad of ['', '12345', '12345a', '12345678901']) expect(isResetCode(bad), bad).toBe(false)
+    const link = { accessToken: 'a', refreshToken: 'r' }
+    expect(await store.setNewPassword(link, 'baru sekali')).toEqual({ ok: false, problem: 'offline' })
   })
 
   it('isEmail', () => {
