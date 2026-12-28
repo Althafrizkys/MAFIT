@@ -1,6 +1,6 @@
 # Rancangan: Notifikasi Pengingat (tahap 3)
 
-Status: **menunggu persetujuan pemilik app** (2026-12-23). Belum ada kode, tabel, atau jadwal yang dibuat.
+Status: **disetujui** (2026-12-23). Langkah 1 (uji kecil di iPhone) sudah dibuat dan menunggu dicoba di iPhone; langkah berikutnya baru dikerjakan kalau uji itu berhasil.
 
 Lanjutan dari `docs/server-plan.md` bagian 6 dan PRD bagian 10.
 
