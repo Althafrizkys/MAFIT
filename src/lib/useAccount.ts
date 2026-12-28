@@ -23,6 +23,7 @@ export const account = createAccountStore(
     onAuthChange: () => account.refresh(),
     // Loaded only when an account is deleted.
     deleteBackups: () => import('./onlineBackup.ts').then((m) => m.deleteAllOnlineBackups()),
+    stopNotifications: () => import('./push.ts').then((m) => m.turnOffPush()),
   }),
 )
 

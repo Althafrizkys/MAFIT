@@ -55,6 +55,8 @@ export function createSupabaseAuth(options: {
   storage: Pick<Storage, 'getItem' | 'removeItem'>
   onAuthChange: () => void
   deleteBackups: () => Promise<void>
+  /** Stops this device's notifications, so the next person here does not get them. */
+  stopNotifications: () => Promise<void>
 }): AuthBackend {
   const supabase = () => getSupabase(options.onAuthChange)
   const fail = (error: unknown) => ({ problem: problemOf(error as ErrorLike) })
@@ -89,6 +91,11 @@ export function createSupabaseAuth(options: {
 
     async signOut() {
       try {
+        // Needs the session, so before it ends; never holds up signing out for long.
+        await Promise.race([
+          options.stopNotifications().catch(() => {}),
+          new Promise((resolve) => setTimeout(resolve, 3000)),
+        ])
         await (await supabase()).auth.signOut({ scope: 'local' })
       } catch {
         // Offline or the library failed to load: forget the session here anyway.

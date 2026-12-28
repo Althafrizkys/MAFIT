@@ -28,6 +28,10 @@ const AccountPage = lazyPage(() => import('../features/account/AccountPage.tsx')
 const AboutPage = lazyPage(() => import('../features/settings/AboutPage.tsx'), 'AboutPage')
 const CreditsPage = lazyPage(() => import('../features/settings/CreditsPage.tsx'), 'CreditsPage')
 const HelpPage = lazyPage(() => import('../features/settings/TextPages.tsx'), 'HelpPage')
+const NotificationsPage = lazyPage(
+  () => import('../features/settings/NotificationsPage.tsx'),
+  'NotificationsPage',
+)
 const PrivacyPage = lazyPage(() => import('../features/settings/TextPages.tsx'), 'PrivacyPage')
 const SettingsPage = lazyPage(() => import('../features/settings/SettingsPage.tsx'), 'SettingsPage')
 const EditProfilePage = lazyPage(() => import('../features/profile/EditProfilePage.tsx'), 'EditProfilePage')
@@ -143,6 +147,7 @@ function App({ emailLink }: { emailLink: EmailLink | null }) {
             <Route path="profile/edit" element={<EditProfilePage />} />
             <Route path="profile/settings" element={<SettingsPage />} />
             <Route path="profile/settings/account" element={<AccountPage />} />
+            <Route path="profile/settings/notifications" element={<NotificationsPage />} />
             <Route path="profile/settings/about" element={<AboutPage />} />
             <Route path="profile/settings/privacy" element={<PrivacyPage />} />
             <Route path="profile/settings/help" element={<HelpPage />} />

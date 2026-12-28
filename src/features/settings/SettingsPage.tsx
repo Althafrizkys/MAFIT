@@ -89,6 +89,16 @@ export function SettingsPage() {
         )}
       </Section>
 
+      <Section title={t('notifications.title')}>
+        <Rows>
+          <LinkRow
+            to={`${SETTINGS}/notifications`}
+            title={t('notifications.link')}
+            description={t('notifications.linkDescription')}
+          />
+        </Rows>
+      </Section>
+
       <OnlineBackupSection />
 
       <DataSection
